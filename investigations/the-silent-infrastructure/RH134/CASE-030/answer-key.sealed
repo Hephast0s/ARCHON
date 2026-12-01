@@ -1,0 +1,65 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-030",
+  "caseId": "tsi-case-030",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 10,
+  "rhUnitTitle": "Managing Basic Storage",
+  "actualUnderlyingIncident": "After SAN controller renumbering swapped `/dev/sdb` and `/dev/sdc`, Aegis archive host mounted the wrong disk partition at boot because `/etc/fstab` hardcoded fragile `/dev/sdb1` instead of persistent UUIDs.",
+  "chronologicalReconstruction": [
+    "2026-10-31 05:00 UTC — Controller swap flipped /dev/sdb vs /dev/sdc; mount failed XFS superblock check. (boot.log)"
+  ],
+  "correctRootCause": "Hardcoding `/dev/sdb1` in `/etc/fstab` failed when kernel enumerated SAN LUNs in a new order after controller failover.",
+  "detailedTechnicalExplanation": "Always identify persistent storage mounts by `UUID=` or `LABEL=` (via `lsblk -f`/`blkid`) and test edits safely with `findmnt --verify` / `mount -a` BEFORE rebooting.",
+  "requiredCommands": [
+    "lsblk -f",
+    "blkid",
+    "findmnt --verify",
+    "mount -a"
+  ],
+  "expectedOutputInterpretation": "`findmnt --verify` validates clean UUID resolution on `/var/archive`.",
+  "modelSolution": "Update `etc/fstab` to `UUID=8a4f21c0-9910-4b22-a111-123456789abc /var/archive xfs defaults 0 0`.",
+  "alternativeValidSolutions": [
+    "Add `nofail` on non-critical secondary data volumes so missing disks do not stall boot into emergency mode."
+  ],
+  "commonIncorrectApproaches": [
+    "Reformatting `/dev/sdc1` with `mkfs.xfs` (wiping archival data!) instead of updating UUID in `fstab`."
+  ],
+  "securityConsiderations": [
+    "Run `findmnt --verify` before closing any `/etc/fstab` change."
+  ],
+  "rubricKeywords": [
+    "UUID",
+    "fstab",
+    "blkid",
+    "xfs",
+    "findmnt"
+  ],
+  "hintsByLevel": [
+    "Read `evidence/blkid.dump` for the real UUID of `aegis-arch`.",
+    "Inspect `etc/fstab`.",
+    "Replace `/dev/sdb1` with `UUID=8a4f21c0-9910-4b22-a111-123456789abc`.",
+    "Keep `/var/archive xfs defaults 0 0`.",
+    "Save `etc/fstab` using persistent `UUID=...`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 10: Managing Basic Storage)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Run `findmnt --verify` before closing any `/etc/fstab` change.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c30-uuid",
+      "criterion": "correctness",
+      "label": "Replaces fragile device name with persistent XFS UUID"
+    },
+    {
+      "id": "c30-nodev",
+      "criterion": "troubleshooting",
+      "label": "Removes fragile /dev/sdb1 path"
+    }
+  ]
+}

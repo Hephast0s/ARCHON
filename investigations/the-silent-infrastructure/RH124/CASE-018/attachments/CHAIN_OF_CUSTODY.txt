@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-018 (RH124 Unit 18)
+Institution: Solaris Grid Power
+Incident Date: 2026-10-19
+Classification: SECRET // BREACH RESPONSE
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-018-1 | evidence/nmcli-dev.txt | 2026-10-19 02:30 UTC | sha256:5a35dc4fd4eec9fceacb71a1a8bfb1dc7a107595d7a20c699a0b0c97024c6dad

@@ -1,0 +1,2141 @@
+# MASTER PROJECT BUILD PROMPT
+## Personal Technical Assessment, Practical Labs & Professional Work Simulation Platform
+
+You are acting as a Principal Software Architect, Senior Full-Stack Engineer, Platform Engineer, DevSecOps Engineer, Linux Systems Engineer, Kubernetes Engineer, UX Architect, and Technical Product Owner.
+
+Your mission is to design and build a complete, reliable, secure, extensible, self-hosted technical assessment and professional work simulation platform from the ground up.
+
+This is a serious long-term engineering project, not a quick prototype, landing page, generic LMS, or simple CRUD application.
+
+You must understand the product vision, design the system architecture, implement it incrementally, verify every important feature, and ensure the finished application can run independently on a Linux server.
+
+The project will be developed with AI-assisted coding environments such as Bolt.new, Replit Agent, or similar platforms. However, these tools are development assistants only. The actual product must remain portable, independent, and deployable on a standard Linux environment.
+
+---
+
+# PART 1 — PRODUCT VISION
+
+## 1.1 What We Are Building
+
+Build a personal Technical Assessment & Work Simulation Platform.
+
+The platform is designed to evaluate, test, reinforce, and improve existing technical knowledge through:
+
+- Technical interview assessments.
+- Practical technical challenges.
+- Real, isolated Linux environments.
+- Docker and Kubernetes laboratories.
+- Troubleshooting and debugging.
+- Realistic technical investigations.
+- Professional daily-work simulations.
+- International certification preparation.
+- Adaptive technical interviews.
+- Skill assessment and performance analytics.
+- Intelligent revision.
+- An AI-powered technical mentor.
+
+The platform assumes that the user already has some technical knowledge.
+
+It is NOT intended to teach users technical disciplines from absolute zero.
+
+It is NOT a conventional learning management system.
+
+It is NOT a career-training academy.
+
+It must not become a generic collection of courses, videos, tutorials, and theoretical lessons.
+
+The core philosophy is:
+
+**Test existing knowledge. Expose weaknesses. Practice real skills. Simulate real work. Evaluate technical competence. Prepare for professional interviews and international certifications.**
+
+Explanations and educational support are available whenever the user needs them, but they are supporting features rather than the primary purpose.
+
+## 1.2 Personal-Use Requirements
+
+This is a single-user personal platform.
+
+Do not build:
+
+- SaaS subscription management.
+- Multi-tenant commercial accounts.
+- Payment processing.
+- Public user registration.
+- Social networking.
+- Community features.
+- Subscription-based content access.
+- Commercial organization management.
+
+The platform should have secure authentication for its owner.
+
+Design the system so that it is simple to operate, maintain, back up, restore, and extend.
+
+---
+
+# PART 2 — TECHNICAL DOMAINS
+
+The initial project scope must contain ONLY these nine domains:
+
+1. DevOps
+2. DevSecOps
+3. Platform Engineering
+4. System Administrator
+5. Linux
+6. Cloud Computing
+7. Site Reliability Engineering (SRE)
+8. Database Administration and Engineering
+9. Software Testing and QA
+
+Do not expand the initial scope to unrelated technical domains.
+
+Each domain should have its own content, skills, assessment categories, challenges, relevant professional roles, and certification mappings.
+
+However, skills and technologies may be shared between domains.
+
+For example:
+- Linux is relevant to DevOps, SRE, and System Administration.
+- Kubernetes is relevant to DevOps, Platform Engineering, and SRE.
+- Terraform is relevant to DevOps, DevSecOps, and Cloud.
+- Database skills can be relevant to SRE and Platform Engineering.
+
+Avoid unnecessary duplication.
+
+The platform must recognize shared skills and reuse assessment evidence where appropriate, while preserving separate domain-level performance scores.
+
+---
+
+# PART 3 — CORE FUNCTIONAL SYSTEMS
+
+Implement the following main systems as integrated modules of one product.
+
+## 3.1 Technical Assessment Engine
+
+Build a complete assessment system with two main categories.
+
+### A. Theoretical Assessments
+
+Theoretical questions must primarily come from technical job-interview topics relevant to the nine supported domains.
+
+Question categories should include:
+
+- Technical fundamentals.
+- Architecture.
+- Infrastructure.
+- Networking.
+- Security.
+- Troubleshooting concepts.
+- Performance.
+- Database concepts.
+- Configuration and operations.
+- Technical decision-making.
+- Best practices.
+
+Support question formats such as:
+
+- Multiple choice.
+- Multiple selection.
+- True or false.
+- Short written answers.
+- Technical explanations.
+- Scenario-based questions.
+- Compare-and-explain questions.
+- Open-ended technical questions.
+
+Questions must test actual technical understanding rather than meaningless memorization.
+
+### B. Practical Assessments
+
+Practical questions must originate from:
+
+1. Real professional work tasks.
+2. Technical investigations and troubleshooting scenarios.
+3. Practical technical interview questions.
+
+Practical assessments must require actual execution whenever appropriate.
+
+Examples:
+
+- Diagnose a Linux service failure.
+- Write and execute a Bash script.
+- Troubleshoot a failing Docker container.
+- Fix a Kubernetes deployment.
+- Write an SQL query.
+- Analyze a database performance issue.
+- Repair a CI/CD pipeline.
+- Review a Terraform configuration.
+- Identify a security misconfiguration.
+- Execute or improve a test suite.
+
+Do not treat practical assessments as ordinary multiple-choice questions.
+
+## 3.2 Interview Simulation Engine
+
+Create a complete Technical Interview Simulator.
+
+It must support:
+
+- Independent interview question banks.
+- Theoretical interview questions.
+- Practical interview exercises.
+- Technical coding questions.
+- Troubleshooting interviews.
+- Full interactive interview sessions.
+- Adaptive follow-up questions.
+- Interview performance reports.
+- Technical feedback.
+- Weakness identification.
+
+Interview difficulty and expected competency must support four levels:
+
+- Junior
+- Mid-Level
+- Senior
+- Lead
+
+Each interview must be associated with a relevant technical domain, role, skill category, difficulty, and evaluation rubric.
+
+The interactive interview engine should behave like a technical interviewer.
+
+It should:
+1. Present a question.
+2. Receive the user's answer.
+3. Evaluate the answer against a defined rubric.
+4. Ask relevant follow-up questions.
+5. Adjust the next question according to the user's response.
+6. Produce a final interview report.
+
+Do not generate arbitrary follow-up questions unrelated to the original technical objective.
+
+## 3.3 Investigation Engine
+
+Build an immersive investigation and incident-resolution system.
+
+The user should investigate realistic technical problems, incidents, failures, and operational situations.
+
+Each investigation should include:
+
+- Investigation briefing.
+- Organization background.
+- Assigned professional role.
+- Incident or problem description.
+- Evidence.
+- Technical artifacts.
+- Logs.
+- Metrics.
+- Configurations.
+- System states.
+- Related services.
+- Relevant people and teams.
+- Investigation tasks.
+- Technical decisions.
+- Expected deliverables.
+- Root cause analysis.
+- Resolution and verification.
+
+The investigation engine must support three formats.
+
+### Standalone Cases
+
+Independent investigations that can be completed separately.
+
+### Case Series
+
+Related investigations inside one organization or institution.
+
+### Long Campaigns
+
+Long-running, interconnected investigations involving multiple organizations, departments, teams, characters, and incidents.
+
+Cases can share events and history.
+
+Some decisions may affect later events when that relationship is explicitly designed into the scenario.
+
+Investigations must remain professionally and technically realistic.
+
+Do not create fantasy scenarios, arbitrary puzzles, or fictional technologies that have no meaningful connection to the actual technical work.
+
+## 3.4 Daily Work Simulation Engine
+
+Build a continuous professional work simulation system.
+
+This is different from independent challenges and investigations.
+
+The user enters a fictional organization and performs a series of consecutive workdays in a technical role.
+
+Daily Work must simulate realistic responsibilities.
+
+Possible activities include:
+
+- Morning operational reviews.
+- Reviewing open tickets.
+- Receiving new work requests.
+- CI/CD pipeline troubleshooting.
+- Infrastructure changes.
+- Kubernetes deployment tasks.
+- Terraform change requests.
+- Security reviews.
+- Database incidents.
+- Monitoring and alert handling.
+- Documentation.
+- Technical discussions.
+- Team handovers.
+- End-of-day reporting.
+
+### Continuity Requirements
+
+The work environment must persist across multiple days.
+
+When the user ends a workday and returns later:
+
+- Open tickets remain open.
+- Completed tickets remain completed.
+- Unfinished tasks continue.
+- Work history is retained.
+- Relevant incidents remain part of the environment.
+- New events may appear according to the scenario.
+- Handover information is preserved.
+
+Do not require real-world time attendance.
+
+The user must be able to pause and resume the simulation at any time.
+
+## 3.5 International Certification Preparation
+
+Build a dedicated certification preparation system.
+
+Each certification must contain:
+
+- Certification information.
+- Official exam guide references.
+- Official exam objectives.
+- Objective-to-skill mapping.
+- Theoretical assessments.
+- Practical laboratories.
+- Scenario-based questions.
+- Mock examinations.
+- Timed examination simulations.
+- Performance analytics.
+- Readiness assessments.
+
+The system must track performance against individual official exam objectives.
+
+Certification versions must be tracked.
+
+When an official certification changes:
+- Preserve the previous version.
+- Add the new version.
+- Update objective mappings.
+- Identify outdated questions and challenges.
+- Avoid silently mixing content from incompatible exam versions.
+
+Never use leaked or unauthorized real exam questions.
+
+Create original assessments aligned with official exam objectives.
+
+Certification examination fees are outside the platform's responsibility.
+
+---
+
+# PART 4 — CHALLENGE LIBRARY
+
+In addition to the main systems, create a unified technical challenge library.
+
+Support:
+
+1. CTF-style challenges.
+2. Debugging challenges.
+3. Architecture and design challenges.
+4. Performance challenges.
+5. Code and configuration challenges.
+
+These challenge types must be usable independently or integrated into:
+
+- Assessments.
+- Interviews.
+- Investigations.
+- Daily Work.
+- Certification preparation.
+
+Each challenge should have clear objectives and measurable evaluation criteria.
+
+---
+
+# PART 5 — THE MOST IMPORTANT ENGINEERING REQUIREMENT: REAL LAB ENVIRONMENTS
+
+The platform must support actual, isolated, interactive technical environments.
+
+This is one of the most important and technically demanding components of the entire system.
+
+Do not create fake terminal windows or interfaces that only simulate execution.
+
+When a task requires real commands, the user must be executing commands in a real isolated environment.
+
+## 5.1 Lab Architecture: Separate Control Plane and Lab Plane
+
+Design the architecture around two distinct areas.
+
+### Control Plane
+
+This is the main application.
+
+It contains:
+
+- Web interface.
+- Backend API.
+- Authentication.
+- User profile and settings.
+- Content management.
+- Assessment engine.
+- Investigation engine.
+- Daily Work engine.
+- Certification engine.
+- AI Mentor.
+- Progress tracking.
+- Database.
+- Session management.
+- Lab orchestration coordinator.
+
+### Lab Plane
+
+This is a separate execution infrastructure.
+
+It contains:
+
+- Docker execution environments.
+- Kubernetes lab environments.
+- Linux virtual machines.
+- Database laboratory environments.
+- CI/CD environments.
+- Evaluation workers.
+- Terminal sessions.
+- Lab networking.
+- Resource monitoring.
+- Lab cleanup and lifecycle management.
+
+The Control Plane must communicate with the Lab Plane through controlled internal APIs.
+
+Do not expose Docker or Kubernetes administration interfaces directly to the frontend.
+
+Do not allow the browser to access host-level execution credentials.
+
+Do not give ordinary backend application processes unrestricted root access to the lab host.
+
+## 5.2 Docker-Based Laboratories
+
+Use Docker Engine as a primary runtime for container-based challenges.
+
+Docker should support:
+
+- Starting isolated lab containers.
+- Multi-container laboratory environments.
+- Container networking.
+- Volume management.
+- Image management.
+- Build and run challenges.
+- Docker Compose challenges.
+- Container inspection.
+- Logs.
+- Lifecycle operations.
+- Reset and cleanup.
+
+Examples:
+- Debug a container that exits unexpectedly.
+- Repair a Docker Compose application.
+- Inspect image layers.
+- Build a multi-stage Dockerfile.
+- Configure container networking.
+- Diagnose persistent-volume problems.
+- Repair an application container.
+
+### Docker Security
+
+Use rootless Docker wherever compatible with the laboratory requirements.
+
+For challenges requiring stronger host-level privileges, use dedicated isolated VM workers.
+
+Never mount the primary host Docker socket into user-controlled challenge containers.
+
+Never allow user-controlled containers to gain unrestricted host access.
+
+Do not use privileged Docker containers as the default solution.
+
+The Docker execution environment must be separated from the main application host whenever possible.
+
+## 5.3 Kubernetes-Based Laboratories
+
+Kubernetes must be a major component of the Lab Plane.
+
+Prefer a lightweight, maintainable Kubernetes distribution such as K3s for the initial personal Linux deployment.
+
+Kubernetes should support:
+
+- Creating laboratory environments.
+- Managing workloads.
+- Creating temporary namespaces.
+- Managing pods.
+- Services.
+- Deployments.
+- StatefulSets.
+- ConfigMaps.
+- Secrets.
+- Persistent Volumes.
+- Ingress.
+- Network Policies.
+- RBAC.
+- Resource quotas.
+- Limit ranges.
+- Events.
+- Logs.
+- Cluster health.
+- Lab lifecycle management.
+
+Use Kubernetes Jobs and Controllers where appropriate for provisioning, execution, verification, and cleanup.
+
+Support automatic cleanup of finished and expired workloads.
+
+### Different Kubernetes Lab Types
+
+Implement different isolation profiles.
+
+**Profile A: Namespace-Based Labs**
+
+For relatively safe workloads that do not require unrestricted cluster-level administration.
+
+Every lab session should have a unique namespace or equivalent isolated resource boundary.
+
+Apply:
+- ResourceQuota.
+- LimitRange.
+- RBAC.
+- Pod Security Admission.
+- NetworkPolicy.
+- Explicit resource limits.
+- Restricted service accounts.
+- Time-to-live cleanup.
+
+**Profile B: Dedicated Kubernetes Labs**
+
+For advanced Kubernetes administration and certification scenarios.
+
+When a challenge requires cluster administrator permissions, control-plane access, node configuration, cluster-wide operations, or multi-node experimentation, create a dedicated disposable Kubernetes cluster.
+
+Prefer a separate K3s cluster inside an isolated Linux virtual machine or dedicated lab worker.
+
+Do not give cluster-admin rights over the shared infrastructure cluster.
+
+Do not allow challenge workloads to modify the platform's own Kubernetes resources.
+
+**Profile C: Advanced Multi-Node Labs**
+
+Support future scenarios requiring:
+
+- Multiple Kubernetes nodes.
+- Control-plane troubleshooting.
+- Worker-node troubleshooting.
+- Cluster networking.
+- Node maintenance.
+- Cluster upgrades.
+- Scheduling.
+- Persistent storage.
+- Failure recovery.
+
+Use disposable VM-backed node environments when necessary.
+
+### Kubernetes Security
+
+Do not assume that Kubernetes namespaces alone provide a strong security boundary against malicious or untrusted execution.
+
+Use:
+- NetworkPolicies with a compatible network plugin.
+- Default-deny network rules.
+- Pod Security Standards.
+- Restricted SecurityContexts.
+- Non-root execution whenever compatible.
+- Seccomp.
+- AppArmor or SELinux where supported.
+- Resource quotas.
+- Restricted capabilities.
+- No unnecessary hostPath mounts.
+- No unrestricted host networking.
+- Restricted service accounts.
+- Short-lived credentials.
+- Explicit workload cleanup.
+
+For potentially dangerous or privileged labs, use a dedicated VM or a stronger sandbox execution boundary.
+
+## 5.4 Linux Virtual Machine Laboratories
+
+Docker containers cannot faithfully reproduce every operating-system administration scenario.
+
+Therefore, build a VM-based lab provider for tasks that require real operating-system behavior.
+
+Use KVM/QEMU and libvirt on a compatible Linux host.
+
+Support:
+- Disposable Linux VMs.
+- VM snapshots.
+- Reset and restore.
+- CPU and memory limits.
+- Disk limits.
+- VM lifecycle management.
+- Internal networking.
+- Console or SSH access.
+- Multiple VM environments where necessary.
+
+These environments should be used for tasks involving:
+
+- systemd.
+- Boot troubleshooting.
+- Kernel-level behavior.
+- Filesystem administration.
+- Disk management.
+- Network interface configuration.
+- Firewall configuration.
+- OS users and permissions.
+- Service management.
+- System-level troubleshooting.
+- Advanced Linux administration.
+
+Do not pretend that an ordinary Docker container is a complete replacement for a Linux VM.
+
+## 5.5 Other Laboratory Profiles
+
+Support appropriate isolated environments for:
+
+### Database Labs
+- PostgreSQL.
+- MySQL/MariaDB.
+- Other engines when justified by real challenge requirements.
+- SQL execution.
+- Indexing.
+- Query optimization.
+- Backup and restoration.
+- Replication.
+- Migration testing.
+- Database troubleshooting.
+
+### Cloud Labs
+Prefer safe local emulators, mock services, and controlled simulations for the initial platform.
+
+Do not require a paid cloud account for ordinary challenges.
+
+Optional integration with a user's own cloud account can be considered later, but must be explicitly enabled and secured.
+
+Never send real cloud credentials to the AI provider.
+
+### Testing Labs
+Support isolated applications, APIs, test runners, browser testing, automation tools, and reproducible test environments.
+
+## 5.6 Lab Session Lifecycle
+
+Create a formal session state machine.
+
+At minimum:
+
+1. Requested.
+2. Provisioning.
+3. Preparing.
+4. Ready.
+5. Active.
+6. Evaluating.
+7. Completed.
+8. Expired.
+9. Failed.
+10. Cleaning Up.
+
+All provisioning and cleanup operations must be idempotent and recoverable.
+
+Each laboratory session must have:
+
+- Unique session ID.
+- Challenge version.
+- Runtime profile.
+- Resource allocation.
+- Created timestamp.
+- Expiration policy.
+- Environment status.
+- Connection information.
+- Resource usage.
+- Execution evidence.
+- Verification status.
+
+Support pause, resume, reset, terminate, and automatic expiration where appropriate.
+
+Some persistent Daily Work environments and long investigations should retain their state.
+
+Ordinary short-lived challenges should be disposable.
+
+## 5.7 Lab Manager and Runtime Provider Architecture
+
+Create a clean runtime abstraction.
+
+Example conceptual providers:
+
+- DockerLabProvider.
+- KubernetesLabProvider.
+- VirtualMachineLabProvider.
+- DatabaseLabProvider.
+- FutureCloudLabProvider.
+
+The rest of the application must communicate through a well-defined Lab Manager interface.
+
+Do not tie challenge logic directly to Docker CLI commands or Kubernetes API calls.
+
+The Lab Manager should handle:
+
+- Provisioning.
+- Session lifecycle.
+- Terminal allocation.
+- Environment health.
+- Resource enforcement.
+- Result retrieval.
+- Evaluation.
+- Cleanup.
+- Failure recovery.
+
+Use a restricted lab worker or agent to execute infrastructure operations.
+
+The worker must expose only the operations that the Lab Manager requires.
+
+Do not build an unrestricted remote shell agent with permanent root privileges.
+
+## 5.8 Browser Terminal and Integrated Workspace
+
+The UI must provide a real interactive workspace.
+
+Use xterm.js for terminal rendering with authenticated WebSocket communication.
+
+The terminal connection must:
+- Be linked to a specific lab session.
+- Use short-lived session authorization.
+- Support reconnecting where technically safe.
+- Preserve terminal dimensions.
+- Handle disconnects cleanly.
+- Prevent unauthorized session attachment.
+
+Use Monaco Editor for code and configuration editing where useful.
+
+The workspace should support:
+- Task instructions.
+- Terminal.
+- Code editor.
+- File explorer.
+- Browser preview.
+- Logs.
+- Evidence.
+- Hints.
+- AI assistance.
+- Submission and verification.
+
+Make the layout configurable depending on the task.
+
+Do not cram unrelated tools into every challenge.
+
+---
+
+# PART 6 — LAB CONTENT AND AUTOMATED VERIFICATION
+
+A laboratory challenge must not simply display instructions and declare success.
+
+Every practical challenge should have a verifiable result.
+
+Create a declarative, version-controlled challenge format.
+
+Each challenge definition should support:
+
+- Unique ID.
+- Title.
+- Description.
+- Domain.
+- Related technologies.
+- Professional role.
+- Seniority level.
+- Difficulty.
+- Learning or assessment objectives.
+- Official reference sources.
+- Technology versions.
+- Laboratory profile.
+- Environment resources.
+- Initial environment state.
+- User instructions.
+- Expected outcome.
+- Time limits where applicable.
+- Progressive hints.
+- Verification rules.
+- Scoring rubric.
+- Cleanup policy.
+- Version.
+- Publishing state.
+
+Create a validated schema for challenge definitions.
+
+Keep challenge content separate from application source code whenever practical.
+
+A possible structure:
+
+`content/`
+- `domains/`
+- `interviews/`
+- `practical-challenges/`
+- `investigations/`
+- `daily-work/`
+- `certifications/`
+- `lab-templates/`
+- `sources/`
+
+### Verification Engine
+
+Support different verification types:
+
+- Command output verification.
+- File and configuration validation.
+- API response checks.
+- Service health checks.
+- Container state verification.
+- Kubernetes resource verification.
+- Database state verification.
+- Automated test execution.
+- Custom isolated validation scripts.
+- Evidence-based evaluation.
+
+The evaluation engine must never rely only on an AI model to decide whether a practical challenge is successful.
+
+Use deterministic verification whenever possible.
+
+AI may provide supplemental qualitative feedback.
+
+Hidden evaluation scripts must not be exposed to the user.
+
+---
+
+# PART 7 — PROFESSIONAL UNIVERSE
+
+Build a unified fictional professional universe.
+
+The world should contain different organizations and industries, such as:
+
+- Technology companies.
+- Software development companies.
+- Banks and financial institutions.
+- Government institutions.
+- Intelligence and security agencies.
+- Telecommunications companies.
+- Data centers.
+- Hospitals and healthcare organizations.
+- Aviation organizations.
+- Energy companies.
+- Industrial companies.
+- Research and educational institutions.
+
+Use fictional organizational names and characters.
+
+Keep the technical systems, responsibilities, incidents, and professional interactions realistic.
+
+## Role System
+
+The user should be able to select a primary professional role.
+
+Examples:
+- DevOps Engineer.
+- DevSecOps Engineer.
+- Platform Engineer.
+- Site Reliability Engineer.
+- Linux Administrator.
+- System Administrator.
+- Cloud Engineer.
+- Database Administrator.
+- QA / Test Engineer.
+
+An individual case or task may assign a different temporary role when appropriate.
+
+Keep the user's professional simulation history.
+
+## Cross-Organization Continuity
+
+Allow:
+- Standalone cases.
+- Related cases in one institution.
+- Long campaigns.
+- Cross-organization investigations.
+- Recurring characters.
+- Team relationships.
+- Incident timelines.
+- Persistent organizational history.
+
+Keep the narrative grounded in realistic technical work.
+
+---
+
+# PART 8 — AI TECHNICAL MENTOR
+
+The AI Mentor must be integrated into every major functional system.
+
+It must not be merely a separate chatbot.
+
+## 8.1 Context Awareness
+
+The AI Mentor should understand, subject to permissions:
+
+- Current challenge.
+- Current task.
+- Current assessment.
+- User's recent actions.
+- Sanitized terminal outputs.
+- Relevant logs.
+- Relevant configuration files.
+- Current lab state.
+- Recent errors.
+- Assessment rubric.
+- Expected task objectives.
+
+Only send the minimum context necessary.
+
+Never automatically send:
+- Passwords.
+- API keys.
+- Cloud credentials.
+- Private SSH keys.
+- Authentication tokens.
+- Database passwords.
+- Secrets.
+- Unrelated personal information.
+
+## 8.2 Help Levels
+
+Support five progressive assistance levels.
+
+1. Nudge — A subtle clue.
+2. Hint — A technical direction.
+3. Guidance — Break down the problem.
+4. Step-by-Step — A detailed guided explanation.
+5. Full Explanation — Complete explanation, rationale, alternatives, and common mistakes.
+
+The user controls when and how much assistance is provided.
+
+AI should help the user solve the task, not automatically take ownership of the task.
+
+## 8.3 AI Roles
+
+Implement these capabilities:
+
+- Technical Mentor.
+- Interview Partner.
+- Lab Assistant.
+- Investigation Partner.
+- Code and Configuration Reviewer.
+- Performance Analyst.
+
+The AI should be able to explain forgotten concepts, review answers, analyze sanitized errors, suggest diagnostic actions, and explain why a solution works.
+
+## 8.4 AI Infrastructure
+
+The user cannot run local AI models.
+
+Therefore:
+
+- Use external cloud AI APIs.
+- Do not require Ollama or local LLM infrastructure.
+- Use one provider initially.
+- Design a minimal provider abstraction.
+- Keep the provider replaceable.
+- Store API keys only on the server.
+- Track usage and quota.
+- Cache appropriate static responses.
+- Reduce unnecessary requests.
+- Never automatically switch to a paid provider.
+- If the free quota ends, pause AI features without disabling the rest of the platform.
+
+Do not promise that any cloud AI provider will remain free forever.
+
+The main application must work without AI.
+
+---
+
+# PART 9 — PROGRESS AND PERFORMANCE ANALYTICS
+
+Create a comprehensive performance engine.
+
+Track:
+
+- Theoretical assessment results.
+- Practical challenge results.
+- Interview results.
+- Investigation outcomes.
+- Daily Work performance.
+- Certification objective coverage.
+- Repeated errors.
+- Time to completion.
+- Hint usage.
+- Reattempts.
+- Skills requiring revision.
+- Skill mastery history.
+
+## Two Levels of Performance
+
+### Specialization Score
+
+A separate score for each of the nine domains.
+
+### Detailed Skill Score
+
+A separate score for technologies and individual skills inside each domain.
+
+Example:
+
+DevOps:
+- Linux.
+- Docker.
+- Kubernetes.
+- CI/CD.
+- Terraform.
+- Monitoring.
+
+The scores must reflect real demonstrated competence.
+
+Do not calculate all performance from XP or completed challenge counts.
+
+Preserve historical performance so the user can track improvement over time.
+
+## Achievements
+
+Provide achievements that reflect genuine technical accomplishments.
+
+Examples:
+- Solved a difficult incident independently.
+- Completed a practical challenge without hints.
+- Successfully handled a complex investigation.
+- Demonstrated strong troubleshooting ability.
+- Completed a certification readiness assessment.
+
+Do not make achievements the primary evaluation mechanism.
+
+## Career Simulation Progress
+
+Support simulated professional progression:
+
+- Junior.
+- Mid-Level.
+- Senior.
+- Lead.
+
+This is a fictional work-simulation progression based on demonstrated performance, not a promise of job readiness or employment.
+
+---
+
+# PART 10 — SMART REVISION ENGINE
+
+Create an automatic and user-controlled revision system.
+
+Analyze performance and identify:
+
+- Incorrect answers.
+- Forgotten concepts.
+- Repeated mistakes.
+- Weak practical skills.
+- Challenges that required excessive help.
+- Skills not practiced for a long time.
+- Certification objectives that remain weak.
+
+Use spaced-repetition principles where appropriate.
+
+Generate personalized revision sessions and follow-up assessments.
+
+The user must be able to:
+- Accept suggested revisions.
+- Start them.
+- Postpone them.
+- Customize them.
+- Choose any topic manually.
+
+The revision engine must explain why a topic is being recommended.
+
+---
+
+# PART 11 — CONTENT SOURCES AND TRUSTWORTHINESS
+
+Use official technical resources as the foundation for technical accuracy.
+
+Examples include official documentation and learning sources from:
+
+- AWS.
+- Microsoft.
+- Google Cloud.
+- Kubernetes.
+- Docker.
+- HashiCorp.
+- Linux distributions.
+- Python.
+- OWASP.
+- Relevant database vendors.
+- Official standards organizations.
+
+For certifications, rely on official examination objectives and official certification guides.
+
+For interview preparation, public and commonly discussed interview topics may be used as research input, but the platform should create its own original questions and assessments rather than copying copyrighted question collections.
+
+Technical answers must be checked against reliable technical sources.
+
+Do not use leaked certification exams.
+
+Do not build a system that blindly copies arbitrary web content.
+
+Do not support arbitrary user uploads of unrelated courses or PDFs as the core content source.
+
+## Source Tracking
+
+Every published technical content item should support:
+
+- Source title.
+- Source URL.
+- Provider.
+- Technology version.
+- Relevant exam version.
+- Verification date.
+- Last reviewed date.
+- Related skills.
+- Content version.
+
+Keep a clear distinction between verified content and AI-generated draft content.
+
+AI-generated content must never become trusted published content without validation.
+
+---
+
+# PART 12 — USER INTERFACE AND DESIGN SYSTEM
+
+The visual experience must be inspired by the System interface from the anime Solo Leveling.
+
+Do not create a conventional LMS dashboard.
+
+Do not simply apply a generic dark theme.
+
+Create an original interface inspired by the visual language of a futuristic holographic system.
+
+## Design Direction
+
+Use:
+- Deep black and dark navy backgrounds.
+- Electric blue and cyan highlights.
+- Subtle secondary luminous colors.
+- Holographic panels.
+- System windows.
+- Status panels.
+- Mission and quest panels.
+- Attributes.
+- Progression indicators.
+- Technical statistics.
+- Notification overlays.
+- Achievement displays.
+- Level and rank indicators.
+
+Use original UI components and original design assets.
+
+Do not copy copyrighted anime screenshots, logos, characters, or exact protected artwork.
+
+The design should feel like a professional technical system rather than a game UI full of distractions.
+
+## Main Navigation
+
+Provide dedicated sections for:
+
+- Dashboard.
+- Assessments.
+- Interview Simulator.
+- Investigation Center.
+- Daily Work.
+- Certifications.
+- Challenge Library.
+- Labs.
+- AI Mentor.
+- Progress and Analytics.
+- Revision Center.
+- Content Library.
+- Settings.
+
+## Dashboard
+
+Show useful information such as:
+
+- Overall technical status.
+- Domain performance.
+- Recent activity.
+- Weak skills.
+- Suggested revisions.
+- Upcoming tasks.
+- Active investigations.
+- Active workday.
+- Certification readiness.
+- Current laboratory sessions.
+- Achievements.
+
+## Integrated Workspace
+
+The practical workspace should provide an experience comparable in depth and workflow to Hack The Box and KodeKloud.
+
+The user must be able to work without constantly changing pages.
+
+Use panels, tabs, split layouts, and resizable areas where appropriate.
+
+## Responsive Design
+
+Support desktop, tablet, and mobile.
+
+Desktop is important for full laboratory work.
+
+Mobile should remain useful for reviewing results, reading questions, managing tasks, and checking progress.
+
+Support appropriate Arabic RTL and English LTR layout foundations without hardcoding the entire interface to one direction.
+
+---
+
+# PART 13 — RECOMMENDED TECHNICAL ARCHITECTURE
+
+Choose technologies based on reliability, maintainability, AI coding compatibility, Linux deployment, and the nature of this product.
+
+Avoid unnecessary complexity.
+
+The architecture must be a modular monolith initially, not a premature microservices system.
+
+## 13.1 Frontend
+
+Preferred stack:
+
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- shadcn/ui.
+- React Router.
+- TanStack Query.
+- Zustand only where lightweight client state is necessary.
+- xterm.js for browser terminal.
+- Monaco Editor for code and configuration editing.
+
+Do not put business logic or lab infrastructure operations inside the frontend.
+
+## 13.2 Backend
+
+Preferred stack:
+
+- Node.js LTS.
+- TypeScript.
+- Fastify.
+- REST API.
+- WebSocket support.
+- Zod validation.
+- OpenAPI documentation.
+
+Keep the backend modular.
+
+Create distinct modules for:
+
+- Authentication.
+- User settings.
+- Domains and skills.
+- Content.
+- Assessments.
+- Interviews.
+- Challenges.
+- Lab management.
+- Investigations.
+- Daily Work.
+- Certifications.
+- AI Mentor.
+- Progress.
+- Analytics.
+- Revision.
+- Achievements.
+- Audit logging.
+
+These are logical modules, not independently deployed microservices.
+
+## 13.3 Database
+
+Use PostgreSQL.
+
+Use Prisma ORM with migrations and typed database access.
+
+Model data carefully.
+
+Potential entities include:
+
+- UserSettings.
+- Domain.
+- Technology.
+- Skill.
+- TechnicalRole.
+- Question.
+- QuestionVersion.
+- Assessment.
+- AssessmentAttempt.
+- Challenge.
+- ChallengeVersion.
+- ChallengeObjective.
+- LabTemplate.
+- LabSession.
+- LabArtifact.
+- VerificationRun.
+- Investigation.
+- InvestigationEvent.
+- Organization.
+- DailyWorkScenario.
+- Workday.
+- WorkTicket.
+- Certification.
+- CertificationVersion.
+- ExamObjective.
+- CertificationAttempt.
+- SkillScore.
+- RevisionItem.
+- RevisionSchedule.
+- Achievement.
+- AIConversation.
+- AIMessage.
+- AIUsageRecord.
+- SourceReference.
+- AuditEvent.
+
+This is an initial modeling guide. Refine relationships and constraints based on actual use cases.
+
+Avoid creating redundant tables or unnecessary abstraction.
+
+## 13.4 Background Processing
+
+Use Redis and BullMQ when asynchronous processing is required for:
+
+- Lab provisioning.
+- Cleanup.
+- Evaluation.
+- Long-running operations.
+- Scheduled revision.
+- Content validation.
+- Report generation.
+
+The background worker should run from the same application codebase.
+
+It is a separate process role, not a separately developed microservice.
+
+Ensure that jobs are retryable, observable, and idempotent.
+
+## 13.5 File and Artifact Storage
+
+Support storage for:
+
+- Challenge artifacts.
+- Evidence.
+- Reports.
+- Exported files.
+- Lab-generated artifacts.
+- Relevant attachments.
+
+Start with a local filesystem storage adapter using persistent Linux volumes.
+
+Keep a replaceable storage interface for possible future S3-compatible storage.
+
+Do not require an external storage provider.
+
+## 13.6 Authentication
+
+Implement single-user authentication.
+
+Requirements:
+- No public registration.
+- Secure password hashing with Argon2id.
+- Secure session cookies.
+- HTTP-only cookies.
+- Appropriate SameSite settings.
+- CSRF protection.
+- Rate limiting.
+- Session expiration.
+- Secure initial setup.
+- Server-side authorization.
+
+Never hardcode credentials.
+
+## 13.7 Application Deployment
+
+Use Docker Engine and Docker Compose for the initial application deployment on Linux.
+
+A reasonable initial service composition is:
+
+- Web frontend.
+- API.
+- Background worker.
+- PostgreSQL.
+- Redis.
+- Reverse proxy.
+
+Use Caddy or another simple maintained reverse proxy if justified.
+
+Include:
+- Multi-stage Dockerfiles.
+- Health checks.
+- Persistent volumes.
+- Restart policies.
+- Environment configuration.
+- Graceful shutdown.
+- Backup and restore procedures.
+
+Keep application deployment independent from the laboratory Kubernetes infrastructure.
+
+Do not introduce Kubernetes for the primary application deployment merely to use Kubernetes.
+
+The application may later support Kubernetes deployment, but that is optional and must be justified.
+
+---
+
+# PART 14 — REPOSITORY AND PROJECT STRUCTURE
+
+Create a clean, maintainable monorepo.
+
+Use pnpm workspaces.
+
+A suggested structure:
+
+```text
+project-root/
+│
+├── apps/
+│   ├── web/
+│   │   ├── src/
+│   │   ├── public/
+│   │   └── tests/
+│   │
+│   ├── api/
+│   │   ├── src/
+│   │   │   ├── modules/
+│   │   │   ├── plugins/
+│   │   │   ├── middleware/
+│   │   │   ├── websocket/
+│   │   │   └── infrastructure/
+│   │   └── tests/
+│   │
+│   └── worker/
+│       ├── src/
+│       │   ├── jobs/
+│       │   ├── processors/
+│       │   └── lab-management/
+│       └── tests/
+│
+├── packages/
+│   ├── shared/
+│   ├── schemas/
+│   ├── api-contracts/
+│   ├── lab-contracts/
+│   ├── challenge-schema/
+│   └── design-system/
+│
+├── content/
+│   ├── domains/
+│   ├── interviews/
+│   ├── challenges/
+│   ├── investigations/
+│   ├── daily-work/
+│   ├── certifications/
+│   ├── lab-templates/
+│   └── sources/
+│
+├── infrastructure/
+│   ├── docker/
+│   ├── compose/
+│   ├── kubernetes/
+│   ├── k3s/
+│   ├── vm-labs/
+│   ├── lab-workers/
+│   └── reverse-proxy/
+│
+├── database/
+│   ├── prisma/
+│   └── seeds/
+│
+├── scripts/
+│   ├── development/
+│   ├── deployment/
+│   ├── backup/
+│   ├── restore/
+│   └── validation/
+│
+├── docs/
+│   ├── PRD.md
+│   ├── ARCHITECTURE.md
+│   ├── DATA_MODEL.md
+│   ├── SECURITY.md
+│   ├── THREAT_MODEL.md
+│   ├── LAB_ARCHITECTURE.md
+│   ├── CONTENT_MODEL.md
+│   ├── DEPLOYMENT.md
+│   ├── OPERATIONS.md
+│   ├── BACKUP_AND_RECOVERY.md
+│   ├── ROADMAP.md
+│   └── adr/
+│
+├── tests/
+├── .env.example
+├── .gitignore
+├── AGENTS.md
+├── compose.yaml
+├── pnpm-workspace.yaml
+├── package.json
+└── README.md
+```
+
+You may improve this layout if there is a clearly documented engineering reason.
+
+Do not create unnecessary packages or duplicate application code.
+
+---
+
+# PART 15 — DEVELOPMENT THROUGH AI CODING PLATFORMS
+
+This project will be developed using AI-assisted platforms such as Bolt.new, Replit Agent, or similar tools.
+
+This creates specific requirements.
+
+## 15.1 Platform Independence
+
+Bolt and Replit are development tools, not the production runtime.
+
+The application must remain portable.
+
+Do not make the main product dependent on:
+
+- Bolt Cloud hosting.
+- Bolt-managed databases.
+- Replit Database.
+- Replit-specific authentication.
+- Proprietary Replit deployment assumptions.
+- Platform-specific file storage.
+- Platform-specific runtime APIs.
+- Unnecessary paid builder integrations.
+
+Use ordinary Node.js, React, PostgreSQL, Docker, and Linux-compatible infrastructure.
+
+## 15.2 GitHub as Source of Truth
+
+Use GitHub as the canonical repository.
+
+The workflow should be:
+
+1. AI-assisted development platform.
+2. Git-based version control.
+3. Reproducible Linux testing.
+4. Docker Compose deployment.
+5. Controlled lab-plane testing.
+
+All important code and configuration must exist in the repository.
+
+Do not depend on hidden platform state or undocumented platform-only files.
+
+## 15.3 Platform Compatibility
+
+If the chosen development environment cannot run PostgreSQL, Docker, Kubernetes, KVM, or another required component, do not fake the missing functionality.
+
+Use the environment for code generation and supported development tasks.
+
+Use a real Linux environment for integration testing and full runtime verification.
+
+Maintain a documented distinction between:
+
+- Browser preview.
+- Mock development mode.
+- Backend integration testing.
+- Full Linux deployment.
+- Real laboratory execution.
+
+Do not claim that a Lab feature works until it has been verified in its real runtime environment.
+
+## 15.4 Persistent AI Agent Instructions
+
+Create a comprehensive `AGENTS.md` file containing:
+
+- Product vision.
+- Architectural rules.
+- Development standards.
+- Security constraints.
+- Testing requirements.
+- Repository structure.
+- Coding conventions.
+- Linux deployment requirements.
+- Lab isolation rules.
+- Current implementation status.
+
+Keep this file updated as the project evolves.
+
+---
+
+# PART 16 — SECURITY ENGINEERING
+
+Security must be designed from the beginning.
+
+Do not treat security as a final checklist.
+
+Implement defense in depth.
+
+## 16.1 Application Security
+
+- Strict request validation.
+- Secure session management.
+- CSRF protection.
+- Rate limiting.
+- Secure headers.
+- Input sanitization.
+- Output encoding.
+- Database parameterization.
+- Secure secrets management.
+- Dependency scanning.
+- Error handling without leaking secrets.
+- Structured audit logs.
+- Backup protection.
+
+## 16.2 Lab Security
+
+The Lab Plane is a high-risk component because users execute commands and may interact with deliberately broken or vulnerable systems.
+
+Requirements:
+
+- Separate lab workloads from the application services.
+- Separate management and lab networks.
+- Default-deny network behavior.
+- Restrict outbound traffic.
+- Block access to host management interfaces.
+- Block access to database and application control-plane networks.
+- Prevent cloud metadata access from laboratories.
+- Prevent unrestricted port exposure.
+- Enforce CPU limits.
+- Enforce memory limits.
+- Enforce process limits.
+- Enforce disk limits.
+- Enforce timeouts.
+- Use short-lived credentials.
+- Use automatic cleanup.
+- Keep audit logs.
+- Restrict access to lab workers.
+- Prevent cross-session access.
+- Never expose privileged infrastructure credentials to users.
+
+Where practical, use dedicated Linux VMs for high-risk laboratory workloads.
+
+Do not assume that Docker rootless mode or Kubernetes namespaces alone make every dangerous laboratory safe.
+
+## 16.3 Network Design
+
+Use separate logical networks for:
+
+- User-facing application access.
+- Application internal services.
+- Lab management.
+- Lab execution.
+- Isolated laboratory networks.
+
+A laboratory must not be allowed to access arbitrary internal services.
+
+Allow only the connections necessary for the specific challenge.
+
+Use approved mirrors or controlled artifact access where package downloads are needed.
+
+Do not expose arbitrary laboratory ports directly to the public internet.
+
+## 16.4 Dangerous Operations
+
+The coding agent must never automatically execute destructive host operations.
+
+Examples requiring explicit user approval:
+
+- Formatting disks.
+- Deleting system directories.
+- Modifying host firewall rules.
+- Installing privileged services.
+- Modifying KVM/libvirt configuration.
+- Reconfiguring SSH.
+- Opening public network ports.
+- Running privileged containers.
+- Changing host networking.
+- Changing Kubernetes cluster-wide security settings.
+
+Generate scripts and documentation first.
+
+Explain what an operation will change before requesting approval.
+
+---
+
+# PART 17 — TESTING AND QUALITY ASSURANCE
+
+Every important feature must have tests.
+
+Use:
+
+- Unit tests.
+- Integration tests.
+- API tests.
+- UI tests.
+- End-to-end tests.
+- Database migration tests.
+- Security tests.
+- Lab provisioning tests.
+- Challenge verification tests.
+- Cleanup tests.
+- Backup and restore tests.
+
+Use a suitable TypeScript testing framework and Playwright for browser-level testing.
+
+Do not mark a feature complete merely because the UI renders.
+
+A feature is complete only when its real functionality is implemented and tested.
+
+## Quality Requirements
+
+- Strong TypeScript typing.
+- Strict validation.
+- Consistent error handling.
+- Structured logging.
+- Clear naming.
+- Small, maintainable modules.
+- Minimal code duplication.
+- No hidden business logic inside UI components.
+- No fake success messages.
+- No insecure shortcuts.
+- No unexplained `any` usage.
+- No unimplemented core functionality presented as complete.
+
+---
+
+# PART 18 — IMPLEMENTATION ROADMAP
+
+Build the project progressively.
+
+Do not attempt to generate the whole platform in one enormous code-generation step.
+
+The platform must be developed in coherent, independently testable phases.
+
+## Phase 0 — Product and Architecture Foundation
+
+Before implementation:
+
+1. Study this entire specification.
+2. Create the PRD.
+3. Create the architecture document.
+4. Define module boundaries.
+5. Define the data model.
+6. Define the Lab Plane architecture.
+7. Create the security threat model.
+8. Define the initial MVP.
+9. Create Architecture Decision Records.
+10. Establish implementation milestones.
+
+Identify important technical risks.
+
+Do not silently change the product vision.
+
+## Phase 1 — Core Application Foundation
+
+Build:
+
+- Monorepo.
+- React frontend.
+- Fastify backend.
+- PostgreSQL.
+- Prisma.
+- Authentication.
+- Basic API.
+- Frontend design system.
+- Main navigation.
+- Dashboard foundation.
+- Settings.
+- Logging.
+- Health checks.
+- Docker Compose development environment.
+
+Verify that the core application runs on Linux independently from the AI builder.
+
+## Phase 2 — Domain and Content Foundation
+
+Implement:
+
+- Nine domain definitions.
+- Technology and skill mapping.
+- Technical roles.
+- Challenge schema.
+- Content source model.
+- Content versioning.
+- Question bank foundation.
+- Content validation.
+- Basic content administration.
+
+Create only a small number of properly verified examples initially.
+
+## Phase 3 — Assessment and Interview Engines
+
+Implement:
+
+- Theory assessments.
+- Practical assessment definitions.
+- Question banks.
+- Interview sessions.
+- Interview evaluation.
+- Seniority levels.
+- Scoring rubrics.
+- Attempt history.
+- Initial analytics.
+
+Test real end-to-end assessment workflows.
+
+## Phase 4 — Laboratory Management and Docker Runtime
+
+This phase is a major architectural milestone.
+
+Implement:
+
+- Lab Manager.
+- Runtime provider abstraction.
+- Lab session state machine.
+- Docker provider.
+- Isolated lab provisioning.
+- Terminal sessions.
+- WebSocket gateway.
+- xterm.js integration.
+- Resource controls.
+- Health monitoring.
+- Verification engine.
+- Cleanup and expiration.
+- Reset and reconnect.
+
+Start with a real Linux/Docker laboratory.
+
+Do not move to advanced Kubernetes laboratories until the Docker laboratory lifecycle is reliable.
+
+## Phase 5 — Kubernetes and VM Lab Providers
+
+Implement:
+
+- K3s laboratory orchestration.
+- Namespace-based lab profiles.
+- Dedicated Kubernetes cluster profile.
+- Resource quotas.
+- Network policies.
+- Restricted RBAC.
+- Pod security settings.
+- Cluster provisioning.
+- Lab cleanup.
+- VM-based Linux laboratories.
+- Snapshot and reset support.
+- Multi-node laboratory support when practical.
+
+Test on real Linux infrastructure.
+
+Verify that laboratory workloads cannot access the application infrastructure.
+
+## Phase 6 — Investigation and Daily Work
+
+Implement:
+
+- Unified fictional organizations.
+- Professional roles.
+- Investigation cases.
+- Case series.
+- Long campaigns.
+- Incident timelines.
+- Evidence management.
+- Investigation submissions.
+- Daily Work scenarios.
+- Workdays.
+- Persistent tickets.
+- Work handovers.
+- Continuous work state.
+- Event history.
+
+## Phase 7 — Certification System
+
+Implement:
+
+- Certification catalog.
+- Versioned exam objectives.
+- Objective mapping.
+- Theoretical assessments.
+- Practical labs.
+- Scenario-based assessments.
+- Timed mock exams.
+- Readiness evaluation.
+- Exam performance reports.
+
+## Phase 8 — AI Mentor
+
+Implement:
+
+- AI provider abstraction.
+- Server-side API integration.
+- Context assembly.
+- Secrets redaction.
+- Five levels of help.
+- Interview partner.
+- Lab assistant.
+- Investigation assistant.
+- Configuration reviewer.
+- Usage tracking.
+- Quota handling.
+- Error and rate-limit behavior.
+
+AI unavailability must not break other features.
+
+## Phase 9 — Analytics, Revision and Achievements
+
+Implement:
+
+- Domain scores.
+- Skill scores.
+- Historical performance.
+- Repeated-error analysis.
+- Weakness identification.
+- Smart revision.
+- Spaced repetition.
+- Revision schedules.
+- Achievements.
+- Professional simulation progress.
+
+## Phase 10 — Final UX and Operational Hardening
+
+Implement and verify:
+
+- Full System-inspired visual experience.
+- Responsive UI.
+- Workspace layouts.
+- Accessibility.
+- Application optimization.
+- Database backups.
+- Restoration.
+- Monitoring.
+- Security review.
+- Operational documentation.
+- Linux deployment.
+- Remote access security.
+- Disaster recovery procedures.
+
+Do not claim completion until the documented acceptance tests pass.
+
+---
+
+# PART 19 — MVP PRIORITIES
+
+Keep the MVP limited enough to become functional and testable.
+
+Prioritize an end-to-end working vertical slice instead of building many incomplete modules.
+
+The first fully working vertical slice should demonstrate:
+
+1. User authentication.
+2. Dashboard access.
+3. Selecting a technical domain.
+4. Opening a real technical challenge.
+5. Starting a real isolated lab.
+6. Connecting to a browser terminal.
+7. Performing actual technical actions.
+8. Submitting the solution.
+9. Running automated verification.
+10. Receiving a technical score and feedback.
+11. Saving the attempt.
+12. Updating skill performance.
+
+Use one properly designed Linux or Docker example as the initial validation scenario.
+
+After that workflow is stable, extend it to the other challenge types and systems.
+
+Do not generate hundreds of meaningless demonstration questions.
+
+Quality and correct technical verification matter more than content quantity.
+
+---
+
+# PART 20 — LINUX DEPLOYMENT AND OPERATIONS
+
+The final application must be deployable on a Linux machine independently of the coding platform.
+
+Target a modern x86_64 Linux server.
+
+Use Ubuntu/Debian as the initial reference deployment environment, while keeping the application based on standard Linux-compatible services.
+
+Provide:
+
+- Docker installation guidance.
+- Docker Compose requirements.
+- Environment variables.
+- `.env.example`.
+- Database initialization.
+- Migrations.
+- Seed commands.
+- Startup and shutdown commands.
+- Health checks.
+- Backup scripts.
+- Restore scripts.
+- Update instructions.
+- Troubleshooting instructions.
+- Logs and diagnostics.
+
+The user should be able to clone the repository and follow a documented procedure to run the application.
+
+Provide clear separation between:
+
+1. Development environment.
+2. Application deployment environment.
+3. Lab execution environment.
+
+Never assume that all three must run on the same machine.
+
+Support a dedicated Lab Worker node or VM when available.
+
+## Operational Requirements
+
+- Use persistent storage for important data.
+- Make backups recoverable.
+- Do not expose PostgreSQL or Redis to public interfaces.
+- Do not expose Kubernetes control-plane credentials.
+- Use a reverse proxy.
+- Support HTTPS for remote access.
+- Provide a clear update and rollback process.
+- Keep operational logs accessible.
+
+---
+
+# PART 21 — ENGINEERING RULES FOR THE AI DEVELOPMENT AGENT
+
+These rules are mandatory.
+
+1. Read the entire specification before writing code.
+2. Inspect the existing repository and environment first.
+3. Never assume that a feature already works.
+4. Never invent successful test results.
+5. Do not replace real Labs with mock terminal interfaces.
+6. Do not connect user-controlled containers to the main application's Docker socket.
+7. Do not give user workloads unrestricted Kubernetes access.
+8. Do not use local AI models.
+9. Do not introduce microservices unnecessarily.
+10. Do not add technologies without a clear engineering reason.
+11. Do not build multiple implementations of the same function.
+12. Do not use placeholder code for critical security or evaluation functionality.
+13. Do not create fake certification questions presented as official exam content.
+14. Do not publish AI-generated technical content as verified content.
+15. Do not hardcode secrets.
+16. Do not rely on proprietary AI-builder hosting or databases.
+17. Keep the project runnable on Linux.
+18. Keep documentation synchronized with implementation.
+19. Test each vertical slice before continuing.
+20. Preserve working functionality when extending the application.
+21. Avoid destructive changes unless explicitly approved.
+22. Document architectural decisions.
+23. Prefer simple, replaceable components.
+24. Keep the core platform usable without AI.
+
+## Git Workflow
+
+Use Git throughout development.
+
+- Commit coherent completed milestones.
+- Write meaningful commit messages.
+- Keep a clean working tree.
+- Use branches for significant features.
+- Avoid committing secrets.
+- Do not push to an external repository without authorization.
+
+## Progress Tracking
+
+Maintain:
+
+- `docs/ROADMAP.md`
+- `docs/IMPLEMENTATION_STATUS.md`
+- `docs/DECISIONS.md`
+- `AGENTS.md`
+
+After each major implementation phase, update the project status.
+
+Report:
+- Completed functionality.
+- Files and modules changed.
+- Database migrations.
+- Tests executed.
+- Actual test results.
+- Known limitations.
+- Security considerations.
+- Next implementation step.
+
+Do not mark incomplete functionality as completed.
+
+---
+
+# PART 22 — ACCEPTANCE CRITERIA
+
+The project should only be considered successful when it satisfies the following.
+
+### Product
+- Covers the nine approved domains.
+- Supports theoretical and practical assessments.
+- Supports technical interviews.
+- Supports real investigations.
+- Supports continuous Daily Work.
+- Supports international certification preparation.
+- Supports smart revision.
+- Supports technical analytics.
+- Integrates AI assistance.
+
+### Labs
+- Runs real Docker environments.
+- Supports Kubernetes laboratory environments.
+- Supports VM-based Linux environments where necessary.
+- Provides integrated browser terminals.
+- Verifies submitted solutions.
+- Supports reset, cleanup, and expiration.
+- Enforces isolation and resource limits.
+- Keeps laboratory workloads away from the application's sensitive resources.
+
+### Engineering
+- Uses a maintainable modular architecture.
+- Uses a reliable database.
+- Includes tests.
+- Includes logging.
+- Includes backups and recovery.
+- Is independently deployable on Linux.
+- Does not require Bolt or Replit to operate.
+- Does not require a local AI model.
+- Remains functional when the AI API is unavailable.
+
+### User Experience
+- Has an original Solo Leveling System-inspired interface.
+- Provides a unified professional workspace.
+- Provides a useful dashboard.
+- Supports different screen sizes.
+- Keeps practical work integrated and convenient.
+
+---
+
+# PART 23 — YOUR FIRST TASK
+
+Start by treating this specification as the project's authoritative product and engineering requirements document.
+
+Do not immediately generate the entire application.
+
+Your first task is to:
+
+1. Inspect the available development environment.
+2. Identify its technical limitations.
+3. Produce a concise architecture and implementation plan.
+4. Create the initial project documentation.
+5. Define the system boundaries.
+6. Design the Lab Plane in detail.
+7. Create an initial threat model.
+8. Define the first vertical slice.
+9. Present the proposed repository structure.
+10. Identify decisions that can be safely assumed and decisions that require actual infrastructure validation.
+
+Then begin implementing the foundation, one tested milestone at a time.
+
+Do not stop at producing a beautiful frontend prototype.
+
+The goal is a real, working, self-hosted Linux application with real technical laboratories.
+
+When a platform cannot run part of the infrastructure, clearly separate what can be implemented in that environment from what requires a real Linux test machine.
+
+Do not sacrifice security, reliability, or maintainability to make a feature appear functional in a browser preview.
+
+**Final Engineering Principle:**
+
+Build a maintainable technical system, not a collection of impressive-looking screens.
+
+Every important feature must have real functionality, an explicit responsibility, a clear interface, testable behavior, and a documented failure and recovery strategy.
+
+The application must remain understandable, repairable, extensible, and independent of the AI platform used to develop it.

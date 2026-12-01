@@ -1,0 +1,80 @@
+{
+  "caseNumber": "CASE-031",
+  "id": "tsi-case-031",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 11,
+  "rhUnitTitle": "Managing Storage with Logical Volume Manager",
+  "title": "CASE-031: Exhausted Thin-LVM Ledger Volume & Forgotten Online XFS Resize",
+  "organizationId": "org-meridian",
+  "department": "Clearing Database Storage",
+  "classification": "CONFIDENTIAL // INCIDENT",
+  "incidentDate": "2026-11-01",
+  "severity": "SEV-1",
+  "difficulty": "Medium",
+  "storyArc": "Act V — Storage, Boot, Containers & Containment",
+  "previousCaseRefs": [
+    "CASE-030"
+  ],
+  "domainId": "database-engineering",
+  "skills": [
+    "db-backup-dr",
+    "linux-systemd"
+  ],
+  "subtopics": [
+    "pvcreate / vgextend / lvextend -r",
+    "xfs_growfs",
+    "online resize vs destructive mkfs"
+  ],
+  "labType": "build_from_scratch",
+  "briefing": "After a technician expanded LV `/dev/vg_ledger/lv_pgdata` by `+50G` via `lvextend`, `df -h` still showed 100% disk full on PostgreSQL WAL mount, and a panicking operator prepared to run `mkfs.xfs`!",
+  "organizationContext": "Stopping destructive `mkfs` and performing online `xfs_growfs` / `lvextend -r` saves live banking data.",
+  "personsOfInterest": [
+    {
+      "name": "Marcus Chen",
+      "role": "Head of Database Reliability",
+      "background": "Blocked catastrophic reformat.",
+      "involvement": "Halted operator before `mkfs.xfs` ran and requested verified online expansion runbook."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-11-01 09:05 UTC",
+      "event": "lvs showed 150G LV size while df -h remained stuck at 100G.",
+      "source": "lvs-df.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-031-1",
+      "filename": "lvs-df.txt",
+      "description": "Mismatch between LV size and XFS filesystem size",
+      "source": "lvs && df -h /var/lib/pgsql",
+      "collectedAt": "2026-11-01 09:05 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-031:lvs-df.txt"
+    }
+  ],
+  "contradictions": [
+    "LVM layer successfully grew to 150G, so hardware wasn’t out of space—operator forgot `-r` (filesystem resize)!"
+  ],
+  "objectives": [
+    "Author `scripts/expand-lvm-safe.sh` extending LV + filesystem atomically (`lvextend -r` / `xfs_growfs`) with zero destructive `mkfs` calls."
+  ],
+  "tasks": [
+    "Inspect `scripts/expand-lvm-safe.sh`.",
+    "Write non-destructive expansion commands using `lvextend -r -L +50G /dev/vg_ledger/lv_pgdata` and `xfs_growfs /var/lib/pgsql` (never `mkfs`)."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-031",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "lvextend -r -L +50G /dev/vg_ledger/lv_pgdata",
+      "xfs_growfs /var/lib/pgsql",
+      "vgs / lvs"
+    ]
+  }
+}

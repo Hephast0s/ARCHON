@@ -1,0 +1,4 @@
+[Container]
+Image=registry.internal/validator:latest
+Volume=/var/lib/val:/data
+PodmanArgs=--privileged

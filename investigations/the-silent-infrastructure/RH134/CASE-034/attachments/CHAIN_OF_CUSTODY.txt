@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-034 (RH134 Unit 14)
+Institution: Solaris Grid Power
+Incident Date: 2026-11-04
+Classification: SECRET // BREACH RESPONSE
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-034-1 | evidence/firewalld-list.txt | 2026-11-04 04:20 UTC | sha256:7c26a352964957e67eb8de91c38a2443d57a5645cb40ec509c3d824be05ffd77

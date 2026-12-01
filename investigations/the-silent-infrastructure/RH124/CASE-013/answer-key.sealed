@@ -1,0 +1,69 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-013",
+  "caseId": "tsi-case-013",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 13,
+  "rhUnitTitle": "Installing and Updating Applications by Using Flatpak",
+  "actualUnderlyingIncident": "A diagnostic GUI viewer deployed via Flatpak onto Aegis RHEL 10 clinical operator workstations gained full read/write access to `/etc` and `~/.ssh` via an undocumented override.",
+  "chronologicalReconstruction": [
+    "2026-10-14 08:15 UTC — Unauthorized remote `qp-apps` added with host filesystem override. (flatpak-audit.txt)"
+  ],
+  "correctRootCause": "A permissive Flatpak context override (`filesystems=host;home;`) combined with unvetted remote `qp-apps` neutralized sandbox containment.",
+  "detailedTechnicalExplanation": "Flatpak sandboxes must avoid `host` or `home` broad mounts; restrict mounts cleanly with `:ro` scoped paths and disable unauthorized remotes.",
+  "requiredCommands": [
+    "flatpak remotes",
+    "flatpak override --show",
+    "flatpak permission-reset"
+  ],
+  "expectedOutputInterpretation": "`flatpak override --show` displays scoped `:ro` document access only.",
+  "modelSolution": "Set `filesystems=xdg-documents:ro;` in `flatpak/overrides/com.aegis.LogViewer` and remove `untrusted=qp-apps` in `flatpak/remotes.conf`.",
+  "alternativeValidSolutions": [
+    "Execute `flatpak override --reset com.aegis.LogViewer` followed by explicit read-only grant."
+  ],
+  "commonIncorrectApproaches": [
+    "Allowing `x11` + `filesystems=home` on untrusted binaries."
+  ],
+  "securityConsiderations": [
+    "Audit `~/.local/share/flatpak/overrides` periodically on desktop fleets."
+  ],
+  "rubricKeywords": [
+    "flatpak",
+    "filesystems=host",
+    "sandbox",
+    "ro",
+    "qp-apps"
+  ],
+  "hintsByLevel": [
+    "Open `flatpak/overrides/com.aegis.LogViewer`.",
+    "Look at `filesystems=host;home;`.",
+    "Replace with scoped read-only access like `xdg-documents:ro`.",
+    "Remove `qp-apps` from `flatpak/remotes.conf`.",
+    "Update both files removing `host` and `qp-apps`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 13: Installing and Updating Applications by Using Flatpak)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Audit `~/.local/share/flatpak/overrides` periodically on desktop fleets.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c13-nohost",
+      "criterion": "security",
+      "label": "Revokes --filesystem=host bypass"
+    },
+    {
+      "id": "c13-ro",
+      "criterion": "technicalQuality",
+      "label": "Enforces read-only scoped document access"
+    },
+    {
+      "id": "c13-remote",
+      "criterion": "security",
+      "label": "Removes unauthorized qp-apps Flatpak remote"
+    }
+  ]
+}

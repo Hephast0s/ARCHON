@@ -1,0 +1,69 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-023",
+  "caseId": "tsi-case-023",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 3,
+  "rhUnitTitle": "Scheduling User Tasks",
+  "actualUnderlyingIncident": "After clearing interactive shells on `aeg-node-03`, a beacon callback continued firing every 5 minutes as unprivileged user `hl7_svc` even while disconnected from SSH.",
+  "chronologicalReconstruction": [
+    "2026-10-24 03:05 UTC — User cron & ~/.config/systemd/user/beacon.timer executed out-of-band. (cron-user.log)"
+  ],
+  "correctRootCause": "`enable-linger` kept `hl7_svc` user systemd manager alive across logouts so both `user` cron and `beacon.timer` fired continuously.",
+  "detailedTechnicalExplanation": "Checking only root crontabs misses `/var/spool/cron/*`, `atq`, and `systemctl --user` lingering timers.",
+  "requiredCommands": [
+    "crontab -u hl7_svc -l",
+    "systemctl --user list-timers",
+    "loginctl show-user hl7_svc"
+  ],
+  "expectedOutputInterpretation": "Only approved `rotate-cache.sh` schedule remains active.",
+  "modelSolution": "Strip `beacon.sh` from `var/spool/cron/hl7_svc`, remove `home/hl7_svc/.config/systemd/user/beacon.timer`, and explain `loginctl disable-linger` + `--user`.",
+  "alternativeValidSolutions": [
+    "Restrict user crontab creation via `/etc/cron.allow`."
+  ],
+  "commonIncorrectApproaches": [
+    "Checking only `/etc/crontab` and missing `/var/spool/cron` and `--user` timers."
+  ],
+  "securityConsiderations": [
+    "Maintain strict `/etc/cron.allow` allowlist on production RHEL 10 servers."
+  ],
+  "rubricKeywords": [
+    "crontab",
+    "linger",
+    "systemd --user",
+    "beacon.timer",
+    "loginctl"
+  ],
+  "hintsByLevel": [
+    "Check `var/spool/cron/hl7_svc` and `home/hl7_svc/.config/systemd/user/`.",
+    "User timers survive logout when `loginctl enable-linger` is set.",
+    "Delete `.qp/beacon.sh` line and remove `beacon.timer`.",
+    "Note `--user` & `linger` inside `audit/user-sched.txt`.",
+    "Clean crontab & user timer and save notes."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 3: Scheduling User Tasks)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Maintain strict `/etc/cron.allow` allowlist on production RHEL 10 servers.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c23-cron",
+      "criterion": "security",
+      "label": "Evicts malicious user crontab entry"
+    },
+    {
+      "id": "c23-utimer",
+      "criterion": "security",
+      "label": "Removes unauthorized user systemd timer"
+    },
+    {
+      "id": "c23-doc",
+      "criterion": "troubleshooting",
+      "label": "Documents loginctl linger & systemd --user investigation"
+    }
+  ]
+}

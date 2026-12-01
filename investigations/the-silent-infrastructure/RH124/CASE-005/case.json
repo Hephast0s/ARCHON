@@ -1,0 +1,84 @@
+{
+  "caseNumber": "CASE-005",
+  "id": "tsi-case-005",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 5,
+  "rhUnitTitle": "Getting AI-assisted Help with RHEL Lightspeed",
+  "title": "CASE-005: Bypassed Secret Redaction in Operator Command-Line Helper Wrapper",
+  "organizationId": "org-vanguard",
+  "department": "Platform Engineering Operations",
+  "classification": "RESTRICTED // INTERNAL OPS",
+  "incidentDate": "2026-10-06",
+  "severity": "SEV-2",
+  "difficulty": "Easy",
+  "storyArc": "Act I — Quiet Pulse Prelude",
+  "previousCaseRefs": [
+    "CASE-004"
+  ],
+  "domainId": "devsecops",
+  "skills": [
+    "iam-secrets"
+  ],
+  "subtopics": [
+    "RHEL Lightspeed CLI (`c`)",
+    "data redaction",
+    "AI telemetry governance"
+  ],
+  "labType": "build_from_scratch",
+  "briefing": "Engineers experimenting with command-line AI assistance (`RHEL Lightspeed` / `c` CLI helper) accidentally piped `/etc/shadow` hashes and API tokens through a custom wrapper script that logged cleartext prompts to `/var/tmp`.",
+  "organizationContext": "Vanguard mandates strict local scrubbing before any shell snippet enters AI troubleshooting assistants.",
+  "personsOfInterest": [
+    {
+      "name": "Elena Rostova",
+      "role": "Principal Security Architect",
+      "background": "Enforces AI secret hygiene.",
+      "involvement": "Audit found cleartext `Bearer` and `PASSWORD=` strings inside `var/tmp/ai-cli-audit.log`."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-06 10:04 UTC",
+      "event": "Custom shell helper enabled full prompt transcript logging to /var/tmp.",
+      "source": "wrapper-diff.txt"
+    },
+    {
+      "time": "2026-10-06 10:21 UTC",
+      "event": "DLP alert triggered on Bearer token captured in debug log.",
+      "source": "dlp-alert.json"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-005-1",
+      "filename": "dlp-alert.json",
+      "description": "DLP secret match alert",
+      "source": "security-dlp",
+      "collectedAt": "2026-10-06 10:21 UTC",
+      "format": "json",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-005:dlp-alert.json"
+    }
+  ],
+  "contradictions": [
+    "Operator believed vendor AI proxy scrubbed tokens upstream, ignoring that local client transcript logging persisted secrets on host disk first."
+  ],
+  "objectives": [
+    "Build a safe redacting pre-flight script `bin/safe-prompt.sh` and enforce `redact_secrets = true` + `log_prompts = false` in `etc/lightspeed-policy.conf`."
+  ],
+  "tasks": [
+    "Create `etc/lightspeed-policy.conf` enabling redaction and disabling raw prompt logging.",
+    "Write `bin/safe-prompt.sh` that masks `PASSWORD=...` and `Bearer ...` using `sed` cleanly."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-005",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "c --help",
+      "sed -E",
+      "chmod +x"
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "caseNumber": "CASE-007",
+  "id": "tsi-case-007",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 7,
+  "rhUnitTitle": "Managing Files from the Command Line",
+  "title": "CASE-007: Destroyed Hard-Linked Ledger Spool via Careless Wildcard Cleanup",
+  "organizationId": "org-meridian",
+  "department": "Settlement Storage Operations",
+  "classification": "CONFIDENTIAL // INCIDENT",
+  "incidentDate": "2026-10-08",
+  "severity": "SEV-1",
+  "difficulty": "Medium",
+  "storyArc": "Act I — Quiet Pulse Prelude",
+  "previousCaseRefs": [
+    "CASE-002"
+  ],
+  "domainId": "linux",
+  "skills": [
+    "bash-scripting"
+  ],
+  "subtopics": [
+    "cp/mv/rm/mkdir",
+    "globbing & brace expansion",
+    "inodes, hard links vs soft links"
+  ],
+  "labType": "hybrid",
+  "briefing": "During emergency disk cleanup at Meridian Clearing Bank, a batch operator attempted to remove temporary `.tmp` lockfiles, inadvertently breaking symlinked audit pointers and leaving orphan hard-linked spools consuming space.",
+  "organizationContext": "Clearing ledger archives track dual-written settlement batches using hard links and atomic rename.",
+  "personsOfInterest": [
+    {
+      "name": "Marcus Chen",
+      "role": "Head of Database Reliability",
+      "background": "Oversees ledger durability.",
+      "involvement": "Discovered `rm -rf spool/* .tmp` typo (extra space!) wiped active files instead of `*.tmp`."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-08 02:11 UTC",
+      "event": "Cleanup script ran with space glob typo.",
+      "source": "bash_history.txt"
+    },
+    {
+      "time": "2026-10-08 02:14 UTC",
+      "event": "Archive directory lost symbolic index while inode refcount stayed 2 on mirror dir.",
+      "source": "stat-inode.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-007-1",
+      "filename": "bash_history.txt",
+      "description": "Interactive command history from maintenance window",
+      "source": "~/.bash_history",
+      "collectedAt": "2026-10-08 02:14 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-007:bash_history.txt"
+    },
+    {
+      "id": "EV-007-2",
+      "filename": "stat-inode.txt",
+      "description": "Inode comparison output",
+      "source": "ls -li batch/ backup/",
+      "collectedAt": "2026-10-08 02:14 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-007:stat-inode.txt"
+    }
+  ],
+  "contradictions": [
+    "Batch files appeared missing from primary listing, yet `stat` / `ls -li` reveals link count `2` in `backup/` holding the exact surviving inode."
+  ],
+  "objectives": [
+    "Recover the ledger batch structure inside the workspace cleanly using safe brace/glob operations without unsafe unquoted globs."
+  ],
+  "tasks": [
+    "Inspect `evidence/stat-inode.txt`.",
+    "Restore `spool/batch_01.dat` and create `scripts/safe-clean.sh` filtering strictly `find spool -maxdepth 1 -name \"*.tmp\" -delete`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-007",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "ls -li",
+      "ln",
+      "find -name \"*.tmp\" -delete"
+    ]
+  }
+}

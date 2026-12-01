@@ -1,0 +1,97 @@
+{
+  "caseNumber": "CASE-010",
+  "id": "tsi-case-010",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 10,
+  "rhUnitTitle": "Managing Local Users and Groups",
+  "title": "CASE-010: Hidden UID-0 Alias Account & Unauthorized Wheel Group Elevation",
+  "organizationId": "org-aegis",
+  "department": "Aegis Identity & Access Operations",
+  "classification": "SECRET // BREACH RESPONSE",
+  "incidentDate": "2026-10-11",
+  "severity": "CRITICAL",
+  "difficulty": "Medium",
+  "storyArc": "Act II — Config Tampering",
+  "previousCaseRefs": [
+    "CASE-002",
+    "CASE-006"
+  ],
+  "domainId": "system-administrator",
+  "skills": [
+    "sys-firewall"
+  ],
+  "subtopics": [
+    "/etc/passwd",
+    "/etc/group",
+    "UID 0 checks",
+    "usermod / userdel / gpasswd",
+    "sudo / wheel"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Daily security sweep on `aeg-db-01` caught interactive root-equivalent database snapshots taken outside change windows without a corresponding `root` login in `last`.",
+  "organizationContext": "Clinical databases prohibit shared root access and enforce named sudo attribution via `%wheel`.",
+  "personsOfInterest": [
+    {
+      "name": "Dr. Omar Farouk",
+      "role": "Clinical Systems Director",
+      "background": "Owns HIPAA access accountability.",
+      "involvement": "Demands identification of how non-root account bypassed sudo logs."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-11 02:55 UTC",
+      "event": "Account `db_sync` logged in cleanly via SSH.",
+      "source": "secure.log"
+    },
+    {
+      "time": "2026-10-11 02:56 UTC",
+      "event": "/etc/passwd reveals UID 0 assigned to `db_sync` and contractor added to wheel.",
+      "source": "passwd.dump"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-010-1",
+      "filename": "passwd.snapshot",
+      "description": "Excerpt from /etc/passwd",
+      "source": "/etc/passwd",
+      "collectedAt": "2026-10-11 02:56 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-010:passwd.snapshot"
+    },
+    {
+      "id": "EV-010-2",
+      "filename": "group.snapshot",
+      "description": "Excerpt from /etc/group",
+      "source": "/etc/group",
+      "collectedAt": "2026-10-11 02:56 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-010:group.snapshot"
+    }
+  ],
+  "contradictions": [
+    "`last root` showed no root logins at 02:55 UTC because `db_sync` itself had UID `0`!"
+  ],
+  "objectives": [
+    "Audit `etc/passwd` and `etc/group`, strip UID 0 / nologin shell from `db_sync`, and remove `contractor_tmp` from `wheel`."
+  ],
+  "tasks": [
+    "Inspect `etc/passwd` and `etc/group`.",
+    "Assign non-privileged UID (`1042`) and `/sbin/nologin` shell to `db_sync`, and remove `contractor_tmp` from `wheel`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-010",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "awk -F: '$3==0 {print $1}' /etc/passwd",
+      "usermod -s /sbin/nologin",
+      "gpasswd -d contractor_tmp wheel"
+    ]
+  }
+}

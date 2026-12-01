@@ -1,0 +1,73 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-036",
+  "caseId": "tsi-case-036",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 16,
+  "rhUnitTitle": "Installing Red Hat Enterprise Linux",
+  "actualUnderlyingIncident": "New Vanguard hypervisors provisioned automatically via PXE Kickstart deployed with plaintext `rootpw --plaintext`, disabled firewall, and permissive SELinux — traced back to an altered `ks.cfg` template!",
+  "chronologicalReconstruction": [
+    "2026-11-06 00:45 UTC — Automated PXE install read modified vanguard-node.ks. (pxe-httpd.log)"
+  ],
+  "correctRootCause": "PXE Kickstart template `vanguard-node.ks` provisioned nodes with cleartext root credentials, disabled SELinux, and disabled firewall from first boot.",
+  "detailedTechnicalExplanation": "Secure RHEL 10 Kickstarts lock root or supply hashed `--iscrypted` credentials (`rootpw --lock`), enforce `selinux --enforcing`, `firewall --enabled`, and validate syntax cleanly via `ksvalidator`.",
+  "requiredCommands": [
+    "ksvalidator ks/vanguard-node.ks",
+    "anaconda"
+  ],
+  "expectedOutputInterpretation": "`ksvalidator` exits 0 with zero security regressions.",
+  "modelSolution": "Replace `rootpw --plaintext ...` with `rootpw --lock`, set `selinux --enforcing`, and set `firewall --enabled --service=ssh`.",
+  "alternativeValidSolutions": [
+    "Inject SSH authorized keys inside Kickstart `sshkey --username=ops_admin \"...\"`."
+  ],
+  "commonIncorrectApproaches": [
+    "Shipping plaintext install passwords in HTTP-served Kickstart files."
+  ],
+  "securityConsiderations": [
+    "Serve Kickstart configs strictly over HTTPS or isolated provisioning VLANs with `ksvalidator` CI gates."
+  ],
+  "rubricKeywords": [
+    "Kickstart",
+    "ks.cfg",
+    "selinux --enforcing",
+    "rootpw --lock",
+    "firewall --enabled"
+  ],
+  "hintsByLevel": [
+    "Check `ks/vanguard-node.ks`.",
+    "Look at `rootpw`, `selinux`, and `firewall` lines.",
+    "Never use `--plaintext` or `--disabled`.",
+    "Use `rootpw --lock`, `selinux --enforcing`, and `firewall --enabled --service=ssh`.",
+    "Save hardened `ks/vanguard-node.ks`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 16: Installing Red Hat Enterprise Linux)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Serve Kickstart configs strictly over HTTPS or isolated provisioning VLANs with `ksvalidator` CI gates.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c36-noplain",
+      "criterion": "security",
+      "label": "Removes plaintext root password from Kickstart"
+    },
+    {
+      "id": "c36-lock",
+      "criterion": "security",
+      "label": "Locks or encrypts root password in Kickstart"
+    },
+    {
+      "id": "c36-sel",
+      "criterion": "security",
+      "label": "Enforces SELinux at install time"
+    },
+    {
+      "id": "c36-fw",
+      "criterion": "correctness",
+      "label": "Enables host firewall during Kickstart install"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+[Unit]
+Description=HL7 Ingest Relay
+[Service]
+ExecStart=/usr/local/bin/nonexistent-hl7
+Restart=no

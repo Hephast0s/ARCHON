@@ -1,0 +1,96 @@
+{
+  "caseNumber": "CASE-039",
+  "id": "tsi-case-039",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 19,
+  "rhUnitTitle": "Comprehensive Review",
+  "title": "CASE-039: Project Quiet Pulse Finale — Full-Stack Containment Across Solaris & Transit",
+  "organizationId": "org-vanguard",
+  "department": "Executive Task Force (All 5 Consortium Institutions)",
+  "classification": "SECRET // BREACH RESPONSE",
+  "incidentDate": "2026-11-10",
+  "severity": "CRITICAL",
+  "difficulty": "Hard",
+  "storyArc": "Act V Finale — RH134 Grand Synthesis & Series Closure",
+  "previousCaseRefs": [
+    "CASE-020",
+    "CASE-026",
+    "CASE-032",
+    "CASE-034",
+    "CASE-038"
+  ],
+  "domainId": "linux",
+  "skills": [
+    "linux-systemd",
+    "sys-firewall",
+    "bash-scripting",
+    "observability-slo",
+    "docker-oci"
+  ],
+  "subtopics": [
+    "End-to-end RH134 synthesis: scripting, timers, SELinux, LVM/fstab, GRUB, firewalld, Podman & bootc"
+  ],
+  "labType": "hybrid",
+  "briefing": "Series Climax: The final forensic link across Meridian, Aegis, Vanguard, Solaris, and Civic Transit converges on command-and-control relay `core-ctl-01`. To close Project Quiet Pulse permanently, neutralize five remaining operational compromises across scripting, SELinux, firewalld, fstab storage, and Podman Quadlet config—and compile the master containment sign-off.",
+  "organizationContext": "Joint incident command spanning all five partner infrastructures.",
+  "personsOfInterest": [
+    {
+      "name": "Elena Rostova",
+      "role": "Principal Security Architect",
+      "background": "Incident Commander.",
+      "involvement": "Compiled final 5-plane containment checklist across consortium servers."
+    },
+    {
+      "name": "Viktor Koval",
+      "role": "Grid Systems Architect",
+      "background": "Solaris lead.",
+      "involvement": "Verified substation OT segmentation post-firewall containment."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-11-10 00:00 UTC",
+      "event": "Final coordinated lockdown launched across consortium control nodes.",
+      "source": "cmd-matrix.json"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-039-1",
+      "filename": "final-audit.txt",
+      "description": "Consortium 5-plane residual breach report",
+      "source": "consortium-scan",
+      "collectedAt": "2026-11-10 00:00 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-039:final-audit.txt"
+    }
+  ],
+  "contradictions": [
+    "Partial fixes left SELinux `permissive` while re-enabling firewall—allowing silent container relabel bypass during reboot!"
+  ],
+  "objectives": [
+    "Remediate all 5 core configurations inside `core-ctl-01` workspace and author final consortium closure declaration inside `audit/quiet-pulse-final.md`."
+  ],
+  "tasks": [
+    "Set `SELINUX=enforcing` in `etc/selinux/config`.",
+    "Use `UUID=9910-FINAL` + `_netdev` in `etc/fstab`.",
+    "Remove `target=\"ACCEPT\"` from `etc/firewalld/zones/public.xml`.",
+    "Remove `--privileged` + add `:Z` in `containers/edge.container` and fix `scripts/close-pulse.sh` (`set -euo pipefail`).",
+    "Document complete resolution across all 5 planes inside `audit/quiet-pulse-final.md`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-039",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "getenforce",
+      "findmnt --verify",
+      "firewall-cmd --reload",
+      "podman ps",
+      "bash -n"
+    ]
+  }
+}

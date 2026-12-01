@@ -1,0 +1,81 @@
+{
+  "caseNumber": "CASE-022",
+  "id": "tsi-case-022",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 2,
+  "rhUnitTitle": "Using Regular Expressions for Practical Applications",
+  "title": "CASE-022: Blindspots in Log Scraper Regex Masking 401 Password-Spray Bursts",
+  "organizationId": "org-vanguard",
+  "department": "Security Operations Detection",
+  "classification": "RESTRICTED // INTERNAL OPS",
+  "incidentDate": "2026-10-23",
+  "severity": "SEV-2",
+  "difficulty": "Medium",
+  "storyArc": "Act IV — Kernel, SELinux & Automation",
+  "previousCaseRefs": [
+    "CASE-019",
+    "CASE-021"
+  ],
+  "domainId": "devsecops",
+  "skills": [
+    "bash-scripting"
+  ],
+  "subtopics": [
+    "grep -E",
+    "sed",
+    "awk",
+    "POSIX ERE character classes & anchors"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Automated SSH intrusion detector reported zero anomalies during an active brute-force spray because its `grep` regex matched only `Failed password` on IPv4 while ignoring `Invalid user` IPv6 patterns.",
+  "organizationContext": "Vanguard log scrapers run POSIX Extended Regular Expressions (`grep -E`).",
+  "personsOfInterest": [
+    {
+      "name": "Elena Rostova",
+      "role": "Principal Security Architect",
+      "background": "Builds detection signatures.",
+      "involvement": "Located dropped `Invalid user` IPv6 attack lines in `auth.sample.log`."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-23 04:15 UTC",
+      "event": "Spray from fe80::bad1 hit 300 failed auth attempts unnoticed.",
+      "source": "auth.sample.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-022-1",
+      "filename": "auth.sample.log",
+      "description": "Excerpt from secure auth log",
+      "source": "/var/log/secure",
+      "collectedAt": "2026-10-23 04:15 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-022:auth.sample.log"
+    }
+  ],
+  "contradictions": [
+    "Alerting claimed zero brute force activity despite 300 `Invalid user` lines in `/var/log/secure`."
+  ],
+  "objectives": [
+    "Fix `scripts/extract-failures.sh` to use `grep -E` matching BOTH `Failed password` and `Invalid user` lines cleanly and output matches to `logs/failures.txt`."
+  ],
+  "tasks": [
+    "Inspect `scripts/extract-failures.sh` and `evidence/auth.sample.log`.",
+    "Update regex to `grep -E \"(Failed password|Invalid user)\"` outputting matches into `logs/failures.txt`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-022",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "grep -E \"(Failed password|Invalid user)\"",
+      "awk",
+      "sed"
+    ]
+  }
+}

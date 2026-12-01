@@ -1,0 +1,71 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-001",
+  "caseId": "tsi-case-001",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 1,
+  "rhUnitTitle": "Introduction to Red Hat Enterprise Linux",
+  "actualUnderlyingIncident": "During quarterly audit telemetry collection at Solaris Grid Power, substation gateway `sol-edge-01` reported an anomalous OS vendor string and an unapproved kernel tag while an unknown vendor SSH key appeared in `/etc/motd.d`.",
+  "chronologicalReconstruction": [
+    "2026-10-02 01:14 UTC — Inventory agent scraped modified /etc/os-release claiming custom Unverified-OS 9.9. (inventory-agent.log)",
+    "2026-10-02 01:29 UTC — Kernel boot signature confirmed real RHEL 10 / 6.12 kernel under modified release metadata. (uname-report.txt)",
+    "2026-10-02 07:45 UTC — Audit escalated discrepancy to ARCHON investigator. (ticket-sol-101.txt)"
+  ],
+  "correctRootCause": "Contractor replaced /etc/os-release with custom spoofed identifiers (\"QuietPulse ShadowOS\") to conceal a rogue provisioning image on an authentic el10_0 kernel host.",
+  "detailedTechnicalExplanation": "RHEL 10 system identity relies on `/etc/os-release`, kernel release strings (`el10_0`), and systemd `hostnamectl`. Tampering with `os-release` bypasses naive compliance scrapers unless correlated with kernel signatures.",
+  "requiredCommands": [
+    "uname -r",
+    "cat /etc/os-release",
+    "hostnamectl"
+  ],
+  "expectedOutputInterpretation": "`uname -r` reports `6.12.0-55.el10_0.x86_64`, proving RHEL 10 base kernel.",
+  "modelSolution": "Restore `etc/os-release` with `ID=\"rhel\"` and `VERSION=\"10.0\"`, and update `audit/verified-host.txt` with `sol-edge-01.solaris.internal` and `EL_BASIS=el10_0`.",
+  "alternativeValidSolutions": [
+    "Using `rpm -qf /etc/redhat-release` on live RHEL 10 to reinstall `redhat-release` package checksums."
+  ],
+  "commonIncorrectApproaches": [
+    "Re-imaging before preserving `/etc/os-release` forensic strings (\"QuietPulse\") used later in Act IV."
+  ],
+  "securityConsiderations": [
+    "Use IMA/AIDE file integrity monitoring on `/etc/os-release` and `/etc/motd.d`."
+  ],
+  "rubricKeywords": [
+    "os-release",
+    "el10",
+    "QuietPulse",
+    "uname",
+    "RHEL 10"
+  ],
+  "hintsByLevel": [
+    "Check both `evidence/kernel-uname.txt` and `etc/os-release`.",
+    "Notice the kernel release contains `.el10_0.x86_64`.",
+    "Set ID=\"rhel\" and VERSION=\"10.0\" in etc/os-release.",
+    "Record `sol-edge-01.solaris.internal` in audit/verified-host.txt.",
+    "Restore etc/os-release RHEL 10 fields and record the verified host string in audit/verified-host.txt."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 1: Introduction to Red Hat Enterprise Linux)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Use IMA/AIDE file integrity monitoring on `/etc/os-release` and `/etc/motd.d`.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c1-osrel",
+      "criterion": "correctness",
+      "label": "Restores RHEL ID=\"rhel\" in etc/os-release"
+    },
+    {
+      "id": "c1-ver",
+      "criterion": "technicalQuality",
+      "label": "Sets VERSION=\"10.0\""
+    },
+    {
+      "id": "c1-audit",
+      "criterion": "troubleshooting",
+      "label": "Documents verified hostname from uname/hostnamectl"
+    }
+  ]
+}

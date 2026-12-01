@@ -1,0 +1,1 @@
+{"file": "/var/tmp/ai-cli-audit.log", "match": "Bearer qp_live_9821xxxx", "rule": "cleartext-token"}

@@ -1,0 +1,74 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-038",
+  "caseId": "tsi-case-038",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 18,
+  "rhUnitTitle": "Working with Image-based Red Hat Enterprise Linux",
+  "actualUnderlyingIncident": "Civic Transit RHEL 10 Image Mode (`bootc`) depot edge controller `trn-bootc-01` failed health checks after an unauthorized `bootc switch` staged an unverified unsigned OCI OS image from `shadow.registry/quietpulse:dev`, while an admin tried debugging via direct `dnf install` failing on read-only `/usr`!",
+  "chronologicalReconstruction": [
+    "2026-11-08 05:10 UTC — bootc status reported Staged Image: shadow.registry/quietpulse:dev. (bootc-status.json)"
+  ],
+  "correctRootCause": "An unverified `bootc switch` queued a malicious OS tree in staged deployment state while responders attempted mutable `/usr` edits unsupported in Image Mode RHEL.",
+  "detailedTechnicalExplanation": "Image Mode RHEL (`bootc`) separates mutable host state (`/etc`, `/var`) from atomic immutable `/usr` derived from signed OCI Containerfiles; recover via `bootc switch` / `bootc rollback`.",
+  "requiredCommands": [
+    "bootc status",
+    "bootc switch registry.transit.internal/rhel10-edge:10.0.4",
+    "bootc rollback"
+  ],
+  "expectedOutputInterpretation": "`bootc status` shows staged image matches signed internal baseline `10.0.4`.",
+  "modelSolution": "Add `RUN dnf -y install strace && dnf clean all` to `bootc/Containerfile`, and `bootc switch registry.transit.internal/rhel10-edge:10.0.4` (or `bootc rollback`) in `scripts/remediate-bootc.sh`.",
+  "alternativeValidSolutions": [
+    "Verify OCI OS image signature via `/etc/containers/policy.json` sigstore/cosign rules before `bootc switch`."
+  ],
+  "commonIncorrectApproaches": [
+    "Attempting `mount -o remount,rw /usr` or `bootc usr-overlay` as permanent production drift instead of Containerfile rebuild."
+  ],
+  "securityConsiderations": [
+    "Enforce container image signature policy rejecting unsigned external `bootc` OS trees."
+  ],
+  "rubricKeywords": [
+    "bootc",
+    "Image Mode",
+    "Containerfile",
+    "rollback",
+    "read-only /usr"
+  ],
+  "hintsByLevel": [
+    "Read `evidence/bootc-status.json` (`shadow.registry/quietpulse:dev`).",
+    "Image Mode packages must be installed inside `bootc/Containerfile`, not mutating host `/usr`.",
+    "Add `RUN dnf -y install strace && dnf clean all` to `bootc/Containerfile`.",
+    "Add `bootc switch registry.transit.internal/rhel10-edge:10.0.4` to `scripts/remediate-bootc.sh`.",
+    "Complete both files cleanly."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 18: Working with Image-based Red Hat Enterprise Linux)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Enforce container image signature policy rejecting unsigned external `bootc` OS trees.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c38-cfile",
+      "criterion": "correctness",
+      "label": "Defines bootc Containerfile layer with declarative package install"
+    },
+    {
+      "id": "c38-clean",
+      "criterion": "efficiency",
+      "label": "Cleans DNF metadata caches inside immutable image layer"
+    },
+    {
+      "id": "c38-switch",
+      "criterion": "troubleshooting",
+      "label": "Remediates staged image cleanly via bootc switch/rollback"
+    },
+    {
+      "id": "c38-noshadow",
+      "criterion": "security",
+      "label": "Zero references to untrusted shadow.registry"
+    }
+  ]
+}

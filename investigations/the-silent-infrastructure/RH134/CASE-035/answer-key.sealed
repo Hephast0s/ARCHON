@@ -1,0 +1,69 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-035",
+  "caseId": "tsi-case-035",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 15,
+  "rhUnitTitle": "Accessing Network-attached Storage",
+  "actualUnderlyingIncident": "Civic Transit depot app servers stalled rebooting for 90s+ awaiting network shares (missing `_netdev`), while an insecure NFS export allowed `no_root_squash,rw` letting any compromised depot host write root-owned binaries directly to `/srv/shared`.",
+  "chronologicalReconstruction": [
+    "2026-11-05 03:00 UTC — NFS mount hung early boot prior to network-online.target. (systemd-mount.log)"
+  ],
+  "correctRootCause": "`no_root_squash` + wildcard `*` let untrusted clients escalate on shared files, and omitting `_netdev` forced systemd to block `local-fs.target` before network came online.",
+  "detailedTechnicalExplanation": "Use `root_squash` (default and vital!) scoped to internal subnets, and configure either `_netdev` in `/etc/fstab` or on-demand `autofs` mounts.",
+  "requiredCommands": [
+    "showmount -e",
+    "exportfs -rav",
+    "mount -t nfs4"
+  ],
+  "expectedOutputInterpretation": "`exportfs -v` enforces `root_squash` for `10.60.0.0/24` and reboot orders mount after network.",
+  "modelSolution": "Set `/srv/shared 10.60.0.0/24(rw,sync,root_squash)` in `etc/exports` and use `nfs4 _netdev,nodev,nosuid 0 0` in `etc/fstab.nfs`.",
+  "alternativeValidSolutions": [
+    "Mount via `/etc/auto.master.d/shared.autofs` so boot has zero blocking NFS dependencies."
+  ],
+  "commonIncorrectApproaches": [
+    "Omitting `_netdev` or enabling `no_root_squash` to silence permission errors temporarily."
+  ],
+  "securityConsiderations": [
+    "Prefer Kerberized NFSv4 (`sec=krb5p`) where transport encryption/integrity is mandatory."
+  ],
+  "rubricKeywords": [
+    "root_squash",
+    "_netdev",
+    "nfs",
+    "exports",
+    "autofs"
+  ],
+  "hintsByLevel": [
+    "Inspect `etc/exports` and `etc/fstab.nfs`.",
+    "Notice wildcard `*` and `no_root_squash`.",
+    "Replace with `10.60.0.0/24(rw,sync,root_squash)`.",
+    "Add `_netdev` to `etc/fstab.nfs` mount options.",
+    "Save both hardened NFS files cleanly."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 15: Accessing Network-attached Storage)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Prefer Kerberized NFSv4 (`sec=krb5p`) where transport encryption/integrity is mandatory.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c35-squash",
+      "criterion": "security",
+      "label": "Removes no_root_squash and wildcard * host export"
+    },
+    {
+      "id": "c35-rootsquash",
+      "criterion": "security",
+      "label": "Restricts export CIDR and enforces root_squash"
+    },
+    {
+      "id": "c35-netdev",
+      "criterion": "correctness",
+      "label": "Adds _netdev option to prevent pre-network boot stalls"
+    }
+  ]
+}

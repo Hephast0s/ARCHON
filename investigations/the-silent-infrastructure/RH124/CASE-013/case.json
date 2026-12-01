@@ -1,0 +1,80 @@
+{
+  "caseNumber": "CASE-013",
+  "id": "tsi-case-013",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 13,
+  "rhUnitTitle": "Installing and Updating Applications by Using Flatpak",
+  "title": "CASE-013: Overprivileged Flatpak Remote & Host-Filesystem Sandbox Bypass",
+  "organizationId": "org-aegis",
+  "department": "Clinical Workstation Ops",
+  "classification": "RESTRICTED // INTERNAL OPS",
+  "incidentDate": "2026-10-14",
+  "severity": "SEV-3",
+  "difficulty": "Easy",
+  "storyArc": "Act II — Config Tampering",
+  "previousCaseRefs": [
+    "CASE-011"
+  ],
+  "domainId": "devsecops",
+  "skills": [
+    "supply-chain-sec"
+  ],
+  "subtopics": [
+    "flatpak remotes",
+    "sandbox overrides",
+    "--filesystem=host hazard",
+    "flatpak info"
+  ],
+  "labType": "preconfigured",
+  "briefing": "A diagnostic GUI viewer deployed via Flatpak onto Aegis RHEL 10 clinical operator workstations gained full read/write access to `/etc` and `~/.ssh` via an undocumented override.",
+  "organizationContext": "Clinical workstations use Flatpak app containers to isolate third-party desktop utilities.",
+  "personsOfInterest": [
+    {
+      "name": "Hannah Lindqvist",
+      "role": "Linux Operations Lead",
+      "background": "Reviews desktop application sandboxes.",
+      "involvement": "Caught `--filesystem=host` in Flatpak override file."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-14 08:15 UTC",
+      "event": "Unauthorized remote `qp-apps` added with host filesystem override.",
+      "source": "flatpak-audit.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-013-1",
+      "filename": "flatpak-info.txt",
+      "description": "Output of flatpak override --show",
+      "source": "flatpak override --show com.aegis.LogViewer",
+      "collectedAt": "2026-10-14 08:15 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-013:flatpak-info.txt"
+    }
+  ],
+  "contradictions": [
+    "IT support thought Flatpak guaranteed isolation automatically, unaware `--filesystem=host` punches a hole straight to host root/SSH keys."
+  ],
+  "objectives": [
+    "Strip `filesystems=host` permission from `flatpak/overrides/com.aegis.LogViewer` and lock remote policy to verified `flathub-verified` only."
+  ],
+  "tasks": [
+    "Inspect `flatpak/overrides/com.aegis.LogViewer` and `flatpak/remotes.conf`.",
+    "Replace `host` filesystem grant with `xdg-documents:ro` and remove `qp-apps` remote."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-013",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "flatpak remotes",
+      "flatpak override --show",
+      "flatpak permission-reset"
+    ]
+  }
+}

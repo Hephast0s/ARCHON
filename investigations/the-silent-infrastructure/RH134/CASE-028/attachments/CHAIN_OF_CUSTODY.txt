@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-028 (RH134 Unit 8)
+Institution: Solaris Grid Power
+Incident Date: 2026-10-29
+Classification: SECRET // BREACH RESPONSE
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-028-1 | evidence/pcap-summary.txt | 2026-10-29 03:30 UTC | sha256:f24f92f30672dd987b8aa832d1f8c807c7ab157a4d4f9b44dc408f7e85f60081

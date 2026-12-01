@@ -1,0 +1,65 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-006",
+  "caseId": "tsi-case-006",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 6,
+  "rhUnitTitle": "Navigating the File-system Hierarchy",
+  "actualUnderlyingIncident": "Disk monitoring on Aegis HL7 relay `aeg-hl7-01` flagged `/etc` containing an unexpectedly large binary symlinked out into `/var/cache` during maintenance.",
+  "chronologicalReconstruction": [
+    "2026-10-07 01:05 UTC — Executable binary placed under /etc/hl7/.payload.bin. (aide-diff.txt)",
+    "2026-10-07 04:30 UTC — Symlink /srv/hl7/current pointed to /etc/hl7/.payload.bin. (ls-lR.txt)"
+  ],
+  "correctRootCause": "A rogue binary was disguised under `/etc/hl7/.payload.bin` and executed via a symlink in `/srv/hl7`, violating Linux Filesystem Hierarchy Standard separation of `/etc` (static configuration) and `/var`/`/opt`.",
+  "detailedTechnicalExplanation": "RHEL FHS places static host configuration in `/etc`, variable logs/caches in `/var`, third-party software suites in `/opt`, and site-served payloads in `/srv`.",
+  "requiredCommands": [
+    "ls -la /",
+    "realpath",
+    "find /etc -type f -executable"
+  ],
+  "expectedOutputInterpretation": "`realpath` confirms runtime binaries resolve cleanly to `/opt/hl7` rather than `/etc`.",
+  "modelSolution": "Point `fs/srv/hl7/link.target` to `/opt/hl7/bin/relay` and document `/etc` vs `/var` vs `/opt` separation inside `audit/fhs-report.txt`.",
+  "alternativeValidSolutions": [
+    "Enforce read-only bind or auditd watches on `/etc` for unexpected ELF writes."
+  ],
+  "commonIncorrectApproaches": [
+    "Deleting `/srv/hl7/current` symlink without checking its `realpath` target inside `/etc`."
+  ],
+  "securityConsiderations": [
+    "Use `find /etc -type f -executable` in automated baseline audits to catch hidden binaries in `/etc`."
+  ],
+  "rubricKeywords": [
+    "FHS",
+    "/etc",
+    "/var",
+    "realpath",
+    "symlink"
+  ],
+  "hintsByLevel": [
+    "Check `fs/srv/hl7/link.target`.",
+    "Understand why executables do not belong in `/etc`.",
+    "Point link target to `/opt/hl7/bin/relay` and explain `/etc` vs `/var` in `audit/fhs-report.txt`.",
+    "Ensure `/etc/hl7/.payload` is gone.",
+    "Update both `fs/srv/hl7/link.target` and `audit/fhs-report.txt`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 6: Navigating the File-system Hierarchy)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Use `find /etc -type f -executable` in automated baseline audits to catch hidden binaries in `/etc`.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c6-nofhs",
+      "criterion": "security",
+      "label": "Removes symlink targeting /etc runtime binary"
+    },
+    {
+      "id": "c6-report",
+      "criterion": "correctness",
+      "label": "Documents Linux FHS separation between /etc and /var"
+    }
+  ]
+}

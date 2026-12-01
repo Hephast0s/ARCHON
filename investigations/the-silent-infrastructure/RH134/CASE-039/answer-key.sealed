@@ -1,0 +1,92 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-039",
+  "caseId": "tsi-case-039",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 19,
+  "rhUnitTitle": "Comprehensive Review",
+  "actualUnderlyingIncident": "Series Climax: The final forensic link across Meridian, Aegis, Vanguard, Solaris, and Civic Transit converges on command-and-control relay `core-ctl-01`. To close Project Quiet Pulse permanently, neutralize five remaining operational compromises across scripting, SELinux, firewalld, fstab storage, and Podman Quadlet config—and compile the master containment sign-off.",
+  "chronologicalReconstruction": [
+    "2026-11-10 00:00 UTC — Final coordinated lockdown launched across consortium control nodes. (cmd-matrix.json)"
+  ],
+  "correctRootCause": "Coordinated persistence (\"Project Quiet Pulse\") chained initial OS metadata drift, alias/SSH drop-in backdoors, cron/timer persistence, disabled SELinux, permissive firewalld zones, fragile fstab mounts, and privileged containers across 5 organizations.",
+  "detailedTechnicalExplanation": "Comprehensive enterprise RHEL 10 engineering combines mandatory access control (SELinux), network zoning (firewalld/NetworkManager), durable storage (UUID/LVM/_netdev), strict shell scripting, and immutable container/bootc hygiene.",
+  "requiredCommands": [
+    "getenforce",
+    "findmnt --verify",
+    "firewall-cmd --reload",
+    "podman ps",
+    "bash -n"
+  ],
+  "expectedOutputInterpretation": "All 5 consortium planes verified Enforcing, immutable, and contained.",
+  "modelSolution": "Set SELINUX=enforcing, configure UUID=9910-FINAL with _netdev in etc/fstab, remove target=\"ACCEPT\" from public.xml, replace --privileged with :Z in edge.container, add set -euo pipefail in close-pulse.sh, and file final closure notes.",
+  "alternativeValidSolutions": [
+    "Re-deploy signed immutable bootc images fleet-wide after locking evidence archives."
+  ],
+  "commonIncorrectApproaches": [
+    "Stopping containment after clearing only one host layer while leaving SELinux permissive or firewalld trusted."
+  ],
+  "securityConsiderations": [
+    "Archive SHA-256 chain-of-custody bundles and enforce continuous AIDE + SIEM monitoring."
+  ],
+  "rubricKeywords": [
+    "Quiet Pulse",
+    "SELINUX=enforcing",
+    "_netdev",
+    "firewalld",
+    ":Z",
+    "bootc"
+  ],
+  "hintsByLevel": [
+    "Inspect all 5 files listed in `evidence/final-audit.txt`.",
+    "Fix SELinux enforcing, fstab UUID + `_netdev`, and firewalld `target=\"ACCEPT\"`.",
+    "Harden `containers/edge.container` (`:Z`, remove `--privileged`) and `scripts/close-pulse.sh` (`set -euo pipefail`).",
+    "Synthesize final findings in `audit/quiet-pulse-final.md`.",
+    "Verify all checks pass 100%."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 19: Comprehensive Review)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Archive SHA-256 chain-of-custody bundles and enforce continuous AIDE + SIEM monitoring.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c39-sel",
+      "criterion": "security",
+      "label": "Enforces SELINUX=enforcing"
+    },
+    {
+      "id": "c39-fstab",
+      "criterion": "correctness",
+      "label": "Uses persistent UUID and _netdev on NAS mount"
+    },
+    {
+      "id": "c39-fw",
+      "criterion": "security",
+      "label": "Eliminates permissive firewalld target=\"ACCEPT\""
+    },
+    {
+      "id": "c39-pod",
+      "criterion": "security",
+      "label": "Replaces --privileged with SELinux :Z confinement"
+    },
+    {
+      "id": "c39-nopriv",
+      "criterion": "security",
+      "label": "Removes --privileged from Quadlet unit"
+    },
+    {
+      "id": "c39-script",
+      "criterion": "technicalQuality",
+      "label": "Enforces strict Bash mode in closure script"
+    },
+    {
+      "id": "c39-doc",
+      "criterion": "troubleshooting",
+      "label": "Synthesizes full multi-plane Project Quiet Pulse closure"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "caseNumber": "CASE-035",
+  "id": "tsi-case-035",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 15,
+  "rhUnitTitle": "Accessing Network-attached Storage",
+  "title": "CASE-035: Spoofed Insecure NFS Mount Missing root_squash & _netdev Boot Deadlock",
+  "organizationId": "org-transit",
+  "department": "Depot Shared Storage",
+  "classification": "CONFIDENTIAL // INCIDENT",
+  "incidentDate": "2026-11-05",
+  "severity": "SEV-1",
+  "difficulty": "Medium",
+  "storyArc": "Act V — Storage, Boot, Containers & Containment",
+  "previousCaseRefs": [
+    "CASE-030",
+    "CASE-034"
+  ],
+  "domainId": "system-administrator",
+  "skills": [
+    "net-tls",
+    "linux-systemd"
+  ],
+  "subtopics": [
+    "NFSv4",
+    "/etc/exports root_squash",
+    "autofs indirect maps",
+    "_netdev mount option"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Civic Transit depot app servers stalled rebooting for 90s+ awaiting network shares (missing `_netdev`), while an insecure NFS export allowed `no_root_squash,rw` letting any compromised depot host write root-owned binaries directly to `/srv/shared`.",
+  "organizationContext": "Network-attached storage across multi-node Linux clusters enforces `root_squash` and `_netdev` / `autofs`.",
+  "personsOfInterest": [
+    {
+      "name": "Lina Takahashi",
+      "role": "Platform Compliance Officer",
+      "background": "Audits NAS exports.",
+      "involvement": "Caught `no_root_squash` on central export table."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-11-05 03:00 UTC",
+      "event": "NFS mount hung early boot prior to network-online.target.",
+      "source": "systemd-mount.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-035-1",
+      "filename": "exports.dump",
+      "description": "Current /etc/exports configuration",
+      "source": "/etc/exports",
+      "collectedAt": "2026-11-05 03:00 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-035:exports.dump"
+    }
+  ],
+  "contradictions": [
+    "Sysadmin claimed root files on NFS were protected, forgetting `no_root_squash` preserves remote root UID 0 authority!"
+  ],
+  "objectives": [
+    "Fix `etc/exports` restricting subnet `10.60.0.0/24` with mandatory `root_squash`, and add `_netdev` (or convert to `autofs` indirect map) in `etc/fstab.nfs`."
+  ],
+  "tasks": [
+    "Update `etc/exports` replacing `*` + `no_root_squash` with `10.60.0.0/24(rw,sync,root_squash)`.",
+    "Add `_netdev` and `nosuid,nodev` to NFS line in `etc/fstab.nfs`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-035",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "showmount -e",
+      "exportfs -rav",
+      "mount -t nfs4"
+    ]
+  }
+}

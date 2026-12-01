@@ -1,0 +1,69 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-004",
+  "caseId": "tsi-case-004",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 4,
+  "rhUnitTitle": "Registering Systems for Red Hat Support",
+  "actualUnderlyingIncident": "Transit depot server `trn-ctrl-04` stopped receiving security errata; `subscription-manager` status looked healthy locally, yet RPM package metadata pointed to an unauthorized external hostname.",
+  "chronologicalReconstruction": [
+    "2026-10-05 02:20 UTC — rhsm.conf server hostname swapped away from internal satellite.transit.internal. (rhsm-diff.txt)",
+    "2026-10-05 06:10 UTC — dnf makecache pulled stale unverified package index from external mirror. (dnf.log)"
+  ],
+  "correctRootCause": "Substation rhsm.conf was re-pointed to `shadow-mirror.untrusted` with `insecure = 1`, disabling TLS verification so an unauthorized host could inject custom RPM packages.",
+  "detailedTechnicalExplanation": "Red Hat Subscription Manager (`rhsm.conf`) governs trusted entitlement & repository metadata sources; setting `insecure = 1` nullifies CA chain checks.",
+  "requiredCommands": [
+    "subscription-manager status",
+    "subscription-manager identity",
+    "insights-client --status"
+  ],
+  "expectedOutputInterpretation": "`subscription-manager identity` validates against internal Satellite CA cleanly.",
+  "modelSolution": "Update `etc/rhsm/rhsm.conf` so `hostname = satellite.transit.internal` and `insecure = 0`.",
+  "alternativeValidSolutions": [
+    "Re-register cleanly using `subscription-manager register --force --activationkey=... --org=...`."
+  ],
+  "commonIncorrectApproaches": [
+    "Setting `hostname` without resetting `insecure = 0`."
+  ],
+  "securityConsiderations": [
+    "Never set `insecure = 1` on package entitlement endpoints."
+  ],
+  "rubricKeywords": [
+    "rhsm.conf",
+    "subscription-manager",
+    "insecure = 0",
+    "satellite.transit.internal"
+  ],
+  "hintsByLevel": [
+    "Read `etc/rhsm/rhsm.conf`.",
+    "Check both `hostname` and `insecure` settings.",
+    "Change hostname to `satellite.transit.internal`.",
+    "Set `insecure = 0` to restore TLS verification.",
+    "Save `etc/rhsm/rhsm.conf` with `hostname = satellite.transit.internal` and `insecure = 0`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 4: Registering Systems for Red Hat Support)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Never set `insecure = 1` on package entitlement endpoints.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c4-host",
+      "criterion": "correctness",
+      "label": "Points rhsm.conf to satellite.transit.internal"
+    },
+    {
+      "id": "c4-tls",
+      "criterion": "security",
+      "label": "Enforces TLS CA validation (insecure = 0)"
+    },
+    {
+      "id": "c4-no-shadow",
+      "criterion": "troubleshooting",
+      "label": "Removes rogue external entitlement server"
+    }
+  ]
+}

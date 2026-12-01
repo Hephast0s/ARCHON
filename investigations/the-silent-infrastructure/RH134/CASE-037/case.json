@@ -1,0 +1,82 @@
+{
+  "caseNumber": "CASE-037",
+  "id": "tsi-case-037",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 17,
+  "rhUnitTitle": "Managing Containers with Podman",
+  "title": "CASE-037: Rootful Podman Host-Mount Socket Escape Attempt on Transit Edge",
+  "organizationId": "org-transit",
+  "department": "Depot Container Engineering",
+  "classification": "SECRET // BREACH RESPONSE",
+  "incidentDate": "2026-11-07",
+  "severity": "CRITICAL",
+  "difficulty": "Hard",
+  "storyArc": "Act V — Storage, Boot, Containers & Containment",
+  "previousCaseRefs": [
+    "CASE-013",
+    "CASE-026"
+  ],
+  "domainId": "devops",
+  "skills": [
+    "docker-oci",
+    "supply-chain-sec"
+  ],
+  "subtopics": [
+    "rootless podman",
+    ":Z SELinux relabeling",
+    "Quadlet systemd units",
+    "drop capabilities"
+  ],
+  "labType": "hybrid",
+  "briefing": "A tariff validator container deployed via Podman ran privileged rootfully with `/:/host` mounted and missing `:Z` SELinux volume label, exposing host shadow files and breaking under Enforcing SELinux!",
+  "organizationContext": "RHEL 10 favors rootless Podman managed cleanly through systemd Quadlet `.container` units.",
+  "personsOfInterest": [
+    {
+      "name": "David Okafor",
+      "role": "Depot Operations Lead",
+      "background": "Operates edge containers.",
+      "involvement": "Discovered `--privileged -v /:/host` run script plus unlabelled data mount."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-11-07 02:30 UTC",
+      "event": "Privileged container exited Enforcing or exposed root host paths.",
+      "source": "podman-audit.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-037-1",
+      "filename": "quadlet-old.txt",
+      "description": "Original unsafe Podman run invocation",
+      "source": "scripts/run-validator.sh",
+      "collectedAt": "2026-11-07 02:30 UTC",
+      "format": "text/x-shellscript",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-037:quadlet-old.txt"
+    }
+  ],
+  "contradictions": [
+    "Developer added `--privileged` because `/var/lib/val:/data` lacked `:Z` SELinux volume label cleanly fixing MCS confinement!"
+  ],
+  "objectives": [
+    "Refactor `scripts/run-validator.sh` AND `containers/validator.container` (Quadlet) to run non-privileged with pinned image tag, `--cap-drop=ALL`, `:Z` SELinux label on `/var/lib/val:/data:Z`, and NO `/` host root mount!"
+  ],
+  "tasks": [
+    "Inspect `scripts/run-validator.sh` and `containers/validator.container`.",
+    "Remove `--privileged`, `:latest`, and `-v /:/host`; add `--cap-drop=ALL`, `:Z` label, and pinned version tag `:1.4.2`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-037",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "podman run --cap-drop=ALL -v /src:/dst:Z",
+      "podman unshare",
+      "systemctl --user status validator"
+    ]
+  }
+}

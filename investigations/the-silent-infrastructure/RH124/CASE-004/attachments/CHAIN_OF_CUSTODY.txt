@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-004 (RH124 Unit 4)
+Institution: Civic Transit Network
+Incident Date: 2026-10-05
+Classification: RESTRICTED // INTERNAL OPS
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-004-1 | evidence/rhsm.conf.snapshot | 2026-10-05 06:10 UTC | sha256:9ffa40b9e64e44df4ecc118cb49db34bf657c9db8f02818557839c51f9ae8571

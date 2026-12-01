@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-022 (RH134 Unit 2)
+Institution: Vanguard Core Systems
+Incident Date: 2026-10-23
+Classification: RESTRICTED // INTERNAL OPS
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-022-1 | evidence/auth.sample.log | 2026-10-23 04:15 UTC | sha256:c08e7917b94e6c14104e7a2bbed3a14cf2cf2367277e4234e8e103642709d595

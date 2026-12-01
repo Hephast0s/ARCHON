@@ -1,0 +1,64 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-009",
+  "caseId": "tsi-case-009",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 9,
+  "rhUnitTitle": "Redirecting Shell Input and Output",
+  "actualUnderlyingIncident": "Solaris substation collector nightly verification consistently reported silent green status, yet unauthorized firmware checksum errors were swallowed to `/dev/null` by misordered shell descriptors.",
+  "chronologicalReconstruction": [
+    "2026-10-10 00:00 UTC — Nightly telemetry verify ran with `>/dev/null 2>&1` vs reversed FD semantics. (cron-audit.log)"
+  ],
+  "correctRootCause": "`2>&1 >/dev/null` duplicated original stdout (not `/dev/null`), effectively hiding stderr from logs or pipes in broken combinations and silencing substation checksum failures.",
+  "detailedTechnicalExplanation": "Shell redirection processes left-to-right: `> file 2>&1` redirects FD 1 to `file` FIRST, then points FD 2 to the same file descriptor.",
+  "requiredCommands": [
+    "> logs/collector.log 2>&1",
+    "tee",
+    "bash scripts/collect.sh"
+  ],
+  "expectedOutputInterpretation": "`logs/collector.log` records both `INFO:` and `ERR: checksum drift`.",
+  "modelSolution": "Change `scripts/collect.sh` to `bash bin/check_sensors.sh > logs/collector.log 2>&1`.",
+  "alternativeValidSolutions": [
+    "Use `|& tee logs/collector.log` in Bash 4+ to preserve console visibility and log file persistence."
+  ],
+  "commonIncorrectApproaches": [
+    "Writing `2>&1 > logs/collector.log` (wrong order: stderr stays on previous stdout)."
+  ],
+  "securityConsiderations": [
+    "Audit redirection to `/dev/null` across cron/systemd scripts during incident hunts."
+  ],
+  "rubricKeywords": [
+    "2>&1",
+    "stderr",
+    "stdout",
+    "/dev/null",
+    "redirection"
+  ],
+  "hintsByLevel": [
+    "Check `scripts/collect.sh`.",
+    "Bash evaluates redirections left-to-right.",
+    "Redirect stdout to `logs/collector.log` before `2>&1`.",
+    "Run `bash scripts/collect.sh` and inspect `logs/collector.log`.",
+    "Use `bash bin/check_sensors.sh > logs/collector.log 2>&1`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 9: Redirecting Shell Input and Output)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Audit redirection to `/dev/null` across cron/systemd scripts during incident hunts.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c9-nodevnull",
+      "criterion": "troubleshooting",
+      "label": "Stops silencing logs to /dev/null"
+    },
+    {
+      "id": "c9-run",
+      "criterion": "correctness",
+      "label": "Captures stderr ERR lines into logs/collector.log"
+    }
+  ]
+}

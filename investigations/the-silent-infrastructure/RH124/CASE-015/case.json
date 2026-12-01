@@ -1,0 +1,83 @@
+{
+  "caseNumber": "CASE-015",
+  "id": "tsi-case-015",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 15,
+  "rhUnitTitle": "Monitoring and Managing Linux Processes",
+  "title": "CASE-015: Zombie Worker Storm & Unthrottled Rogue Telemetry PID",
+  "organizationId": "org-vanguard",
+  "department": "Production Compute & Telemetry",
+  "classification": "CONFIDENTIAL // INCIDENT",
+  "incidentDate": "2026-10-16",
+  "severity": "SEV-1",
+  "difficulty": "Medium",
+  "storyArc": "Act III — Persistence & Transport",
+  "previousCaseRefs": [
+    "CASE-005",
+    "CASE-009"
+  ],
+  "domainId": "sre",
+  "skills": [
+    "linux-systemd",
+    "observability-slo"
+  ],
+  "subtopics": [
+    "ps aux / ps ef",
+    "top / htop",
+    "load average",
+    "signals SIGTERM/SIGKILL",
+    "renice"
+  ],
+  "labType": "preconfigured",
+  "briefing": "CPU load average on Vanguard node `van-worker-08` climbed past `42.0` on 4 vCPUs, starving API latency while `ps aux` displayed thousands of `<defunct>` zombie children and a hidden Python process named `[kworker_sync]`.",
+  "organizationContext": "High process/thread pressure triggers cascading kubelet readiness failures.",
+  "personsOfInterest": [
+    {
+      "name": "Tariq Mansour",
+      "role": "Staff SRE Lead",
+      "background": "Leads CPU/load performance response.",
+      "involvement": "Caught parent PPID spawning un-reaped zombies and masquerading command-line string."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-16 09:10 UTC",
+      "event": "Load average jumped from 0.8 to 42.3; zombie count hit 1,400.",
+      "source": "top-snapshot.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-015-1",
+      "filename": "ps-aux.txt",
+      "description": "Process listing during CPU spike",
+      "source": "ps -eo pid,ppid,ni,stat,pcpu,comm,args",
+      "collectedAt": "2026-10-16 09:10 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-015:ps-aux.txt"
+    }
+  ],
+  "contradictions": [
+    "Junior responder tried `kill -9 4118` repeatedly on zombie `<defunct>` PIDs instead of targeting parent PPID `4102`!"
+  ],
+  "objectives": [
+    "Diagnose the masquerading negative-nice parent process `4102` and write a clean remediation playbook inside `runbooks/proc-triage.md` explaining PPID termination vs SIGKILL on zombies."
+  ],
+  "tasks": [
+    "Analyze `evidence/ps-aux.txt`.",
+    "Record the exact PPID (`4102`), why `kill -9` fails on `Z` state children, and clean cleanup steps inside `runbooks/proc-triage.md`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-015",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "ps -eo pid,ppid,ni,stat,pcpu,args",
+      "kill -TERM 4102",
+      "pgrep -f qp/scan.py"
+    ]
+  }
+}

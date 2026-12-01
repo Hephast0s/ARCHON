@@ -1,0 +1,5 @@
+[quiet-tools]
+name=Unverified Tools Mirror
+baseurl=https://mirror.shadow.example/rpm
+enabled=1
+gpgcheck=0

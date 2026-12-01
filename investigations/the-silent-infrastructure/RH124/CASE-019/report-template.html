@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Final Report Template — CASE-019</title>
+  <style>
+    @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+      padding: 24px 32px;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+    .doc-shell { max-width: 900px; margin: 0 auto; }
+    .classified-banner {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 3px solid #0284c7;
+    }
+    .cover-box {
+      border: 1.5px solid #1e293b;
+      background: #f8fafc;
+      padding: 22px 24px;
+      margin: 18px 0 24px 0;
+      page-break-after: auto;
+    }
+    .cover-kicker {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: #0369a1;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+    h1 {
+      font-size: 22px;
+      line-height: 1.25;
+      margin: 8px 0 14px 0;
+      color: #020617;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 10px;
+    }
+    h2 {
+      font-size: 15px;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-left: 4px solid #0284c7;
+      padding-left: 10px;
+      margin: 22px 0 10px 0;
+      page-break-after: avoid;
+    }
+    h3 { font-size: 13.5px; color: #1e293b; margin: 14px 0 6px 0; page-break-after: avoid; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 18px;
+      font-size: 12px;
+    }
+    .meta-row strong { color: #334155; display: inline-block; min-width: 145px; }
+    .notice-box {
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 12px;
+      color: #0c4a6e;
+    }
+    .warn-box {
+      border: 1px solid #fed7aa;
+      background: #fff7ed;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 12px;
+      color: #9a3412;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px 0;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 4px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0 14px 0;
+      page-break-inside: avoid;
+    }
+    .card {
+      border: 1px solid #cbd5e1;
+      padding: 12px 14px;
+      margin: 10px 0;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+    .write-box {
+      border: 1px dashed #64748b;
+      min-height: 68px;
+      padding: 8px 10px;
+      margin: 6px 0 14px 0;
+      color: #64748b;
+      font-size: 11px;
+    }
+    ul, ol { margin: 6px 0 12px 20px; padding: 0; }
+    li { margin: 4px 0; }
+    .footer-seal {
+      margin-top: 28px;
+      padding-top: 10px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 11px;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+    }
+    @media print {
+      body { padding: 0; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-shell">
+    <div class="classified-banner">
+      <span>FINAL INVESTIGATION REPORT TEMPLATE</span>
+      <span>CASE-019 // RH124 UNIT 19</span>
+    </div>
+    <h1>CASE-019: Backdoored SSH Drop-In Fragment Allowing Root Password Auth — Investigator Final Submission</h1>
+    <div class="meta-grid" style="margin-bottom:16px;">
+      <div class="meta-row"><strong>Case ID:</strong> tsi-case-019</div>
+      <div class="meta-row"><strong>Organization:</strong> Civic Transit Network</div>
+      <div class="meta-row"><strong>Course Basis:</strong> RH124 Unit 19 (Configuring and Securing SSH)</div>
+      <div class="meta-row"><strong>Severity:</strong> CRITICAL</div>
+    </div>
+    
+        <h3>1. Executive Summary</h3>
+        <div class="write-box">Concise summary of operational impact, timeline duration, and affected service tier.</div>
+        <h3>2. Reconstructed Incident Timeline</h3>
+        <div class="write-box">Chronological UTC log tying together human actions, system failures, and alerts.</div>
+        <h3>3. Digital Evidence Analysis</h3>
+        <div class="write-box">Cite specific log lines, permissions, unit states, or configuration diffs.</div>
+        <h3>4. Verified Root Cause</h3>
+        <div class="write-box">Exact causal mechanism proved by forensic artifacts and lab diagnostics.</div>
+        <h3>5. Contributing Factors</h3>
+        <div class="write-box">Organizational or operational gaps enabling the root cause.</div>
+        <h3>6. Technical Resolution Executed</h3>
+        <div class="write-box">Commands and file edits performed inside the isolated laboratory environment.</div>
+        <h3>7. Post-Fix Verification &amp; Checks</h3>
+        <div class="write-box">Deterministic command outputs confirming recovery and stability.</div>
+        <h3>8. Security Implications</h3>
+        <div class="write-box">Confidentiality, integrity, SELinux, SSH, or privilege boundary impact.</div>
+        <h3>9. Preventive Recommendations</h3>
+        <div class="write-box">Long-term hardening, monitoring, automation, and policy controls.</div>
+    <div class="footer-seal">
+      <span>ARCHON Investigation Engine</span>
+      <span>Submit electronically via Investigation Center (tsi-case-019)</span>
+    </div>
+  </div>
+</body>
+</html>

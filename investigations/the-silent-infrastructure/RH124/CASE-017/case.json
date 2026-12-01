@@ -1,0 +1,80 @@
+{
+  "caseNumber": "CASE-017",
+  "id": "tsi-case-017",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 17,
+  "rhUnitTitle": "Introduction to Networking",
+  "title": "CASE-017: Split-Horizon DNS & Subnet Mask Mismatch Isolating Clearing Settlement",
+  "organizationId": "org-meridian",
+  "department": "Network Reliability Engineering",
+  "classification": "CONFIDENTIAL // INCIDENT",
+  "incidentDate": "2026-10-18",
+  "severity": "SEV-1",
+  "difficulty": "Medium",
+  "storyArc": "Act III — Persistence & Transport",
+  "previousCaseRefs": [
+    "CASE-008"
+  ],
+  "domainId": "linux",
+  "skills": [
+    "net-tls"
+  ],
+  "subtopics": [
+    "IPv4 CIDR subnetting",
+    "routing tables",
+    "TCP ports & ss",
+    "DNS resolution order"
+  ],
+  "labType": "preconfigured",
+  "briefing": "After rack reallocation at Meridian Clearing Bank, clearing worker `10.20.4.18` lost TCP connectivity to settlement DB `10.20.4.200` on port `5432` even though both shared the `10.20.4.x` block.",
+  "organizationContext": "High-frequency settlement segments require precise `/24` vs `/25` CIDR boundaries and gateway routes.",
+  "personsOfInterest": [
+    {
+      "name": "Marcus Chen",
+      "role": "Head of Database Reliability",
+      "background": "Oversees clearing network topology.",
+      "involvement": "Reported DB reachable from monitoring jumpbox (`10.20.4.10`) but unreachable from worker (`10.20.4.18`)."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-18 11:00 UTC",
+      "event": "Worker eth0 configured with /25 mask instead of /24.",
+      "source": "ip-addr.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-017-1",
+      "filename": "ip-addr.txt",
+      "description": "Interface & route dump on worker",
+      "source": "ip addr && ip route",
+      "collectedAt": "2026-10-18 11:00 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-017:ip-addr.txt"
+    }
+  ],
+  "contradictions": [
+    "Admin assumed same `10.20.4.*` prefix meant layer-2 local ARP delivery, forgetting `/25` splits `.0-.127` from `.128-.255`!"
+  ],
+  "objectives": [
+    "Fix CIDR prefix on `net/eth0.conf` from `/25` to `/24` and document why `10.20.4.18/25` cannot ARP directly to `10.20.4.200` in `audit/cidr-analysis.txt`."
+  ],
+  "tasks": [
+    "Inspect `net/eth0.conf` and `evidence/ip-addr.txt`.",
+    "Update `ADDRESS=10.20.4.18/24` in `net/eth0.conf` and record CIDR math inside `audit/cidr-analysis.txt`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-017",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "ip -br addr",
+      "ip route get 10.20.4.200",
+      "ss -tanp"
+    ]
+  }
+}

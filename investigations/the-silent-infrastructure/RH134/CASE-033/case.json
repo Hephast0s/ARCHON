@@ -1,0 +1,84 @@
+{
+  "caseNumber": "CASE-033",
+  "id": "tsi-case-033",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 13,
+  "rhUnitTitle": "Recovering Superuser Access",
+  "title": "CASE-033: Unauthorized Physical Console rd.break Root Reset Forensics & Lockout Recovery",
+  "organizationId": "org-transit",
+  "department": "Depot Physical & Boot Security",
+  "classification": "SECRET // BREACH RESPONSE",
+  "incidentDate": "2026-11-03",
+  "severity": "CRITICAL",
+  "difficulty": "Hard",
+  "storyArc": "Act V — Storage, Boot, Containers & Containment",
+  "previousCaseRefs": [
+    "CASE-026",
+    "CASE-032"
+  ],
+  "domainId": "system-administrator",
+  "skills": [
+    "sys-firewall",
+    "linux-systemd"
+  ],
+  "subtopics": [
+    "rd.break recovery sequence",
+    "sysroot rw remount",
+    "touch /.autorelabel",
+    "GRUB password lock"
+  ],
+  "labType": "preconfigured",
+  "briefing": "After physical depot maintenance on `trn-kiosk-02`, the root password stopped working AND SELinux denied local TTY logins because someone ran `rd.break` recovery WITHOUT creating `/.autorelabel` AND left GRUB unprotected.",
+  "organizationContext": "Rewriting `/etc/shadow` inside initramfs (`rd.break`) drops `shadow_t` SELinux label if `.autorelabel` is skipped, locking root out completely!",
+  "personsOfInterest": [
+    {
+      "name": "David Okafor",
+      "role": "Depot Operations Lead",
+      "background": "Observed console lock.",
+      "involvement": "Found `/etc/shadow` labeled `unlabeled_t` after overnight password touch."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-11-03 03:40 UTC",
+      "event": "Unauthenticated console user edited GRUB cmdline with rd.break and omitted /.autorelabel.",
+      "source": "console-audit.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-033-1",
+      "filename": "shadow-z.txt",
+      "description": "SELinux label mismatch on /etc/shadow",
+      "source": "ls -Z /etc/shadow",
+      "collectedAt": "2026-11-03 03:40 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-033:shadow-z.txt"
+    }
+  ],
+  "contradictions": [
+    "Passwd hash itself matched expected digest, yet login rejected password cleanly because PAM couldn’t read `unlabeled_t` `/etc/shadow` under SELinux Enforcing!"
+  ],
+  "objectives": [
+    "Author verified recovery sequence in `runbooks/rd-break-recovery.md` (including `mount -o remount,rw /sysroot`, `chroot /sysroot`, `touch /.autorelabel`, `exit`) AND enforce GRUB superuser password lock inside `etc/grub.d/01_users`."
+  ],
+  "tasks": [
+    "Complete `runbooks/rd-break-recovery.md` with exact `rd.break`, `/sysroot`, `chroot`, and `/.autorelabel` steps.",
+    "Configure `set superusers=\"grubadmin\"` inside `etc/grub.d/01_users` preventing unauthorized boot arg edits."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-033",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "rd.break",
+      "mount -o remount,rw /sysroot",
+      "chroot /sysroot",
+      "touch /.autorelabel",
+      "grub2-setpassword"
+    ]
+  }
+}

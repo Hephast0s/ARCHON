@@ -1,0 +1,70 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-002",
+  "caseId": "tsi-case-002",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 2,
+  "rhUnitTitle": "Accessing the Command Line",
+  "actualUnderlyingIncident": "Operators logging onto `bastion-02` at Meridian Clearing Bank noticed `sudo` and `ls` behaving oddly and `whoami` returning unexpected output from interactive Bash sessions.",
+  "chronologicalReconstruction": [
+    "2026-10-03 03:10 UTC — SSH login recorded for service account ops_maint. (secure.log)",
+    "2026-10-03 03:12 UTC — ~/.bashrc modified with prepended PATH=/tmp/.bin and fake sudo alias. (bash_profile.dump)"
+  ],
+  "correctRootCause": "Attacker injected `PATH=/tmp/.qp_bin:$PATH` and `alias sudo=/tmp/.qp_bin/grab_pass` into `ops_maint` `.bashrc` to intercept credentials when admins launched interactive login shells.",
+  "detailedTechnicalExplanation": "Using `type -a`, `command -v`, and `unalias` distinguishes binary replacement from shell alias/PATH shadowing. Placing world-writable `/tmp` subpaths first in `$PATH` violates fundamental Linux CLI security.",
+  "requiredCommands": [
+    "type -a sudo",
+    "alias",
+    "echo $PATH"
+  ],
+  "expectedOutputInterpretation": "`type -a sudo` shows only `/usr/bin/sudo` after removing the alias.",
+  "modelSolution": "Remove the `PATH=\"/tmp/.qp_bin...\"` and `alias sudo=...` lines from `home/bashrc`, keeping standard `/usr/local/bin:/usr/bin:/bin` resolution.",
+  "alternativeValidSolutions": [
+    "Invoke `/usr/bin/sudo` or `\\sudo` during forensic triage to bypass shell aliases."
+  ],
+  "commonIncorrectApproaches": [
+    "Reinstalling `sudo` package while leaving poisoned `.bashrc` active."
+  ],
+  "securityConsiderations": [
+    "Never prepend `/tmp` or relative `.` into `$PATH`."
+  ],
+  "rubricKeywords": [
+    "alias",
+    "PATH",
+    "/tmp/.qp_bin",
+    "bashrc",
+    "type -a"
+  ],
+  "hintsByLevel": [
+    "Run `cat home/bashrc`.",
+    "Shell aliases override system binaries in interactive terminals.",
+    "Delete both the `/tmp/.qp_bin` export and `alias sudo` lines.",
+    "Check that `PS1` stays intact.",
+    "Clean `home/bashrc` so no `/tmp/.qp_bin` or `alias sudo` remains."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 2: Accessing the Command Line)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Never prepend `/tmp` or relative `.` into `$PATH`.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c2-nopath",
+      "criterion": "security",
+      "label": "Removes /tmp/.qp_bin from PATH and aliases"
+    },
+    {
+      "id": "c2-nosudoalias",
+      "criterion": "security",
+      "label": "Removes sudo alias credential trap"
+    },
+    {
+      "id": "c2-ps1",
+      "criterion": "correctness",
+      "label": "Retains valid Bash prompt setup"
+    }
+  ]
+}

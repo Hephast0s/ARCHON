@@ -1,0 +1,64 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-027",
+  "caseId": "tsi-case-027",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 7,
+  "rhUnitTitle": "Archiving Files",
+  "actualUnderlyingIncident": "Civic Transit backup restoration test stripped SELinux contexts/ACLs from `/srv/tariffs` and used leading `/` (`tar -czf backup.tar.gz /srv/tariffs`) risking live host overwrite on extract.",
+  "chronologicalReconstruction": [
+    "2026-10-28 04:00 UTC — Restored tariff folder lost SELinux labels triggering startup failures. (restore-test.log)"
+  ],
+  "correctRootCause": "Archive script lacked `--xattrs`/`gzip` compression (`-czf`), omitting security context metadata and writing uncompressed archives.",
+  "detailedTechnicalExplanation": "Standard Linux backups use relative working paths (`-C dir .`) with `-z/-J` compression and `--xattrs --acls` flags when preserving RHEL security metadata.",
+  "requiredCommands": [
+    "tar --xattrs --acls -czf",
+    "tar -tf",
+    "bash scripts/archive-tariffs.sh"
+  ],
+  "expectedOutputInterpretation": "`tar -tzf backups/tariffs.tar.gz` confirms compressed relative member structure.",
+  "modelSolution": "Update `scripts/archive-tariffs.sh` to `tar --xattrs -czf backups/tariffs.tar.gz -C staging .` and execute it.",
+  "alternativeValidSolutions": [
+    "Combine with `sha256sum backups/tariffs.tar.gz > backups/tariffs.sha256`."
+  ],
+  "commonIncorrectApproaches": [
+    "Extracting archives containing leading `/` without verifying `tar -tf` first."
+  ],
+  "securityConsiderations": [
+    "Prevent tar path traversal (\"Zip Slip\") by inspecting members before extraction."
+  ],
+  "rubricKeywords": [
+    "tar",
+    "--xattrs",
+    "-czf",
+    "tariffs.tar.gz",
+    "backup"
+  ],
+  "hintsByLevel": [
+    "Check `scripts/archive-tariffs.sh`.",
+    "Ensure output filename ends in `.tar.gz` using `-czf`.",
+    "Include `--xattrs` to preserve extended attributes.",
+    "Execute `bash scripts/archive-tariffs.sh`.",
+    "Update script with `--xattrs -czf backups/tariffs.tar.gz` and run it."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 7: Archiving Files)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Prevent tar path traversal (\"Zip Slip\") by inspecting members before extraction.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c27-xattr",
+      "criterion": "security",
+      "label": "Retains SELinux/extended attributes via --xattrs"
+    },
+    {
+      "id": "c27-run",
+      "criterion": "correctness",
+      "label": "Produces compressed backups/tariffs.tar.gz archive cleanly"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-033 (RH134 Unit 13)
+Institution: Civic Transit Network
+Incident Date: 2026-11-03
+Classification: SECRET // BREACH RESPONSE
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-033-1 | evidence/shadow-z.txt | 2026-11-03 03:40 UTC | sha256:31cdf96e60c55a8a6b93fec5d67a09b3e6b45d677a336bf3f7eb541af56d3293

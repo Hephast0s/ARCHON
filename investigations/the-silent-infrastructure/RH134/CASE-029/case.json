@@ -1,0 +1,82 @@
+{
+  "caseNumber": "CASE-029",
+  "id": "tsi-case-029",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 9,
+  "rhUnitTitle": "Tuning System Performance",
+  "title": "CASE-029: Latency Regression from Sabotaged tuned-adm Profile & CPU Throttling",
+  "organizationId": "org-meridian",
+  "department": "Low-Latency Clearing Core",
+  "classification": "CONFIDENTIAL // INCIDENT",
+  "incidentDate": "2026-10-30",
+  "severity": "SEV-1",
+  "difficulty": "Medium",
+  "storyArc": "Act IV — Kernel, SELinux & Automation",
+  "previousCaseRefs": [
+    "CASE-015",
+    "CASE-017"
+  ],
+  "domainId": "sre",
+  "skills": [
+    "observability-slo",
+    "linux-systemd"
+  ],
+  "subtopics": [
+    "tuned-adm",
+    "powersave vs network-latency / throughput-performance",
+    "nice / renice",
+    "vm.swappiness"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Matching engine node `mer-match-01` suffered random 40ms scheduling tail spikes during market open after an unauthorized change switched `tuned-adm` from `network-latency` to `powersave` and set `vm.swappiness = 100`.",
+  "organizationContext": "Clearing core hosts tune governor & kernel VM parameters deterministically.",
+  "personsOfInterest": [
+    {
+      "name": "Marcus Chen",
+      "role": "Head of Database Reliability",
+      "background": "Monitors kernel tail latency.",
+      "involvement": "Caught `powersave` profile throttling CPU frequencies down to 800MHz."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-30 08:59 UTC",
+      "event": "tuned-adm active changed to powersave; sysctl vm.swappiness pushed to 100.",
+      "source": "tuned.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-029-1",
+      "filename": "tuned-active.txt",
+      "description": "tuned-adm & sysctl state",
+      "source": "tuned-adm active && sysctl vm.swappiness",
+      "collectedAt": "2026-10-30 08:59 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-029:tuned-active.txt"
+    }
+  ],
+  "contradictions": [
+    "App code hadn’t changed in 10 days; OS CPU frequency scaling throttled execution under `powersave`."
+  ],
+  "objectives": [
+    "Restore `network-latency` (or `throughput-performance`) inside `etc/tuned/active_profile` and tune `etc/sysctl.d/99-meridian.conf` (`vm.swappiness = 10`)."
+  ],
+  "tasks": [
+    "Update `etc/tuned/active_profile` to `network-latency` or `throughput-performance`.",
+    "Update `etc/sysctl.d/99-meridian.conf` setting `vm.swappiness = 10`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-029",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "tuned-adm active",
+      "tuned-adm profile network-latency",
+      "sysctl -p /etc/sysctl.d/99-meridian.conf"
+    ]
+  }
+}

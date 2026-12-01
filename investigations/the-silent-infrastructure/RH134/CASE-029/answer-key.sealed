@@ -1,0 +1,69 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-029",
+  "caseId": "tsi-case-029",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 9,
+  "rhUnitTitle": "Tuning System Performance",
+  "actualUnderlyingIncident": "Matching engine node `mer-match-01` suffered random 40ms scheduling tail spikes during market open after an unauthorized change switched `tuned-adm` from `network-latency` to `powersave` and set `vm.swappiness = 100`.",
+  "chronologicalReconstruction": [
+    "2026-10-30 08:59 UTC — tuned-adm active changed to powersave; sysctl vm.swappiness pushed to 100. (tuned.log)"
+  ],
+  "correctRootCause": "A change switched `tuned` to `powersave` (throttling CPU C-states/P-states) and raised `vm.swappiness = 100` (aggressive swap reclaim), causing deterministic tail latency spikes.",
+  "detailedTechnicalExplanation": "`tuned-adm` applies workload-specific kernel sysctl, scheduler, and power profiles; server throughput workloads use `throughput-performance` or `network-latency`.",
+  "requiredCommands": [
+    "tuned-adm active",
+    "tuned-adm profile network-latency",
+    "sysctl -p /etc/sysctl.d/99-meridian.conf"
+  ],
+  "expectedOutputInterpretation": "`tuned-adm active` reports `network-latency` with `vm.swappiness = 10`.",
+  "modelSolution": "Set `network-latency` in `etc/tuned/active_profile` and `vm.swappiness = 10` in `etc/sysctl.d/99-meridian.conf`.",
+  "alternativeValidSolutions": [
+    "Prioritize critical engine process scheduling with `nice -n -5` / systemd `Nice=-5`."
+  ],
+  "commonIncorrectApproaches": [
+    "Writing sysctl changes directly to `/proc/sys/` without persisting under `/etc/sysctl.d/*.conf`."
+  ],
+  "securityConsiderations": [
+    "Restrict sysctl tuning drops to root-only audit paths."
+  ],
+  "rubricKeywords": [
+    "tuned-adm",
+    "network-latency",
+    "powersave",
+    "vm.swappiness",
+    "sysctl"
+  ],
+  "hintsByLevel": [
+    "Check `etc/tuned/active_profile` and `etc/sysctl.d/99-meridian.conf`.",
+    "Replace `powersave` with `network-latency` or `throughput-performance`.",
+    "Lower `vm.swappiness` from `100` to `10`.",
+    "Save both configs cleanly.",
+    "Set `network-latency` and `vm.swappiness = 10`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 9: Tuning System Performance)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Restrict sysctl tuning drops to root-only audit paths.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c29-tuned",
+      "criterion": "efficiency",
+      "label": "Sets tuned profile to network-latency or throughput-performance"
+    },
+    {
+      "id": "c29-nopower",
+      "criterion": "troubleshooting",
+      "label": "Removes powersave throttling profile"
+    },
+    {
+      "id": "c29-swap",
+      "criterion": "technicalQuality",
+      "label": "Sets conservative vm.swappiness (<= 10)"
+    }
+  ]
+}

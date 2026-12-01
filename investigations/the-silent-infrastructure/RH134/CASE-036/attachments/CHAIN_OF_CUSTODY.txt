@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-036 (RH134 Unit 16)
+Institution: Vanguard Core Systems
+Incident Date: 2026-11-06
+Classification: SECRET // BREACH RESPONSE
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-036-1 | evidence/vanguard-node.ks.diff | 2026-11-06 00:45 UTC | sha256:7d7ac53e7cca45840ef6bb9fd83ad027554c0ca8a434f6c0e785c5f29e1f5316

@@ -1,0 +1,8 @@
+CHAIN OF CUSTODY RECORD — CASE-008 (RH124 Unit 8)
+Institution: Vanguard Core Systems
+Incident Date: 2026-10-09
+Classification: RESTRICTED // INTERNAL OPS
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-008-1 | evidence/hosts.current | 2026-10-09 18:44 UTC | sha256:92aba26d9ccd5fc72faa5f5ff77a64b6769310ab60ed0788509c0a4e820edd27
+- EV-008-2 | evidence/hosts.clean.ref | 2026-10-09 18:44 UTC | sha256:ae471155ceb1376a480c21ffbb47cc945b4e5d4ac77ea542ac265240444acbf1

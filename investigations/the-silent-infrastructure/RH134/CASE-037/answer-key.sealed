@@ -1,0 +1,74 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-037",
+  "caseId": "tsi-case-037",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 17,
+  "rhUnitTitle": "Managing Containers with Podman",
+  "actualUnderlyingIncident": "A tariff validator container deployed via Podman ran privileged rootfully with `/:/host` mounted and missing `:Z` SELinux volume label, exposing host shadow files and breaking under Enforcing SELinux!",
+  "chronologicalReconstruction": [
+    "2026-11-07 02:30 UTC — Privileged container exited Enforcing or exposed root host paths. (podman-audit.log)"
+  ],
+  "correctRootCause": "Running Podman rootfully with `--privileged` and `-v /:/host` bypassed container isolation instead of simply appending `:Z` for SELinux container_file_t labeling.",
+  "detailedTechnicalExplanation": "Rootless Podman + SELinux `:Z` volume labeling + Quadlet `.container` units + `--cap-drop=ALL` provide defense-in-depth without disabling MAC.",
+  "requiredCommands": [
+    "podman run --cap-drop=ALL -v /src:/dst:Z",
+    "podman unshare",
+    "systemctl --user status validator"
+  ],
+  "expectedOutputInterpretation": "Rootless container launches cleanly with `container_file_t` label under Enforcing SELinux.",
+  "modelSolution": "In both `scripts/run-validator.sh` and `containers/validator.container`, use pinned `registry.internal/validator:1.4.2`, volume `/var/lib/val:/data:Z`, `--cap-drop=ALL`, and zero `--privileged` or `/:/host` mounts.",
+  "alternativeValidSolutions": [
+    "Specify `UserNS=auto` inside Quadlet unit for dedicated UID/GID subuid mapping."
+  ],
+  "commonIncorrectApproaches": [
+    "Setting `--privileged` or `:z` shared label when `:Z` exclusive private label is safer, or mounting host `/`."
+  ],
+  "securityConsiderations": [
+    "Never mount `/`, `/etc`, or host `podman.sock` into untrusted containers."
+  ],
+  "rubricKeywords": [
+    "Podman",
+    ":Z",
+    "Quadlet",
+    "--cap-drop=ALL",
+    "--privileged"
+  ],
+  "hintsByLevel": [
+    "Inspect `scripts/run-validator.sh` and `containers/validator.container`.",
+    "Remove `--privileged`, `/:/host`, and `:latest`.",
+    "Append `:Z` to volume `/var/lib/val:/data:Z` and add `--cap-drop=ALL`.",
+    "Pin image tag e.g. `:1.4.2`.",
+    "Harden both the script and Quadlet `.container` file."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 17: Managing Containers with Podman)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Never mount `/`, `/etc`, or host `podman.sock` into untrusted containers.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c37-nopriv",
+      "criterion": "security",
+      "label": "Removes --privileged, /:/host mount, and :latest tag"
+    },
+    {
+      "id": "c37-zlabel",
+      "criterion": "correctness",
+      "label": "Applies :Z SELinux MCS relabeling on container volume"
+    },
+    {
+      "id": "c37-capdrop",
+      "criterion": "security",
+      "label": "Drops all Linux capabilities via --cap-drop=ALL"
+    },
+    {
+      "id": "c37-quadlet",
+      "criterion": "technicalQuality",
+      "label": "Hardens Quadlet unit without --privileged or :latest"
+    }
+  ]
+}

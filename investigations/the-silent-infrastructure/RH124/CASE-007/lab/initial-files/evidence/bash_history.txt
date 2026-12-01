@@ -1,0 +1,3 @@
+cd /var/spool/ledger
+rm -f *.tmp
+cp -a batch_{01..03}.dat backup/

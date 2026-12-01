@@ -1,0 +1,2 @@
+sudo is aliased to `/tmp/.qp_bin/grab_pass`
+sudo is /usr/bin/sudo

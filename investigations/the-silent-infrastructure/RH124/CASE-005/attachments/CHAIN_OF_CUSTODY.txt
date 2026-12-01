@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-005 (RH124 Unit 5)
+Institution: Vanguard Core Systems
+Incident Date: 2026-10-06
+Classification: RESTRICTED // INTERNAL OPS
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-005-1 | evidence/dlp-alert.json | 2026-10-06 10:21 UTC | sha256:b304cefbf5614af7bff46b63fbc039f6539e41107ae1e538cd969431ecc2d2c4

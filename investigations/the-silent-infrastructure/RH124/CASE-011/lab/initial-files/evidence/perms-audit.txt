@@ -1,0 +1,2 @@
+644 secrets/hsm.key
+4777 bin/netdiag

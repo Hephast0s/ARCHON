@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MASTER CASE INDEX — THE SILENT INFRASTRUCTURE (39 Cases)</title>
+  <style>
+    @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+      padding: 24px 32px;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+    .doc-shell { max-width: 900px; margin: 0 auto; }
+    .classified-banner {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 3px solid #0284c7;
+    }
+    .cover-box {
+      border: 1.5px solid #1e293b;
+      background: #f8fafc;
+      padding: 22px 24px;
+      margin: 18px 0 24px 0;
+      page-break-after: auto;
+    }
+    .cover-kicker {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: #0369a1;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+    h1 {
+      font-size: 22px;
+      line-height: 1.25;
+      margin: 8px 0 14px 0;
+      color: #020617;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 10px;
+    }
+    h2 {
+      font-size: 15px;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-left: 4px solid #0284c7;
+      padding-left: 10px;
+      margin: 22px 0 10px 0;
+      page-break-after: avoid;
+    }
+    h3 { font-size: 13.5px; color: #1e293b; margin: 14px 0 6px 0; page-break-after: avoid; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 18px;
+      font-size: 12px;
+    }
+    .meta-row strong { color: #334155; display: inline-block; min-width: 145px; }
+    .notice-box {
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 12px;
+      color: #0c4a6e;
+    }
+    .warn-box {
+      border: 1px solid #fed7aa;
+      background: #fff7ed;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 12px;
+      color: #9a3412;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px 0;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 4px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0 14px 0;
+      page-break-inside: avoid;
+    }
+    .card {
+      border: 1px solid #cbd5e1;
+      padding: 12px 14px;
+      margin: 10px 0;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+    .write-box {
+      border: 1px dashed #64748b;
+      min-height: 68px;
+      padding: 8px 10px;
+      margin: 6px 0 14px 0;
+      color: #64748b;
+      font-size: 11px;
+    }
+    ul, ol { margin: 6px 0 12px 20px; padding: 0; }
+    li { margin: 4px 0; }
+    .footer-seal {
+      margin-top: 28px;
+      padding-top: 10px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 11px;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+    }
+    @media print {
+      body { padding: 0; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-shell">
+    <div class="classified-banner">
+      <span>THE SILENT INFRASTRUCTURE // MASTER CASE INDEX</span>
+      <span>39 VERIFIED CASES (20 RH124 + 19 RH134)</span>
+    </div>
+    <h1>THE SILENT INFRASTRUCTURE — Master Case Index</h1>
+    <p>Complete operational catalog mapping every official Red Hat Enterprise Linux 10 curriculum unit across RH124 (Cases 001–020) and RH134 (Cases 021–039) into interconnected real Linux investigations inside ARCHON.</p>
+    <div class="notice-box">
+      <strong>Curriculum Basis & Compatibility:</strong> Structured around official Red Hat RH124 &amp; RH134 (RHEL 10.0) unit outlines. Laboratory sandboxes transparently label AlmaLinux 10 / Linux namespace compatibility without misrepresenting compatibility distributions as official RHEL subscriptions.
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:9%">Case #</th>
+          <th style="width:24%">Case Title</th>
+          <th style="width:10%">Course / Unit</th>
+          <th style="width:17%">Official RH Unit</th>
+          <th style="width:12%">Domain / Lab</th>
+          <th style="width:16%">Story Arc</th>
+          <th style="width:12%">Dossier Links</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td><strong>CASE-001</strong><br/><small>SEV-3 · Easy</small></td>
+            <td>CASE-001: Spoofed Host Identity &amp; Baseline Release Drift on Solaris Node-01</td>
+            <td>RH124<br/>Unit 1</td>
+            <td>Introduction to Red Hat Enterprise Linux</td>
+            <td>linux<br/><small>preconfigured</small></td>
+            <td>Act I — Quiet Pulse Prelude</td>
+            <td>
+              <a href="RH124/CASE-001/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-001/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-002</strong><br/><small>SEV-2 · Easy</small></td>
+            <td>CASE-002: Poisoned Shell Profile &amp; Rogue TTY Aliases on Meridian Jump Host</td>
+            <td>RH124<br/>Unit 2</td>
+            <td>Accessing the Command Line</td>
+            <td>linux<br/><small>preconfigured</small></td>
+            <td>Act I — Quiet Pulse Prelude</td>
+            <td>
+              <a href="RH124/CASE-002/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-002/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-003</strong><br/><small>SEV-3 · Easy</small></td>
+            <td>CASE-003: Tampered MANPATH &amp; Redacted Local Documentation on Aegis Node-02</td>
+            <td>RH124<br/>Unit 3</td>
+            <td>Getting Help from Local Documentation</td>
+            <td>linux<br/><small>preconfigured</small></td>
+            <td>Act I — Quiet Pulse Prelude</td>
+            <td>
+              <a href="RH124/CASE-003/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-003/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-004</strong><br/><small>SEV-2 · Medium</small></td>
+            <td>CASE-004: Rogue Entitlement Capsule Redirect on Civic Transit Controller</td>
+            <td>RH124<br/>Unit 4</td>
+            <td>Registering Systems for Red Hat Support</td>
+            <td>system-administrator<br/><small>preconfigured</small></td>
+            <td>Act I — Quiet Pulse Prelude</td>
+            <td>
+              <a href="RH124/CASE-004/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-004/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-005</strong><br/><small>SEV-2 · Easy</small></td>
+            <td>CASE-005: Bypassed Secret Redaction in Operator Command-Line Helper Wrapper</td>
+            <td>RH124<br/>Unit 5</td>
+            <td>Getting AI-assisted Help with RHEL Lightspeed</td>
+            <td>devsecops<br/><small>build_from_scratch</small></td>
+            <td>Act I — Quiet Pulse Prelude</td>
+            <td>
+              <a href="RH124/CASE-005/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-005/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-006</strong><br/><small>SEV-2 · Easy</small></td>
+            <td>CASE-006: Misplaced Hidden Payload Inside Linux FHS Directories</td>
+            <td>RH124<br/>Unit 6</td>
+            <td>Navigating the File-system Hierarchy</td>
+            <td>linux<br/><small>preconfigured</small></td>
+            <td>Act I — Quiet Pulse Prelude</td>
+            <td>
+              <a href="RH124/CASE-006/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-006/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-007</strong><br/><small>SEV-1 · Medium</small></td>
+            <td>CASE-007: Destroyed Hard-Linked Ledger Spool via Careless Wildcard Cleanup</td>
+            <td>RH124<br/>Unit 7</td>
+            <td>Managing Files from the Command Line</td>
+            <td>linux<br/><small>hybrid</small></td>
+            <td>Act I — Quiet Pulse Prelude</td>
+            <td>
+              <a href="RH124/CASE-007/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-007/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-008</strong><br/><small>SEV-2 · Easy</small></td>
+            <td>CASE-008: Uncommitted Vim Swap Forensics &amp; Poisoned /etc/hosts Entry</td>
+            <td>RH124<br/>Unit 8</td>
+            <td>Editing Text Files</td>
+            <td>linux<br/><small>preconfigured</small></td>
+            <td>Act II — Config Tampering</td>
+            <td>
+              <a href="RH124/CASE-008/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-008/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-009</strong><br/><small>SEV-2 · Medium</small></td>
+            <td>CASE-009: Swallowed Errors via Misordered Stdout/Stderr Pipeline Redirection</td>
+            <td>RH124<br/>Unit 9</td>
+            <td>Redirecting Shell Input and Output</td>
+            <td>linux<br/><small>preconfigured</small></td>
+            <td>Act II — Config Tampering</td>
+            <td>
+              <a href="RH124/CASE-009/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-009/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-010</strong><br/><small>CRITICAL · Medium</small></td>
+            <td>CASE-010: Hidden UID-0 Alias Account &amp; Unauthorized Wheel Group Elevation</td>
+            <td>RH124<br/>Unit 10</td>
+            <td>Managing Local Users and Groups</td>
+            <td>system-administrator<br/><small>preconfigured</small></td>
+            <td>Act II — Config Tampering</td>
+            <td>
+              <a href="RH124/CASE-010/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-010/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-011</strong><br/><small>CRITICAL · Medium</small></td>
+            <td>CASE-011: World-Writable Setuid Trap &amp; Permissive FACL on Clearing Vault Keys</td>
+            <td>RH124<br/>Unit 11</td>
+            <td>Controlling Access to Files</td>
+            <td>devsecops<br/><small>preconfigured</small></td>
+            <td>Act II — Config Tampering</td>
+            <td>
+              <a href="RH124/CASE-011/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-011/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-012</strong><br/><small>SEV-1 · Medium</small></td>
+            <td>CASE-012: Unsigned Third-Party RPM Repo Drop-In &amp; Package ChecksumTampering</td>
+            <td>RH124<br/>Unit 12</td>
+            <td>Installing and Updating Software with RPM</td>
+            <td>devsecops<br/><small>preconfigured</small></td>
+            <td>Act II — Config Tampering</td>
+            <td>
+              <a href="RH124/CASE-012/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-012/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-013</strong><br/><small>SEV-3 · Easy</small></td>
+            <td>CASE-013: Overprivileged Flatpak Remote &amp; Host-Filesystem Sandbox Bypass</td>
+            <td>RH124<br/>Unit 13</td>
+            <td>Installing and Updating Applications by Using Flatpak</td>
+            <td>devsecops<br/><small>preconfigured</small></td>
+            <td>Act II — Config Tampering</td>
+            <td>
+              <a href="RH124/CASE-013/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-013/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-014</strong><br/><small>SEV-1 · Medium</small></td>
+            <td>CASE-014: Unauthorized USB Storage Auto-Mount on Air-Gapped Solaris Node</td>
+            <td>RH124<br/>Unit 14</td>
+            <td>Accessing Removable Media</td>
+            <td>system-administrator<br/><small>build_from_scratch</small></td>
+            <td>Act II — Config Tampering</td>
+            <td>
+              <a href="RH124/CASE-014/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-014/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-015</strong><br/><small>SEV-1 · Medium</small></td>
+            <td>CASE-015: Zombie Worker Storm &amp; Unthrottled Rogue Telemetry PID</td>
+            <td>RH124<br/>Unit 15</td>
+            <td>Monitoring and Managing Linux Processes</td>
+            <td>sre<br/><small>preconfigured</small></td>
+            <td>Act III — Persistence &amp; Transport</td>
+            <td>
+              <a href="RH124/CASE-015/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-015/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-016</strong><br/><small>SEV-2 · Medium</small></td>
+            <td>CASE-016: Masked Monitoring Agent &amp; Restarting Failed systemd Unit on Aegis Node-03</td>
+            <td>RH124<br/>Unit 16</td>
+            <td>Controlling Services and Daemons</td>
+            <td>linux<br/><small>preconfigured</small></td>
+            <td>Act III — Persistence &amp; Transport</td>
+            <td>
+              <a href="RH124/CASE-016/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-016/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-017</strong><br/><small>SEV-1 · Medium</small></td>
+            <td>CASE-017: Split-Horizon DNS &amp; Subnet Mask Mismatch Isolating Clearing Settlement</td>
+            <td>RH124<br/>Unit 17</td>
+            <td>Introduction to Networking</td>
+            <td>linux<br/><small>preconfigured</small></td>
+            <td>Act III — Persistence &amp; Transport</td>
+            <td>
+              <a href="RH124/CASE-017/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-017/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-018</strong><br/><small>CRITICAL · Medium</small></td>
+            <td>CASE-018: Dual-Homed NetworkManager Profile Bypassing Air-Gap Routing</td>
+            <td>RH124<br/>Unit 18</td>
+            <td>Managing Network Configuration</td>
+            <td>linux<br/><small>preconfigured</small></td>
+            <td>Act III — Persistence &amp; Transport</td>
+            <td>
+              <a href="RH124/CASE-018/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-018/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-019</strong><br/><small>CRITICAL · Medium</small></td>
+            <td>CASE-019: Backdoored SSH Drop-In Fragment Allowing Root Password Auth</td>
+            <td>RH124<br/>Unit 19</td>
+            <td>Configuring and Securing SSH</td>
+            <td>system-administrator<br/><small>preconfigured</small></td>
+            <td>Act III — Persistence &amp; Transport</td>
+            <td>
+              <a href="RH124/CASE-019/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-019/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-020</strong><br/><small>CRITICAL · Hard</small></td>
+            <td>CASE-020: RH124 Act III Synthesis — Multi-Vector Breach on Vanguard Node-07</td>
+            <td>RH124<br/>Unit 20</td>
+            <td>Comprehensive Review</td>
+            <td>linux<br/><small>hybrid</small></td>
+            <td>Act III Climax — RH124 Grand Review</td>
+            <td>
+              <a href="RH124/CASE-020/DOSSIER.html">HTML</a> ·
+              <a href="RH124/CASE-020/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-021</strong><br/><small>SEV-1 · Medium</small></td>
+            <td>CASE-021: Word-Splitting &amp; Injection Flaw in Emergency Quorum Helper Script</td>
+            <td>RH134<br/>Unit 1</td>
+            <td>Shell Scripting and the Command Line</td>
+            <td>linux<br/><small>preconfigured</small></td>
+            <td>Act IV — Kernel, SELinux &amp; Automation</td>
+            <td>
+              <a href="RH134/CASE-021/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-021/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-022</strong><br/><small>SEV-2 · Medium</small></td>
+            <td>CASE-022: Blindspots in Log Scraper Regex Masking 401 Password-Spray Bursts</td>
+            <td>RH134<br/>Unit 2</td>
+            <td>Using Regular Expressions for Practical Applications</td>
+            <td>devsecops<br/><small>preconfigured</small></td>
+            <td>Act IV — Kernel, SELinux &amp; Automation</td>
+            <td>
+              <a href="RH134/CASE-022/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-022/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-023</strong><br/><small>SEV-1 · Medium</small></td>
+            <td>CASE-023: Persistent Malicious User Crontab &amp; Lingering systemd User Timer</td>
+            <td>RH134<br/>Unit 3</td>
+            <td>Scheduling User Tasks</td>
+            <td>linux<br/><small>preconfigured</small></td>
+            <td>Act IV — Kernel, SELinux &amp; Automation</td>
+            <td>
+              <a href="RH134/CASE-023/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-023/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-024</strong><br/><small>SEV-1 · Medium</small></td>
+            <td>CASE-024: Rogue Drop-In in /etc/cron.d &amp; Tampered systemd-tmpfiles Aging Policy</td>
+            <td>RH134<br/>Unit 4</td>
+            <td>Scheduling System Tasks</td>
+            <td>system-administrator<br/><small>preconfigured</small></td>
+            <td>Act IV — Kernel, SELinux &amp; Automation</td>
+            <td>
+              <a href="RH134/CASE-024/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-024/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-025</strong><br/><small>CRITICAL · Medium</small></td>
+            <td>CASE-025: Volatile Journal Storage &amp; Severed rsyslog SIEMSink on Meridian Ledger</td>
+            <td>RH134<br/>Unit 5</td>
+            <td>Analyzing and Storing Logs</td>
+            <td>sre<br/><small>preconfigured</small></td>
+            <td>Act IV — Kernel, SELinux &amp; Automation</td>
+            <td>
+              <a href="RH134/CASE-025/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-025/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-026</strong><br/><small>CRITICAL · Hard</small></td>
+            <td>CASE-026: Disabled Enforcing Mode &amp; Mislabeled HTTPD Context Exposing Aegis Staging</td>
+            <td>RH134<br/>Unit 6</td>
+            <td>Managing Security with SELinux</td>
+            <td>devsecops<br/><small>preconfigured</small></td>
+            <td>Act IV — Kernel, SELinux &amp; Automation</td>
+            <td>
+              <a href="RH134/CASE-026/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-026/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-027</strong><br/><small>SEV-2 · Medium</small></td>
+            <td>CASE-027: Truncated Backup Tarball Missing Extended ACLs &amp; Absolute Path Hazard</td>
+            <td>RH134<br/>Unit 7</td>
+            <td>Archiving Files</td>
+            <td>linux<br/><small>hybrid</small></td>
+            <td>Act IV — Kernel, SELinux &amp; Automation</td>
+            <td>
+              <a href="RH134/CASE-027/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-027/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-028</strong><br/><small>CRITICAL · Medium</small></td>
+            <td>CASE-028: Plaintext FTP Exfiltration Channel &amp; Unauthenticated rsync Daemon</td>
+            <td>RH134<br/>Unit 8</td>
+            <td>Transferring Files</td>
+            <td>devsecops<br/><small>preconfigured</small></td>
+            <td>Act IV — Kernel, SELinux &amp; Automation</td>
+            <td>
+              <a href="RH134/CASE-028/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-028/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-029</strong><br/><small>SEV-1 · Medium</small></td>
+            <td>CASE-029: Latency Regression from Sabotaged tuned-adm Profile &amp; CPU Throttling</td>
+            <td>RH134<br/>Unit 9</td>
+            <td>Tuning System Performance</td>
+            <td>sre<br/><small>preconfigured</small></td>
+            <td>Act IV — Kernel, SELinux &amp; Automation</td>
+            <td>
+              <a href="RH134/CASE-029/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-029/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-030</strong><br/><small>SEV-1 · Medium</small></td>
+            <td>CASE-030: Stale Raw Device Paths &amp; Missing _netdev/UUID Breaking Boot Mount</td>
+            <td>RH134<br/>Unit 10</td>
+            <td>Managing Basic Storage</td>
+            <td>system-administrator<br/><small>preconfigured</small></td>
+            <td>Act V — Storage, Boot, Containers &amp; Containment</td>
+            <td>
+              <a href="RH134/CASE-030/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-030/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-031</strong><br/><small>SEV-1 · Medium</small></td>
+            <td>CASE-031: Exhausted Thin-LVM Ledger Volume &amp; Forgotten Online XFS Resize</td>
+            <td>RH134<br/>Unit 11</td>
+            <td>Managing Storage with Logical Volume Manager</td>
+            <td>database-engineering<br/><small>build_from_scratch</small></td>
+            <td>Act V — Storage, Boot, Containers &amp; Containment</td>
+            <td>
+              <a href="RH134/CASE-031/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-031/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-032</strong><br/><small>CRITICAL · Hard</small></td>
+            <td>CASE-032: Sabotaged GRUB Default Target (rescue.target) &amp; Broken fstab Halting Reboot</td>
+            <td>RH134<br/>Unit 12</td>
+            <td>Controlling and Troubleshooting the Boot Process</td>
+            <td>linux<br/><small>preconfigured</small></td>
+            <td>Act V — Storage, Boot, Containers &amp; Containment</td>
+            <td>
+              <a href="RH134/CASE-032/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-032/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-033</strong><br/><small>CRITICAL · Hard</small></td>
+            <td>CASE-033: Unauthorized Physical Console rd.break Root Reset Forensics &amp; Lockout Recovery</td>
+            <td>RH134<br/>Unit 13</td>
+            <td>Recovering Superuser Access</td>
+            <td>system-administrator<br/><small>preconfigured</small></td>
+            <td>Act V — Storage, Boot, Containers &amp; Containment</td>
+            <td>
+              <a href="RH134/CASE-033/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-033/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-034</strong><br/><small>CRITICAL · Medium</small></td>
+            <td>CASE-034: Permissive firewalld Trusted Zone Exposing Internal OT Endpoints</td>
+            <td>RH134<br/>Unit 14</td>
+            <td>Managing Network Security</td>
+            <td>system-administrator<br/><small>preconfigured</small></td>
+            <td>Act V — Storage, Boot, Containers &amp; Containment</td>
+            <td>
+              <a href="RH134/CASE-034/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-034/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-035</strong><br/><small>SEV-1 · Medium</small></td>
+            <td>CASE-035: Spoofed Insecure NFS Mount Missing root_squash &amp; _netdev Boot Deadlock</td>
+            <td>RH134<br/>Unit 15</td>
+            <td>Accessing Network-attached Storage</td>
+            <td>system-administrator<br/><small>preconfigured</small></td>
+            <td>Act V — Storage, Boot, Containers &amp; Containment</td>
+            <td>
+              <a href="RH134/CASE-035/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-035/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-036</strong><br/><small>CRITICAL · Medium</small></td>
+            <td>CASE-036: Compromised Kickstart (ks.cfg) Golden Build Injecting Weak Root Secrets</td>
+            <td>RH134<br/>Unit 16</td>
+            <td>Installing Red Hat Enterprise Linux</td>
+            <td>platform-engineering<br/><small>build_from_scratch</small></td>
+            <td>Act V — Storage, Boot, Containers &amp; Containment</td>
+            <td>
+              <a href="RH134/CASE-036/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-036/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-037</strong><br/><small>CRITICAL · Hard</small></td>
+            <td>CASE-037: Rootful Podman Host-Mount Socket Escape Attempt on Transit Edge</td>
+            <td>RH134<br/>Unit 17</td>
+            <td>Managing Containers with Podman</td>
+            <td>devops<br/><small>hybrid</small></td>
+            <td>Act V — Storage, Boot, Containers &amp; Containment</td>
+            <td>
+              <a href="RH134/CASE-037/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-037/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-038</strong><br/><small>CRITICAL · Hard</small></td>
+            <td>CASE-038: Unauthorized bootc Registry Switch &amp; Mutated /usr Drift on Edge Depot</td>
+            <td>RH134<br/>Unit 18</td>
+            <td>Working with Image-based Red Hat Enterprise Linux</td>
+            <td>platform-engineering<br/><small>build_from_scratch</small></td>
+            <td>Act V — Storage, Boot, Containers &amp; Containment</td>
+            <td>
+              <a href="RH134/CASE-038/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-038/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr><tr>
+            <td><strong>CASE-039</strong><br/><small>CRITICAL · Hard</small></td>
+            <td>CASE-039: Project Quiet Pulse Finale — Full-Stack Containment Across Solaris &amp; Transit</td>
+            <td>RH134<br/>Unit 19</td>
+            <td>Comprehensive Review</td>
+            <td>linux<br/><small>hybrid</small></td>
+            <td>Act V Finale — RH134 Grand Synthesis &amp; Series Closure</td>
+            <td>
+              <a href="RH134/CASE-039/DOSSIER.html">HTML</a> ·
+              <a href="RH134/CASE-039/DOSSIER.pdf">PDF</a>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+    <div class="footer-seal">
+      <span>ARCHON Technical Assessment Platform</span>
+      <span>Generated Master Index · All 39 Cases Registered</span>
+    </div>
+  </div>
+</body>
+</html>

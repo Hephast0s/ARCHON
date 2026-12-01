@@ -1,0 +1,104 @@
+{
+  "caseNumber": "CASE-001",
+  "id": "tsi-case-001",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 1,
+  "rhUnitTitle": "Introduction to Red Hat Enterprise Linux",
+  "title": "CASE-001: Spoofed Host Identity & Baseline Release Drift on Solaris Node-01",
+  "organizationId": "org-solaris",
+  "department": "OT Linux Operations & Compliance",
+  "classification": "RESTRICTED // INTERNAL OPS",
+  "incidentDate": "2026-10-02",
+  "severity": "SEV-3",
+  "difficulty": "Easy",
+  "storyArc": "Act I — Quiet Pulse Prelude",
+  "previousCaseRefs": [],
+  "domainId": "linux",
+  "skills": [
+    "linux-systemd"
+  ],
+  "subtopics": [
+    "RHEL architecture",
+    "/etc/os-release",
+    "uname kernel verification",
+    "hostnamectl"
+  ],
+  "labType": "preconfigured",
+  "briefing": "During quarterly audit telemetry collection at Solaris Grid Power, substation gateway `sol-edge-01` reported an anomalous OS vendor string and an unapproved kernel tag while an unknown vendor SSH key appeared in `/etc/motd.d`.",
+  "organizationContext": "Solaris Grid Power operates hardened RHEL 10 gateways aggregating substation telemetry before upstream handoff to Vanguard Core Systems.",
+  "personsOfInterest": [
+    {
+      "name": "Rania Haddad",
+      "role": "Lead Linux OT Engineer",
+      "background": "Manages substation OS images across 14 sites.",
+      "involvement": "First flagged checksum mismatch between inventory DB and /etc/os-release."
+    },
+    {
+      "name": "Devon Mercer",
+      "role": "Field Contractor",
+      "background": "Commissioned node-01 hardware two weeks ago.",
+      "involvement": "Claims system shipped pre-imaged; denies editing /etc/os-release or motd."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-02 01:14 UTC",
+      "event": "Inventory agent scraped modified /etc/os-release claiming custom Unverified-OS 9.9.",
+      "source": "inventory-agent.log"
+    },
+    {
+      "time": "2026-10-02 01:29 UTC",
+      "event": "Kernel boot signature confirmed real RHEL 10 / 6.12 kernel under modified release metadata.",
+      "source": "uname-report.txt"
+    },
+    {
+      "time": "2026-10-02 07:45 UTC",
+      "event": "Audit escalated discrepancy to ARCHON investigator.",
+      "source": "ticket-sol-101.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-001-1",
+      "filename": "etc-os-release.tampered",
+      "description": "Captured /etc/os-release from sol-edge-01",
+      "source": "sol-edge-01:/etc/os-release",
+      "collectedAt": "2026-10-02 07:45 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-001:etc-os-release.tampered"
+    },
+    {
+      "id": "EV-001-2",
+      "filename": "kernel-uname.txt",
+      "description": "Kernel version and architecture dump",
+      "source": "uname -a && hostnamectl status",
+      "collectedAt": "2026-10-02 07:45 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-001:kernel-uname.txt"
+    }
+  ],
+  "contradictions": [
+    "`uname -r` reveals genuine `.el10_0.x86_64` enterprise kernel even though `/etc/os-release` claims `QuietPulse ShadowOS`."
+  ],
+  "objectives": [
+    "Verify the true OS family via kernel release tags and restore accurate `/etc/os-release` metadata and `inventory/baseline.conf`."
+  ],
+  "tasks": [
+    "Compare `evidence/kernel-uname.txt` with `etc/os-release` inside the lab workspace.",
+    "Repair `etc/os-release` and record true hostname + RHEL 10 baseline in `audit/verified-host.txt`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-001",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "uname -r",
+      "cat /etc/os-release",
+      "hostnamectl"
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-034",
+  "caseId": "tsi-case-034",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 14,
+  "rhUnitTitle": "Managing Network Security",
+  "actualUnderlyingIncident": "External probe scans reached SCADA Modbus TCP port `502` on Solaris gateway `sol-gw-01` because interface `eth0` was bound to `trusted` firewalld zone instead of `public` with scoped rich rules.",
+  "chronologicalReconstruction": [
+    "2026-11-04 04:20 UTC — Zone assignment drifted to `trusted` bypassing ingress block. (firewalld-list.txt)"
+  ],
+  "correctRootCause": "Gateway assigned ingress interface to `trusted` (`ACCEPT`), and `public.xml` exposed raw `<port port=\"502\"/>` globally without source CIDR rich rules.",
+  "detailedTechnicalExplanation": "Firewalld requires `--permanent` + `--reload` to persist rules safely while binding interfaces to restrictive zones and scoping internal ports with source-filtered rich rules.",
+  "requiredCommands": [
+    "firewall-cmd --get-active-zones",
+    "firewall-cmd --permanent --zone=public --add-rich-rule=...",
+    "firewall-cmd --reload"
+  ],
+  "expectedOutputInterpretation": "`firewall-cmd --list-all --zone=public` shows default drop with scoped 502 rich rule only.",
+  "modelSolution": "Strip `target=\"ACCEPT\"` and blanket port 502 from `public.xml` (use `<rule family=\"ipv4\"><source address=\"10.50.0.0/16\"/><port protocol=\"tcp\" port=\"502\"/><accept/></rule>`), and put `--permanent` + `--zone=public` + `--reload` in `scripts/harden-firewall.sh`.",
+  "alternativeValidSolutions": [
+    "Inspect runtime nftables table `inet firewalld` cleanly using `nft list ruleset`."
+  ],
+  "commonIncorrectApproaches": [
+    "Running `firewall-cmd --add-rich-rule` without `--permanent` (erased on reload/reboot)."
+  ],
+  "securityConsiderations": [
+    "Audit `firewall-cmd --get-active-zones` routinely to catch stray interfaces in `trusted`."
+  ],
+  "rubricKeywords": [
+    "firewalld",
+    "--permanent",
+    "--reload",
+    "rich rule",
+    "nftables"
+  ],
+  "hintsByLevel": [
+    "Check `etc/firewalld/zones/public.xml` and `scripts/harden-firewall.sh`.",
+    "Notice `target=\"ACCEPT\"` and raw port 502 exposure.",
+    "Remove `target=\"ACCEPT\"` and restrict port 502 to `10.50.0.0/16` via a rich `<rule>`.",
+    "Use `--permanent` and `--reload` inside `scripts/harden-firewall.sh`.",
+    "Clean both files and verify rich rule + permanent flags."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 14: Managing Network Security)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Audit `firewall-cmd --get-active-zones` routinely to catch stray interfaces in `trusted`.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c34-noaccept",
+      "criterion": "security",
+      "label": "Removes blanket target=\"ACCEPT\" from public zone"
+    },
+    {
+      "id": "c34-rich",
+      "criterion": "security",
+      "label": "Scopes port 502 access strictly to OT CIDR via rich rule"
+    },
+    {
+      "id": "c34-perm",
+      "criterion": "correctness",
+      "label": "Applies persistent firewalld flags followed by --reload"
+    }
+  ]
+}

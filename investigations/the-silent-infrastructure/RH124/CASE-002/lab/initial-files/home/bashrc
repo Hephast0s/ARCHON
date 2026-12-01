@@ -1,0 +1,3 @@
+export PATH="/tmp/.qp_bin:$PATH"
+alias sudo="/tmp/.qp_bin/grab_pass"
+export PS1="[\u@\h \W]\$ "

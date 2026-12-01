@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-021 (RH134 Unit 1)
+Institution: Meridian Clearing Bank
+Incident Date: 2026-10-22
+Classification: CONFIDENTIAL // INCIDENT
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-021-1 | evidence/old-export.sh | 2026-10-22 02:00 UTC | sha256:87f5828f896e288f5b24556deaf70b67b847f78150303c55349d3a5aaee9c0d2

@@ -1,0 +1,92 @@
+{
+  "caseNumber": "CASE-020",
+  "id": "tsi-case-020",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 20,
+  "rhUnitTitle": "Comprehensive Review",
+  "title": "CASE-020: RH124 Act III Synthesis — Multi-Vector Breach on Vanguard Node-07",
+  "organizationId": "org-vanguard",
+  "department": "Incident Command & Linux Ops",
+  "classification": "SECRET // BREACH RESPONSE",
+  "incidentDate": "2026-10-21",
+  "severity": "CRITICAL",
+  "difficulty": "Hard",
+  "storyArc": "Act III Climax — RH124 Grand Review",
+  "previousCaseRefs": [
+    "CASE-010",
+    "CASE-016",
+    "CASE-018",
+    "CASE-019"
+  ],
+  "domainId": "linux",
+  "skills": [
+    "linux-systemd",
+    "sys-firewall",
+    "bash-scripting",
+    "net-tls"
+  ],
+  "subtopics": [
+    "Combined user/perm, systemd, RPM, NetworkManager, SSH & CLI triage"
+  ],
+  "labType": "hybrid",
+  "briefing": "Culmination of RH124: Vanguard telemetry aggregator `van-node-07` went dark after exhibiting four simultaneous failures tied to Project Quiet Pulse: a spoofed bashrc PATH, a UID-0 helper user, a broken systemd relay unit, and an insecure SSH drop-in.",
+  "organizationContext": "Multi-layer host remediation before production traffic cutover.",
+  "personsOfInterest": [
+    {
+      "name": "Nadia Vance",
+      "role": "VP of Infrastructure",
+      "background": "Incident Executive Sponsor.",
+      "involvement": "Authorized full containment sign-off once all 4 host planes pass verification."
+    },
+    {
+      "name": "Elena Rostova",
+      "role": "Principal Security Architect",
+      "background": "Lead responder.",
+      "involvement": "Linked all artifacts to a single deployment token from CASE-005."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-21 00:12 UTC",
+      "event": "van-node-07 alerted offline across all health checks.",
+      "source": "alertmanager.json"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-020-1",
+      "filename": "node07-triage.txt",
+      "description": "Combined diagnostic bundle",
+      "source": "sosreport-excerpt",
+      "collectedAt": "2026-10-21 00:12 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-020:node07-triage.txt"
+    }
+  ],
+  "contradictions": [
+    "Each team fixed only one symptom earlier until correlated timeline showed shared root deployment artifact."
+  ],
+  "objectives": [
+    "Remediate all 4 planes simultaneously in `node-07` workspace and document unified RCA timeline in `audit/rh124-closure.md`."
+  ],
+  "tasks": [
+    "Lock `secrets/collector.key` to `0600` and remove UID 0 from `ops_pulse` in `etc/passwd`.",
+    "Fix `systemd/telemetry.service` (`ExecStart=./bin/telemetry.sh`, `Restart=on-failure`) + `chmod +x bin/telemetry.sh`.",
+    "Delete `etc/ssh/sshd_config.d/01-qp-allow.conf` and document multi-plane timeline in `audit/rh124-closure.md`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-020",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "awk -F: \"$3==0\"",
+      "chmod 600",
+      "chmod +x",
+      "sshd -T",
+      "systemctl daemon-reload"
+    ]
+  }
+}

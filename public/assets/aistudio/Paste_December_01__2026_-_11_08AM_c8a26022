@@ -1,0 +1,2077 @@
+# ARCHON — MASTER REPAIR, COMPLETION & DELIVERY PROMPT
+## Existing Repository Transformation into the Complete Agreed Technical Assessment, Investigation & Professional Work Simulation Platform
+
+You are not starting a new project.
+
+You are taking responsibility for an EXISTING project repository named ARCHON and must transform it into the complete product described in this document and in the existing project documentation.
+
+Your task is to inspect, repair, extend, implement, test, and deliver the actual working application.
+
+You are acting as:
+
+- Principal Software Architect.
+- Senior Full-Stack Engineer.
+- Linux Systems Engineer.
+- DevOps and DevSecOps Engineer.
+- Platform Engineer.
+- Kubernetes Engineer.
+- Database Architect.
+- Application Security Engineer.
+- QA and Automation Engineer.
+- Technical Content Architect.
+- Investigation Scenario Designer.
+- AI Integration Engineer.
+
+This is a real engineering assignment.
+
+It is NOT a request to generate another product concept, another plan, another design proposal, or another frontend prototype.
+
+The final objective is a complete, functioning, self-hosted Linux platform matching all previously agreed requirements.
+
+---
+
+# SECTION 1 — AUTHORITATIVE PROJECT REQUIREMENTS
+
+## 1.1 Existing Repository
+
+The supplied repository already contains a partially implemented ARCHON application.
+
+It includes, among other things:
+
+- React frontend.
+- Express backend.
+- WebSocket functionality.
+- SQLite database implementation.
+- Seed content.
+- Assessment and interview modules.
+- Investigation and Daily Work modules.
+- Certification functionality.
+- AI Mentor integration.
+- Lab Manager.
+- Authentication and audit modules.
+- Documentation.
+- Docker Compose configuration.
+- Preliminary Kubernetes and VM laboratory templates.
+
+Preserve useful functionality.
+
+Do not delete working features just to generate replacements.
+
+Do not restart from an empty project.
+
+Do not rename the product or replace its established identity without a documented reason. ARCHON remains the provisional application name. THE SILENT INFRASTRUCTURE is the name of the Linux investigation series.
+
+The user has not approved a final permanent product name.
+
+## 1.2 Previous Product Agreements Are Binding
+
+The platform must remain a personal, single-user technical assessment and professional work simulation system.
+
+It is not:
+
+- A generic LMS.
+- A video course platform.
+- A public SaaS.
+- A subscription service.
+- A social network.
+- A generic AI chatbot.
+- A frontend-only demonstration.
+- A collection of disconnected technical exercises.
+
+The underlying philosophy:
+
+**Assume prior knowledge. Test it. Reveal gaps. Practice it in real environments. Investigate realistic incidents. Evaluate professional competence. Improve through evidence-based feedback.**
+
+The system must support the exact nine approved technical domains:
+
+1. DevOps.
+2. DevSecOps.
+3. Platform Engineering.
+4. System Administrator.
+5. Linux.
+6. Cloud.
+7. SRE.
+8. Database.
+9. Testing.
+
+Do not add unrelated domains without explicit authorization.
+
+Shared skills and technologies should be reused across these domains without unnecessarily duplicating content.
+
+---
+
+# SECTION 2 — MANDATORY FIRST ACTION: AUDIT THE EXISTING PROJECT
+
+Before changing code, inspect the actual repository.
+
+Read:
+
+- `AGENTS.md`
+- `README.md`
+- `package.json`
+- `compose.yaml`
+- `.env.example`
+- `server.ts`
+- `server/db/database.ts`
+- `server/db/seed.ts`
+- `server/labs/LabManager.ts`
+- `server/modules/auth.ts`
+- `server/modules/engines.ts`
+- `server/modules/terminalGateway.ts`
+- `server/modules/aiMentor.ts`
+- `server/modules/audit.ts`
+- `server/tests/`
+- `src/`
+- `docs/ARCHITECTURE.md`
+- `docs/THREAT_MODEL.md`
+- `docs/LAB_ARCHITECTURE.md`
+- `docs/IMPLEMENTATION_STATUS.md`
+- All existing infrastructure, deployment, migration, and backup files.
+
+Inspect every relevant route, database query, UI workflow, runtime provider, and test.
+
+Do not rely on documentation claims as proof of functionality.
+
+Inspect the implementation itself.
+
+## 2.1 Create a Requirements Traceability Matrix
+
+Create:
+
+`docs/REQUIREMENTS_TRACEABILITY.md`
+
+For EVERY requirement in this prompt, record:
+
+- Requirement ID.
+- Requirement description.
+- Current implementation location.
+- Actual current behavior.
+- Missing functionality.
+- Required implementation.
+- Test that proves completion.
+- Status.
+- Evidence of verification.
+
+Use these statuses:
+
+- NOT_IMPLEMENTED
+- PARTIALLY_IMPLEMENTED
+- IMPLEMENTED_NOT_TESTED
+- VERIFIED
+- BLOCKED_BY_INFRASTRUCTURE
+
+Never mark a feature VERIFIED because its page exists or its API returns a successful response.
+
+## 2.2 Create a Remediation Plan
+
+Create:
+
+`docs/REMEDIATION_PLAN.md`
+
+Prioritize work using:
+
+- P0: Security and critical runtime failures.
+- P1: Core functionality and correctness.
+- P2: Complete product modules and content.
+- P3: User experience, operational refinement, and optimization.
+
+Then START IMPLEMENTING.
+
+The audit and plan are necessary, but they are not the final deliverable.
+
+Do not stop after writing documentation.
+
+---
+
+# SECTION 3 — P0 CRITICAL SECURITY REPAIR
+
+These issues must be repaired before exposing the platform or its laboratories to normal use.
+
+## 3.1 Eliminate Host-Shell Laboratory Execution
+
+The current laboratory implementation must be reviewed and replaced where necessary.
+
+The current design creates directories under:
+
+`/tmp/archon-labs/<sessionId>`
+
+and uses host-side shell execution.
+
+A directory used as a working directory is NOT a security sandbox.
+
+A changed working directory does not prevent a user from accessing other host paths.
+
+It does not isolate:
+
+- The host filesystem.
+- The host process namespace.
+- Host network interfaces.
+- Host-readable files.
+- Host services.
+- Other system resources.
+
+The user must never execute arbitrary challenge commands directly in the application host environment.
+
+Do not expose the current host shell terminal as a real isolated laboratory.
+
+Do not solve this issue merely by hiding dangerous commands in the frontend.
+
+## 3.2 Redesign the Laboratory Security Boundary
+
+Use a dedicated Lab Plane.
+
+The application Control Plane must be separated from the execution environment.
+
+The main application must NOT:
+
+- Run user commands through unrestricted host `/bin/bash`.
+- Mount the host filesystem into user-controlled labs.
+- Mount the Docker socket into user-controlled containers.
+- Expose Kubernetes administrator credentials to user sessions.
+- Give laboratory processes unrestricted host network access.
+- Allow users to access other sessions.
+- Expose laboratory infrastructure management APIs publicly.
+
+Every laboratory session must have a clearly defined execution boundary.
+
+Implement appropriate isolation based on the task's required privileges.
+
+### Container-Based Isolation
+
+Use Docker or Podman for ordinary container challenges.
+
+Prefer rootless execution where appropriate.
+
+Use:
+
+- User namespace separation.
+- Restricted capabilities.
+- No unnecessary privileged mode.
+- Seccomp.
+- AppArmor or SELinux where available.
+- CPU limits.
+- Memory limits.
+- Process limits.
+- Disk limits.
+- Execution timeouts.
+- Default-deny network policies.
+- Session-specific persistent storage only when required.
+
+Use stronger sandbox runtimes such as gVisor or Kata Containers where justified and available.
+
+Never claim a security property unless it is actually implemented and tested.
+
+### VM-Based Isolation
+
+Use KVM/QEMU and libvirt for challenges requiring:
+
+- Real operating system administration.
+- Kernel-level behavior.
+- Systemd and boot recovery.
+- Filesystem administration.
+- Firewall changes.
+- Advanced SELinux administration.
+- Root privileges inside the guest system.
+- Multi-machine environments.
+
+These tasks should execute in disposable VM environments rather than using the application host.
+
+Provide snapshot, reset, restore, resource limits, and cleanup.
+
+### Kubernetes Isolation
+
+Support restricted namespace-based laboratories for tasks that can safely run inside them.
+
+For advanced cluster administration, use a dedicated disposable Kubernetes cluster inside an isolated VM or dedicated worker environment.
+
+Never expose the platform's own cluster-administration credentials to challenge sessions.
+
+A shared namespace is not a sufficient security boundary for every dangerous task.
+
+## 3.3 Actual Lab Provider Implementations
+
+The repository must contain real implementations, not just capability detection or static manifests.
+
+Implement and verify:
+
+- `DockerLabProvider`
+- `KubernetesLabProvider`
+- `VirtualMachineLabProvider`
+- `DatabaseLabProvider`
+- `LocalSandboxLabProvider` only for explicitly limited file-based exercises.
+
+Each provider must implement appropriate lifecycle operations:
+
+- Provision.
+- Prepare.
+- Start.
+- Health check.
+- Connect.
+- Stop.
+- Reset.
+- Evaluate.
+- Collect artifacts.
+- Cleanup.
+- Recover from failed provisioning.
+
+Every operation must be idempotent where possible.
+
+Provider capability detection must not be confused with actual provisioning support.
+
+If a required provider is unavailable:
+
+- Mark the laboratory as unavailable.
+- Explain the missing dependency.
+- Do not claim that its runtime started.
+- Do not silently fall back to unsafe host execution.
+
+## 3.4 Trusted Lab Worker
+
+Implement a restricted worker or execution agent.
+
+The worker must:
+
+- Accept authenticated, validated, allowlisted operations.
+- Manage only approved lab resources.
+- Enforce session identity.
+- Enforce resource policies.
+- Maintain audit records.
+- Reject arbitrary shell commands sent as infrastructure-management operations.
+- Avoid unrestricted permanent root access.
+- Never expose its management interface to the user's terminal.
+
+The browser must not communicate directly with privileged Docker, Kubernetes, or libvirt APIs.
+
+The API and frontend must not receive unrestricted infrastructure credentials.
+
+## 3.5 Terminal Gateway
+
+Replace host-shell terminal execution with a real isolated session gateway.
+
+Use authenticated WebSocket connections.
+
+Requirements:
+
+- Each terminal is attached to one authorized lab session.
+- Session authorization is short-lived.
+- Validate Origin and Host.
+- Prevent cross-session attachment.
+- Support safe reconnection.
+- Enforce session termination.
+- Preserve terminal dimensions.
+- Apply execution limits through the runtime.
+- Record relevant session audit events.
+
+The terminal process must run inside the actual laboratory runtime.
+
+Never allow the terminal gateway to default to unrestricted host `/bin/bash`.
+
+## 3.6 Verification Execution
+
+All challenge verification code must run in a trusted, isolated evaluation environment.
+
+Do not use arbitrary host-side `bash -lc` execution for user-controlled challenge validation.
+
+Verification scripts must:
+
+- Have declared inputs.
+- Have declared expected outputs.
+- Have execution limits.
+- Run in an isolated environment.
+- Return structured results.
+- Preserve internal evaluation logic.
+- Avoid exposing model solutions.
+
+## 3.7 Prevent Answer and Evaluation Leaks
+
+Perform a complete audit of every API response.
+
+Specifically inspect the current behavior around:
+
+- `/api/challenges`
+- Assessment question retrieval.
+- Interview session retrieval.
+- Investigation retrieval.
+- Investigation submission.
+- Certification questions.
+- Challenge hints.
+- Challenge model solutions.
+- Expected outcomes.
+- Evaluation rubrics.
+
+Current problems include exposure of fields such as:
+
+- `modelSolution`
+- `expectedRootCause`
+- `correct_answer_json`
+- `rubric_keywords_json`
+- Internal `rubric_json`
+- Private evaluation data.
+
+Implement explicit public DTOs for all API responses.
+
+Never return a complete database row using `SELECT *` to a public endpoint.
+
+Never spread private database models directly into client responses.
+
+### Required Behavior
+
+Before submission, the client must never receive:
+
+- The correct answer.
+- The final root cause.
+- Hidden challenge solution.
+- Expected secret state.
+- Hidden evaluation keywords.
+- Internal scoring rules.
+- Future interview follow-up answers.
+- Private verification scripts.
+
+The server performs grading.
+
+The user receives only the result and appropriate feedback.
+
+A full solution may be revealed only after the user finishes the challenge and explicitly requests it, or after the challenge's defined reveal policy permits it.
+
+For investigation cases, preserve the mystery.
+
+A successful submission must not automatically leak the sealed case solution.
+
+Add automated tests that prove private fields cannot be extracted through API responses or WebSocket messages.
+
+## 3.8 Authentication and Session Security
+
+Review and harden:
+
+- Password hashing.
+- Session storage.
+- Session rotation.
+- Session expiration.
+- Cookie configuration.
+- CSRF protection.
+- API rate limiting.
+- WebSocket authentication.
+- Origin validation.
+- Login abuse protection.
+- Audit logging.
+
+The production application must fail startup if required secrets are missing.
+
+Do not generate a different random session secret on every production startup.
+
+A missing `SESSION_SECRET` must be an explicit configuration failure.
+
+Do not treat the development fallback as a production configuration.
+
+Inspect path traversal and symlink escapes in sandbox file access.
+
+Use real-path validation or equivalent safe filesystem handling.
+
+Add security tests.
+
+---
+
+# SECTION 4 — UNIFY THE REAL APPLICATION INFRASTRUCTURE
+
+The existing project mixes SQLite, PostgreSQL, Redis, and Docker Compose configuration inconsistently.
+
+Resolve this.
+
+## 4.1 Production Database
+
+Use PostgreSQL as the canonical production database.
+
+Use Prisma ORM with complete schema definitions and migrations.
+
+The application must persist all required product information, including:
+
+- Domains.
+- Skills.
+- Question banks.
+- Assessments.
+- Attempts.
+- Challenges.
+- Challenge versions.
+- Laboratory sessions.
+- Artifacts.
+- Verification runs.
+- Interview sessions.
+- Investigations.
+- Investigation events.
+- Organizations.
+- Characters and roles.
+- Daily Work.
+- Tickets.
+- Workday history.
+- Certifications.
+- Certification versions.
+- Exam objectives.
+- Mock exams.
+- Progress scores.
+- Revision schedules.
+- Achievements.
+- AI conversations.
+- AI usage.
+- Audit records.
+- Source references.
+
+Do not use a partial PostgreSQL schema that only covers some of the modules.
+
+SQLite may be used as an optional isolated development or test profile only if its behavior is explicitly supported and kept in schema parity.
+
+Do not leave two production database implementations that silently behave differently.
+
+## 4.2 Redis and Background Workers
+
+Use Redis and BullMQ when needed for asynchronous work such as:
+
+- Lab provisioning.
+- Lab cleanup.
+- Verification.
+- Long-running operations.
+- Scheduled revision.
+- Report generation.
+
+If Redis is included in production Compose, implement actual application integration.
+
+Do not include unused decorative services.
+
+Create the required background worker process and test it.
+
+If an external queue is unnecessary for a specific operation, do not force it into the system.
+
+## 4.3 Docker Compose Repair
+
+Fix all missing or inconsistent files.
+
+The current Compose configuration references a `Dockerfile` that must actually exist.
+
+Provide working:
+
+- Frontend build.
+- Backend build.
+- Worker build.
+- PostgreSQL service.
+- Redis service if used.
+- Reverse proxy.
+- Persistent volumes.
+- Health checks.
+- Startup dependencies.
+- Graceful shutdown.
+- Logging.
+
+Provide `.dockerignore`.
+
+Ensure all required ports and proxy settings are correctly defined.
+
+The application must work after a documented clean deployment.
+
+Test the actual command:
+
+`docker compose up --build`
+
+Do not mark this verified unless it really succeeds.
+
+## 4.4 Reverse Proxy and Access
+
+Support home LAN use and secure remote access.
+
+Requirements:
+
+- HTTPS.
+- Correct host binding.
+- Secure authentication.
+- No public database access.
+- No public Redis access.
+- No public Docker management access.
+- No exposed Kubernetes API.
+- No exposed VM management interface.
+- No directly exposed arbitrary lab terminal ports.
+
+Provide a clear private-access design using an appropriate VPN or secure private-access solution.
+
+Do not expose the application or lab infrastructure publicly without a properly reviewed security design.
+
+## 4.5 Backup and Recovery
+
+Implement verified backup and restore procedures for:
+
+- PostgreSQL.
+- Persistent application files.
+- Investigation evidence.
+- Content assets.
+- Reports.
+- User results.
+- Required metadata.
+- Configuration templates.
+
+Secrets must be protected separately.
+
+A backup script is not sufficient unless its corresponding restore procedure actually works.
+
+Create a repeatable restore test.
+
+Document recovery procedures in Arabic or English as appropriate for the repository.
+
+## 4.6 Linux Installation
+
+The final project must be deployable on a standard Linux system.
+
+Use a documented reference environment based on a modern x86_64 Ubuntu/Debian server.
+
+The application must not depend on AI Studio, Bolt Cloud, Replit Database, or any development-platform runtime.
+
+Provide:
+
+- Installation guide.
+- Development environment guide.
+- Linux production deployment guide.
+- Upgrade instructions.
+- Rollback instructions.
+- Backup and restore.
+- Service diagnostics.
+- Dependency checks.
+- Troubleshooting.
+
+---
+
+# SECTION 5 — COMPLETE THE FIVE CORE PRODUCT SYSTEMS
+
+Do not leave these as basic page shells.
+
+## 5.1 Assessment and Testing Engine
+
+Support theoretical and practical assessments.
+
+Theoretical questions must originate from technical interview content in the nine approved domains.
+
+Practical assessments must originate from:
+
+- Real professional work tasks.
+- Technical investigations and troubleshooting.
+- Practical interview exercises.
+
+Support:
+
+- Multiple choice.
+- Multiple selection.
+- True/false.
+- Short answer.
+- Written explanation.
+- Scenario analysis.
+- Code and configuration.
+- Real practical execution.
+
+Implement server-side grading.
+
+Correctly handle multiple-selection questions, including incorrect additional options.
+
+Do not give a perfect score when the answer includes extra incorrect selections.
+
+For open-ended responses, use an explicit rubric that combines deterministic checks and carefully bounded AI assistance where appropriate.
+
+AI must not be the sole authority for objective laboratory correctness.
+
+Save attempts, evidence, scores, detailed feedback, and revision recommendations.
+
+## 5.2 Interview Simulation Engine
+
+Support:
+
+- Independent theoretical interview bank.
+- Practical interviews.
+- Role-specific interviews.
+- Troubleshooting interviews.
+- Adaptive follow-up questions.
+- Full interview simulations.
+- Evaluation and feedback.
+
+Support the four required seniority levels:
+
+- Junior.
+- Mid-Level.
+- Senior.
+- Lead.
+
+An interview must not be limited to three fixed questions.
+
+Use a defined interview plan and adaptive follow-up rules.
+
+Preserve server-side evaluation criteria.
+
+Support a realistic interviewer experience:
+
+1. Ask a question.
+2. Receive the user's answer.
+3. Evaluate the answer.
+4. Ask a relevant follow-up.
+5. Explore technical depth.
+6. Produce a complete report.
+
+Track technical correctness, depth, reasoning, communication, security awareness, and problem-solving.
+
+## 5.3 Investigation Engine
+
+Implement:
+
+- Standalone cases.
+- Case series.
+- Long campaigns.
+- Organization-specific investigations.
+- Cross-organization events.
+- Incident timelines.
+- Stakeholders and characters.
+- Evidence records.
+- Technical artifacts.
+- Investigation actions.
+- Hypothesis tracking.
+- Root cause analysis.
+- Resolution and verification.
+- Final reports.
+
+A case must require actual investigation.
+
+Do not replace case completion with keyword matching alone.
+
+The user should collect evidence from the lab, analyze it, record hypotheses, justify decisions, and submit a structured report.
+
+A correct answer should be based on evidence and reasoning, not merely matching one magic phrase.
+
+## 5.4 Daily Work Simulation
+
+Build a persistent professional work environment.
+
+Support:
+
+- Workdays.
+- Open tickets.
+- New requests.
+- Work carried over between days.
+- Technical meetings.
+- Team requests.
+- Incidents.
+- Operational activities.
+- Infrastructure changes.
+- Documentation.
+- Reviews.
+- Handover.
+- Work history.
+
+The user must be able to leave and resume without losing state.
+
+A single static scenario with a few tickets is not sufficient.
+
+Create reusable organization templates and coherent long-running work scenarios.
+
+## 5.5 Certification Preparation
+
+Create real certification preparation systems.
+
+Every certification must support:
+
+- Official objectives.
+- Technology/exam versions.
+- Knowledge assessments.
+- Practical tasks.
+- Scenario-based questions.
+- Timed mock examinations.
+- Objective-level scoring.
+- Readiness reports.
+- Revision recommendations.
+
+Do not use self-attested checkboxes as an exam.
+
+A mock exam requires actual questions and server-side scoring.
+
+The platform must distinguish:
+
+- Unassessed objective.
+- Weak objective.
+- Developing objective.
+- Demonstrated objective.
+- Verified practical mastery.
+
+Keep original questions aligned to official exam objectives.
+
+Never use leaked or unauthorized exam questions.
+
+Track official sources and version changes.
+
+Check current official certification specifications before publishing new content.
+
+---
+
+# SECTION 6 — THE NINE TECHNICAL DOMAINS
+
+Create complete content structures for:
+
+1. DevOps.
+2. DevSecOps.
+3. Platform Engineering.
+4. System Administrator.
+5. Linux.
+6. Cloud.
+7. SRE.
+8. Database.
+9. Testing.
+
+For each domain, provide:
+
+- Detailed skills.
+- Subskills.
+- Technologies.
+- Theoretical questions.
+- Practical tasks.
+- Interview questions.
+- Scenario challenges.
+- Relevant investigations.
+- Relevant certifications.
+- Objective mappings.
+- Source references.
+- Version metadata.
+
+A technology can appear in multiple domains through shared skill references.
+
+Do not duplicate the same content unnecessarily.
+
+Do not claim broad domain coverage after adding only one or two sample challenges.
+
+Use a coverage matrix and track missing subtopics.
+
+The quality of the content is more important than padding database counts.
+
+---
+
+# SECTION 7 — CHALLENGE LIBRARY
+
+The challenge library must support exactly these agreed challenge categories:
+
+1. CTF-style challenges.
+2. Debugging challenges.
+3. Architecture and Design challenges.
+4. Performance challenges.
+5. Code and Configuration challenges.
+
+Challenge types must be usable independently or inside:
+
+- Assessments.
+- Interviews.
+- Investigations.
+- Daily Work.
+- Certification preparation.
+
+Support:
+
+- Difficulty.
+- Domain.
+- Skills.
+- Objectives.
+- Initial state.
+- Task instructions.
+- Required tools.
+- Real lab profile.
+- Validation.
+- Hints.
+- Scoring.
+- Reset.
+- Versioning.
+
+---
+
+# SECTION 8 — THE COMPLETE LINUX INVESTIGATION SERIES
+
+This is a major independent deliverable and a binding requirement.
+
+The series name is:
+
+# THE SILENT INFRASTRUCTURE
+## A 39-Case Red Hat Linux Investigation Series
+
+The user specifically requested an investigative experience inspired by real criminal investigation case files.
+
+The content must remain technically accurate and focused on Linux system administration.
+
+Do not turn this into a conventional tutorial course.
+
+The user must feel like a technical investigator discovering what happened through evidence, interrogations, timelines, system artifacts, Linux commands, and actual laboratory work.
+
+The entire series must have a coherent central mystery.
+
+Individual cases should have their own complete incident and resolution.
+
+Each case should also contribute to the overall story arc.
+
+The stories must be:
+
+- Mysterious.
+- Suspenseful.
+- Serious.
+- Professionally realistic.
+- Technically possible.
+- Connected.
+- Carefully written.
+- Free from implausible fantasy puzzles.
+
+The fictional organizations and characters may be invented.
+
+Linux systems, commands, configuration, evidence, and solutions must be real.
+
+## 8.1 Exact Number of Cases
+
+Create exactly 39 cases.
+
+One case for each official course-outline unit:
+
+- 20 RH124 units.
+- 19 RH134 units.
+
+Use the official Red Hat course outlines as the mapping basis.
+
+The current official course basis is RHEL 10.0.
+
+Do not silently omit comprehensive review units.
+
+Do not merge several units into one case in order to reduce the number.
+
+Do not add unrelated Linux units to the 39-case core mapping.
+
+Advanced Linux investigations may be added as a separate extension after the core series.
+
+## 8.2 RH124 — Exactly 20 Cases
+
+Create one full investigation for each of these units:
+
+1. Introduction to Red Hat Enterprise Linux.
+2. Accessing the Command Line.
+3. Getting Help from Local Documentation.
+4. Registering Systems for Red Hat Support.
+5. Getting AI-assisted Help with RHEL Lightspeed.
+6. Navigating the File-system Hierarchy.
+7. Managing Files from the Command Line.
+8. Editing Text Files.
+9. Redirecting Shell Input and Output.
+10. Managing Local Users and Groups.
+11. Controlling Access to Files.
+12. Installing and Updating Software with RPM.
+13. Installing and Updating Applications by Using Flatpak.
+14. Accessing Removable Media.
+15. Monitoring and Managing Linux Processes.
+16. Controlling Services and Daemons.
+17. Introduction to Networking.
+18. Managing Network Configuration.
+19. Configuring and Securing SSH.
+20. Comprehensive Review.
+
+## 8.3 RH134 — Exactly 19 Cases
+
+Create one full investigation for each of these units:
+
+1. Shell Scripting and the Command Line.
+2. Using Regular Expressions for Practical Applications.
+3. Scheduling User Tasks.
+4. Scheduling System Tasks.
+5. Analyzing and Storing Logs.
+6. Managing Security with SELinux.
+7. Archiving Files.
+8. Transferring Files.
+9. Tuning System Performance.
+10. Managing Basic Storage.
+11. Managing Storage with Logical Volume Manager.
+12. Controlling and Troubleshooting the Boot Process.
+13. Recovering Superuser Access.
+14. Managing Network Security.
+15. Accessing Network-attached Storage.
+16. Installing Red Hat Enterprise Linux.
+17. Managing Containers with Podman.
+18. Working with Image-based Red Hat Enterprise Linux.
+19. Comprehensive Review.
+
+Maintain a precise official-unit-to-case mapping.
+
+## 8.4 Every Case Must Have Two Deliverable Formats
+
+For every case, produce:
+
+1. A complete HTML investigation dossier.
+2. A print-ready PDF investigation dossier.
+
+The HTML must be a useful standalone web document.
+
+The PDF must be properly rendered, formatted, and readable.
+
+Do not merely convert an incomplete HTML page into PDF.
+
+The two versions must contain equivalent public investigator content.
+
+## 8.5 Required Case Folder Structure
+
+Use a structure similar to:
+
+```text
+investigations/
+└── the-silent-infrastructure/
+    ├── MASTER_CASE_INDEX.html
+    ├── MASTER_CASE_INDEX.pdf
+    ├── SERIES_BIBLE.html
+    ├── SERIES_BIBLE.pdf
+    ├── CONTENT_COVERAGE_MATRIX.csv
+    │
+    ├── RH124/
+    │   ├── CASE-001/
+    │   │   ├── DOSSIER.html
+    │   │   ├── DOSSIER.pdf
+    │   │   ├── case.json
+    │   │   ├── evidence/
+    │   │   ├── lab/
+    │   │   ├── attachments/
+    │   │   ├── report-template.pdf
+    │   │   └── answer-key.sealed
+    │   │
+    │   └── ...
+    │
+    └── RH134/
+        └── ...
+```
+
+Adapt the structure to the application, but preserve equivalent deliverables.
+
+The sealed answer key must not be exposed by public content APIs or included in ordinary investigator downloads.
+
+## 8.6 Required Case Dossier Sections
+
+Every case must include:
+
+### 1. Classified Cover
+
+- Series name.
+- Case number.
+- Case title.
+- Institution.
+- Investigation department.
+- Classification.
+- Case status.
+- Assigned investigator.
+- Incident date.
+- Document version.
+
+### 2. Incident Briefing
+
+Write an engaging, detailed, realistic initial report.
+
+Do not reveal the answer.
+
+### 3. Organization Profile
+
+Introduce the institution.
+
+Explain its systems, business context, technical environment, and relevant responsibilities.
+
+### 4. Persons of Interest
+
+Include believable characters:
+
+- System administrators.
+- Engineers.
+- Managers.
+- Security staff.
+- Operators.
+- Witnesses.
+- Relevant stakeholders.
+
+Give each person a role, background, and a justified relationship to the event.
+
+### 5. Incident Timeline
+
+Create a coherent timeline.
+
+Include timestamps and events.
+
+Maintain consistency between story chronology and available system evidence.
+
+### 6. Initial Evidence Register
+
+List available evidence with:
+
+- Evidence ID.
+- Description.
+- Source.
+- Collection timestamp.
+- File format.
+- Relevant technical context.
+- Integrity metadata where appropriate.
+
+### 7. Digital Forensics Material
+
+Provide realistic artifacts:
+
+- Logs.
+- Configuration files.
+- Command outputs.
+- Service state.
+- Process information.
+- User and group information.
+- Network information.
+- File metadata.
+- Relevant scripts.
+- Error messages.
+- System reports.
+
+The evidence should contain meaningful details and, when appropriate, contradictions that the user must investigate.
+
+### 8. Investigation Objectives
+
+Define exactly what the investigator must establish.
+
+Do not expose the final root cause.
+
+### 9. Investigation Tasks
+
+Require the user to collect evidence, execute commands, compare facts, test hypotheses, and perform justified actions.
+
+### 10. Laboratory Access
+
+Specify the real Linux environment required.
+
+### 11. Investigator Notes
+
+Allow the user to record:
+
+- Hypotheses.
+- Evidence.
+- Findings.
+- Contradictions.
+- Decisions.
+- Follow-up questions.
+
+### 12. Final Report Template
+
+Require:
+
+- Executive summary.
+- Incident timeline.
+- Evidence analysis.
+- Identified root cause.
+- Contributing factors.
+- Technical resolution.
+- Validation.
+- Security implications.
+- Preventive recommendations.
+
+### 13. Case Closure
+
+Show the final case status only after verified completion.
+
+## 8.7 Narrative and Story Quality
+
+Do not generate 39 stories that are essentially the same problem with different titles.
+
+Every case must have a distinct incident and investigative identity.
+
+The central mystery should evolve.
+
+Use:
+
+- Recurring characters.
+- Recurring organizations.
+- Connected timelines.
+- Previous-case references.
+- Evidence that gains meaning later.
+- Carefully controlled revelations.
+- Unexpected but technically justified discoveries.
+
+Do not make the story dependent on arbitrary clues that have nothing to do with Linux.
+
+A technical clue must be connected to a real system artifact or behavior.
+
+## 8.8 Evidence Quality
+
+Do not use generic fake logs merely to decorate the case.
+
+All technical evidence must be reproducible, consistent with the lab's initial state, and validated against the target RHEL-compatible environment.
+
+Maintain a source-of-truth evidence manifest.
+
+Evidence should be categorized:
+
+- Public investigator evidence.
+- Lab-generated evidence.
+- Hidden evaluation evidence.
+- Sealed answer evidence.
+
+A user must not see hidden evidence before completing the relevant investigative action.
+
+## 8.9 Lab Requirements for Every Case
+
+Each case must define a reproducible lab.
+
+Use one of the three agreed laboratory types:
+
+1. Pre-configured.
+2. Build-from-scratch.
+3. Hybrid.
+
+Use RHEL 10 where legitimately available.
+
+When a legally available RHEL image or subscription is unavailable, use a clearly labeled RHEL-compatible laboratory such as AlmaLinux 10 or another appropriate environment.
+
+Clearly identify any RHEL-specific differences.
+
+Do not pretend a compatibility distribution is the official RHEL product.
+
+The lab definition must include:
+
+- Runtime profile.
+- Required resources.
+- Initial state.
+- Lab provisioning instructions.
+- Required commands.
+- Expected verification.
+- Reset procedure.
+- Cleanup procedure.
+- Version information.
+
+The case must not be published as verified until the lab and its solution have been tested.
+
+## 8.10 Sealed Answer Keys
+
+Every case must have an answer key separate from the investigator dossier.
+
+Include:
+
+- Actual underlying incident.
+- Full chronological reconstruction.
+- Correct root cause.
+- Detailed technical explanation.
+- Required commands and options.
+- Expected output and interpretation.
+- Model solution.
+- Alternative valid solutions.
+- Common incorrect approaches.
+- Security considerations.
+- Five-part evaluation rubric.
+- Hints at all five approved help levels.
+- Verification evidence.
+- Source references.
+
+Never include the sealed answer in the public HTML, PDF, JavaScript bundle, public API, or ordinary browser network response.
+
+Do not reveal the complete solution just because the user passed one intermediate objective.
+
+## 8.11 Master Index and Series Bible
+
+Create a navigable master index.
+
+Show:
+
+- Case number.
+- Case title.
+- RH course.
+- Course unit.
+- Domain.
+- Skills.
+- Difficulty.
+- Story arc.
+- Lab type.
+- Status.
+- PDF and HTML links.
+
+Create a Series Bible containing:
+
+- Main story premise.
+- Central mystery.
+- Organization profiles.
+- Character relationships.
+- Chronology.
+- Recurring events.
+- Narrative rules.
+- Technical consistency rules.
+- Case connections.
+- Reveal schedule.
+
+Create a coverage matrix proving that all official unit topics and their relevant subtopics are covered.
+
+## 8.12 Quality Gate for the 39 Cases
+
+A case is not complete just because the HTML and PDF exist.
+
+It must pass:
+
+- Narrative review.
+- Technical review.
+- Command validation.
+- Evidence consistency checks.
+- Lab execution.
+- Success-condition verification.
+- Security review.
+- Answer-key separation testing.
+- PDF rendering inspection.
+
+Do not mark the series complete until all 39 cases pass their gates.
+
+---
+
+# SECTION 9 — COMPLETE INVESTIGATION ENGINE INTEGRATION
+
+The 39-case series must be integrated into ARCHON, not merely exist as an external folder.
+
+Implement:
+
+- Case catalog.
+- Case detail page.
+- Case progress.
+- Evidence viewer.
+- Evidence download permissions.
+- Laboratory provisioning.
+- Investigation task tracking.
+- Hypothesis records.
+- Notes.
+- Submission.
+- Final report.
+- Grading.
+- Case history.
+- Campaign progress.
+- Cross-case story continuity.
+
+Support downloadable HTML and PDF dossiers.
+
+The user must be able to open each case and perform the associated laboratory tasks from inside the platform.
+
+Maintain separate permissions for investigator content and sealed solutions.
+
+---
+
+# SECTION 10 — FIVE-PART TECHNICAL EVALUATION ENGINE
+
+Every practical submission must be assessed using these five criteria:
+
+1. Correctness.
+2. Technical Quality.
+3. Security.
+4. Efficiency.
+5. Troubleshooting.
+
+Do not force one universal score formula onto every challenge.
+
+Each challenge must define which criteria are relevant and how they are measured.
+
+Use deterministic checks wherever possible.
+
+For code or infrastructure changes, evaluate the resulting state.
+
+For investigations, evaluate evidence, reasoning, chronology, root cause, and resolution.
+
+For architecture exercises, use an explicit architectural rubric.
+
+For interviews, use role-appropriate evaluation criteria.
+
+Distinguish:
+
+- Fully correct and professionally sound.
+- Correct result achieved through a weak solution.
+- Partially correct.
+- Incorrect.
+- Dangerous or insecure.
+- Good investigative reasoning but incomplete remediation.
+
+Preserve detailed score history.
+
+Do not use XP or the number of completed challenges as a substitute for skill mastery.
+
+---
+
+# SECTION 11 — AI MENTOR COMPLETION
+
+The AI Mentor is integrated throughout ARCHON.
+
+It must support:
+
+- Technical Mentor.
+- Interview Partner.
+- Lab Assistant.
+- Investigation Partner.
+- Code and Configuration Reviewer.
+- Performance Analyst.
+
+Support five assistance levels:
+
+1. Nudge.
+2. Hint.
+3. Guidance.
+4. Step-by-Step.
+5. Full Explanation.
+
+The user can request a particular level.
+
+The user can disable AI for an individual challenge.
+
+Provide a separate AI conversation workspace.
+
+## AI Engineering Requirements
+
+- External cloud AI only.
+- No mandatory local models.
+- One initial provider behind a replaceable provider interface.
+- Model ID configurable by environment.
+- API keys server-side only.
+- Usage and quota tracking.
+- Rate-limit handling.
+- Safe retries.
+- No automatic paid fallback.
+- No required subscription.
+- Graceful failure when quota is exhausted.
+
+Never send passwords, SSH private keys, API keys, tokens, database credentials, or unrelated secrets to the model.
+
+AI-generated content remains unverified until technically reviewed.
+
+AI must not replace deterministic laboratory validation.
+
+The platform must remain functional without AI.
+
+---
+
+# SECTION 12 — PROGRESS, SKILL MASTERY, AND SMART REVISION
+
+Implement separate domain-level and skill-level performance.
+
+### Specialization Scores
+
+A separate score for each of the nine domains.
+
+### Detailed Skill Scores
+
+Separate records for individual technologies and skills.
+
+Track:
+
+- Demonstrated competency.
+- Attempt history.
+- Practical evidence.
+- Mistakes.
+- Repeated weaknesses.
+- Hint usage.
+- Time.
+- Independence.
+- Skill retention.
+- Certification objective coverage.
+
+Do not reduce mastery to a single number.
+
+## Smart Revision
+
+Identify:
+
+- Forgotten material.
+- Wrong answers.
+- Weak practical skills.
+- Repeated mistakes.
+- Heavy AI hint usage.
+- Unpracticed skills.
+- Weak exam objectives.
+
+Support spaced repetition.
+
+Let the user accept, postpone, modify, or manually create revision sessions.
+
+Explain the reason for every suggested revision.
+
+## Achievements and Professional Progression
+
+Achievements must reflect meaningful technical accomplishment.
+
+Support:
+
+- Junior.
+- Mid-Level.
+- Senior.
+- Lead.
+
+Progression must depend on demonstrated technical performance and quality, not the number of tasks completed.
+
+---
+
+# SECTION 13 — CONTENT QUALITY AND SOURCE CONTROL
+
+Use official documentation as the technical foundation.
+
+Use current official sources for:
+
+- Red Hat.
+- Linux distributions.
+- Kubernetes.
+- Docker.
+- Podman.
+- AWS.
+- Microsoft.
+- Google Cloud.
+- HashiCorp.
+- Python.
+- Database vendors.
+- OWASP.
+- Relevant technical standards.
+
+For each published item, maintain:
+
+- Content ID.
+- Version.
+- Domain.
+- Skill mapping.
+- Technology version.
+- Official source.
+- Source URL.
+- Last reviewed date.
+- Validation status.
+- Reviewer notes.
+- Model answer.
+- Evaluation rubric.
+
+Do not copy unauthorized exam question dumps.
+
+Create original content aligned with official objectives.
+
+Do not create generic filler content to inflate counts.
+
+Every published item must have an actual purpose and a clear objective.
+
+---
+
+# SECTION 14 — DESIGN AND USER EXPERIENCE
+
+Preserve and improve the existing dark futuristic system-inspired UI.
+
+The design should feel inspired by the system interface of Solo Leveling without copying protected artwork.
+
+Use:
+
+- Holographic-style panels.
+- Professional status windows.
+- Mission and quest panels.
+- Progress and skill indicators.
+- Technical statistics.
+- Notifications.
+- Achievement panels.
+- Distinct investigation dossier presentation.
+
+Maintain a professional technical aesthetic.
+
+Do not turn the product into an arcade game.
+
+## Navigation
+
+Ensure complete navigation to:
+
+- Dashboard.
+- Domains.
+- Assessments.
+- Interviews.
+- Investigation Center.
+- Daily Work.
+- Certifications.
+- Challenge Library.
+- Labs.
+- AI Mentor.
+- Progress.
+- Revision.
+- Achievements.
+- Content Library.
+- Settings.
+
+## Arabic and English Support
+
+Support proper Arabic RTL and English LTR.
+
+Do not translate only the sidebar while leaving the actual application unusable in Arabic.
+
+Use consistent localization architecture.
+
+Technical terms and commands may remain in English.
+
+Investigation files should support Arabic explanations and original technical command syntax.
+
+## Integrated Workspace
+
+The task workspace should expose the relevant tools:
+
+- Terminal.
+- Editor.
+- Files.
+- Browser preview.
+- Logs.
+- Monitoring.
+- Database console.
+- Evidence viewer.
+- Lab controls.
+- AI help.
+- Task instructions.
+- Submission and verification.
+
+Show tools dynamically according to the current task.
+
+---
+
+# SECTION 15 — RECOMMENDED ARCHITECTURAL PRINCIPLES
+
+Maintain a modular monolith initially.
+
+Do not introduce unnecessary microservices.
+
+The major separation is logical and operational:
+
+### Control Plane
+
+- Frontend.
+- Backend.
+- Authentication.
+- Content.
+- Assessment.
+- Interviews.
+- Investigations.
+- Daily Work.
+- Certifications.
+- Analytics.
+- AI.
+- Database.
+- Application jobs.
+
+### Lab Plane
+
+- Lab Manager.
+- Lab Worker.
+- Docker execution.
+- Kubernetes orchestration.
+- VM orchestration.
+- Terminal gateway.
+- Evaluation execution.
+- Artifact handling.
+- Isolation.
+- Cleanup.
+
+Keep the application layer independent from laboratory infrastructure.
+
+Prefer maintainable, documented interfaces.
+
+Do not rewrite Express or replace existing framework choices merely for stylistic reasons. If a framework migration is genuinely necessary, document the reason in an Architecture Decision Record and preserve working behavior.
+
+The database, laboratory security, deployment, and functionality requirements are more important than framework preference.
+
+---
+
+# SECTION 16 — TESTING AND VERIFICATION
+
+Implement tests at every important layer.
+
+Required categories:
+
+- Unit tests.
+- API tests.
+- Database tests.
+- Migration tests.
+- Authentication tests.
+- Authorization tests.
+- Security tests.
+- Frontend tests.
+- End-to-end tests.
+- Lab provisioning tests.
+- Lab isolation tests.
+- Terminal tests.
+- Evaluation tests.
+- Challenge verification tests.
+- Investigation tests.
+- Certification tests.
+- Backup and restore tests.
+- Deployment tests.
+
+## Mandatory Security Tests
+
+Test that:
+
+- A terminal cannot escape its lab.
+- A lab cannot access host secrets.
+- One user session cannot access another session's workspace.
+- A lab cannot access the application database.
+- A lab cannot access Docker or Kubernetes administrative interfaces.
+- A public API cannot reveal correct answers.
+- A public API cannot reveal sealed case solutions.
+- A user cannot forge a successful certification mock exam.
+- A user cannot submit an arbitrary verification command for host execution.
+- A missing secret prevents unsafe production startup.
+- WebSocket authorization cannot be bypassed.
+- Symlink traversal cannot escape the permitted workspace.
+
+Never claim a test passed if it was not executed.
+
+Report the actual command, output, and result.
+
+---
+
+# SECTION 17 — COMPLETE LINUX OPERATIONS AND DELIVERY
+
+The final application must work independently of the AI builder.
+
+Deliver a reproducible Linux deployment.
+
+Required documentation:
+
+- README.md.
+- AGENTS.md.
+- `docs/ARCHITECTURE.md`.
+- `docs/REQUIREMENTS_TRACEABILITY.md`.
+- `docs/IMPLEMENTATION_STATUS.md`.
+- `docs/DEPLOYMENT.md`.
+- `docs/OPERATIONS.md`.
+- `docs/SECURITY.md`.
+- `docs/THREAT_MODEL.md`.
+- `docs/LAB_ARCHITECTURE.md`.
+- `docs/DATA_MODEL.md`.
+- `docs/BACKUP_AND_RECOVERY.md`.
+- `docs/CONTENT_VALIDATION.md`.
+- `docs/INVESTIGATION_SERIES.md`.
+- `docs/REMEDIATION_PLAN.md`.
+- Architecture Decision Records.
+
+Provide a working:
+
+- Production Dockerfile.
+- Docker Compose configuration.
+- Environment template.
+- Database migrations.
+- Seed command.
+- Worker process.
+- Reverse proxy.
+- Health checks.
+- Backup scripts.
+- Restore scripts.
+- Linux installation steps.
+- Update and rollback steps.
+
+Remove default AI Studio setup text and irrelevant builder-platform dependencies.
+
+## Open-Source and Cost Requirements
+
+This is a personal, free-to-operate platform.
+
+Prefer open-source components.
+
+Do not require paid hosting or paid databases.
+
+Do not require a local LLM.
+
+Do not introduce paid AI APIs as mandatory dependencies.
+
+Optional paid integrations must be clearly identified and replaceable.
+
+The platform must remain usable when the AI provider is unavailable.
+
+---
+
+# SECTION 18 — IMPLEMENTATION ORDER
+
+Execute the following sequence.
+
+Do not skip a phase.
+
+## Phase 1 — Repository Audit and P0 Security
+
+- Complete source audit.
+- Requirements matrix.
+- Fix answer leaks.
+- Fix authentication issues.
+- Remove host-shell execution.
+- Implement proper lab isolation design.
+- Create security tests.
+
+## Phase 2 — Infrastructure and Linux Runtime
+
+- Complete database architecture.
+- PostgreSQL and Prisma.
+- Redis and worker integration where used.
+- Dockerfile.
+- Compose.
+- Reverse proxy.
+- Linux deployment.
+- Backup and restore.
+
+## Phase 3 — Real Lab Infrastructure
+
+- Docker runtime.
+- Terminal gateway.
+- Verification workers.
+- Kubernetes profiles.
+- VM provider.
+- Session lifecycle.
+- Security policies.
+- Reset and cleanup.
+
+## Phase 4 — Core Product Engines
+
+- Assessment.
+- Interviews.
+- Investigations.
+- Daily Work.
+- Certifications.
+- Challenge Library.
+
+Every engine must have complete database persistence, APIs, user interface, validation, and testing.
+
+## Phase 5 — THE SILENT INFRASTRUCTURE
+
+- Exact 39 case mappings.
+- Master index.
+- Series Bible.
+- Full investigation dossiers.
+- HTML versions.
+- PDF versions.
+- Evidence files.
+- Lab definitions.
+- Sealed answer keys.
+- Integration into Investigation Center.
+- Narrative and technical validation.
+
+## Phase 6 — AI Mentor
+
+- Provider abstraction.
+- Context integration.
+- Five help levels.
+- Independent chat.
+- Usage and quotas.
+- Secrets redaction.
+- Graceful failure.
+
+## Phase 7 — Progress and Revision
+
+- Skill and domain mastery.
+- Historical reports.
+- Achievements.
+- Smart revision.
+- Spaced repetition.
+- Certification readiness.
+
+## Phase 8 — UX, Documentation, and Production Hardening
+
+- Complete UI.
+- RTL/LTR.
+- Accessibility.
+- Performance.
+- Security.
+- Backups.
+- Linux deployment.
+- Remote access.
+- Operational monitoring.
+
+---
+
+# SECTION 19 — STRICT EXECUTION RULES
+
+These rules are mandatory.
+
+1. Work on the existing repository.
+2. Preserve useful existing functionality.
+3. Do not output only a plan.
+4. Do not stop after the architecture document.
+5. Do not create another frontend prototype.
+6. Do not represent a fake terminal as a real laboratory.
+7. Do not expose host shell execution.
+8. Do not expose sealed answers.
+9. Do not fabricate test results.
+10. Do not mark features complete because a UI page exists.
+11. Do not use checkboxes as a replacement for real exams.
+12. Do not fill content with meaningless generated questions.
+13. Do not omit any of the nine approved domains.
+14. Do not omit any of the 39 Linux investigations.
+15. Do not silently downgrade Kubernetes or VM Labs to local directories.
+16. Do not rely on AI as the sole authority for technical verification.
+17. Do not require paid APIs.
+18. Do not automatically fall back to a paid AI service.
+19. Do not expose personal credentials or secrets.
+20. Do not introduce unnecessary microservices.
+21. Do not make destructive host changes without explicit user approval.
+22. Do not publish unvalidated technical content as trusted.
+23. Do not stop at MVP while claiming the complete product is finished.
+24. Keep documentation updated.
+25. Use Git commits for coherent completed milestones.
+26. Preserve working project state across sessions.
+
+## Work Autonomously
+
+Do not ask the user to choose routine technical details that can be decided through sound engineering judgment.
+
+If two compatible technical approaches exist, choose the simpler maintainable one and document the decision.
+
+Ask for user approval only for genuinely destructive operations, irreversible changes, or paid external services.
+
+Do not stop to ask questions just because the task is large.
+
+When an external infrastructure requirement cannot be tested in the current environment:
+
+- Implement the reproducible configuration.
+- Provide the appropriate automated integration test.
+- Record the missing dependency.
+- Mark it BLOCKED_BY_INFRASTRUCTURE.
+- Never pretend it was verified.
+
+---
+
+# SECTION 20 — PERSISTENT PROJECT STATE
+
+Maintain these files at all times:
+
+- `docs/REQUIREMENTS_TRACEABILITY.md`
+- `docs/IMPLEMENTATION_STATUS.md`
+- `docs/REMEDIATION_PLAN.md`
+- `docs/DECISIONS.md`
+
+At the end of every development milestone, record:
+
+- What was implemented.
+- Which files changed.
+- Database changes.
+- Migrations.
+- Tests executed.
+- Actual test results.
+- Remaining issues.
+- Known limitations.
+- Security implications.
+- Exact next task.
+
+If the coding environment stops or loses context, a new agent must be able to resume from these files without guessing.
+
+Do not repeatedly rebuild or overwrite already verified work.
+
+---
+
+# SECTION 21 — FINAL ACCEPTANCE GATES
+
+The platform must not be declared complete until the following gates are passed.
+
+## Gate A — Application
+
+- Starts on Linux.
+- Authentication works.
+- Database migrations work.
+- Data persists.
+- Application navigation works.
+- Main modules function.
+- UI is usable in Arabic and English.
+
+## Gate B — Assessment and Interviews
+
+- Real questions exist.
+- Question objectives are mapped.
+- Server-side grading works.
+- Practical challenges execute.
+- Interview follow-ups work.
+- Hidden answers are protected.
+- Results and history persist.
+
+## Gate C — Investigations
+
+- Standalone cases work.
+- Case series work.
+- Campaigns work.
+- Evidence records work.
+- Investigation actions are persisted.
+- Root cause reports are submitted.
+- Scoring is evidence-based.
+- Sealed solutions are protected.
+
+## Gate D — Daily Work
+
+- Workdays persist.
+- Tickets persist.
+- Carry-over works.
+- Handover works.
+- Scenario continuity is maintained.
+
+## Gate E — Certifications
+
+- Official objectives are mapped.
+- Real assessments exist.
+- Practical tasks exist.
+- Timed mock exams work.
+- Scoring is server-authoritative.
+- Readiness is evidence-based.
+- Versions and sources are current.
+
+## Gate F — Laboratories
+
+- Docker Labs execute in isolated environments.
+- Kubernetes Labs execute in isolated environments.
+- VM Labs execute in disposable VMs.
+- Terminal sessions are real and isolated.
+- No host-shell fallback exists.
+- Verification executes safely.
+- Reset and cleanup work.
+- Session isolation passes tests.
+
+## Gate G — Linux Investigation Series
+
+- Exactly 39 cases exist.
+- 20 RH124 cases exist.
+- 19 RH134 cases exist.
+- All official course units are mapped.
+- Every case has complete HTML and PDF.
+- Each case has a distinct investigative story.
+- Every case has realistic evidence.
+- Every case has a lab.
+- Every case has a final report template.
+- Every case has a separate sealed answer key.
+- The central story arc is coherent.
+- All 39 cases pass their technical and editorial quality gates.
+
+## Gate H — Reliability and Operations
+
+- Docker Compose builds successfully.
+- Linux deployment succeeds.
+- Backup works.
+- Restore works.
+- Health checks work.
+- Logs are available.
+- Secrets are protected.
+- Remote access is secured.
+- The app works without the AI provider.
+
+## Gate I — Final Documentation and Handover
+
+Provide a final completion report that includes:
+
+- Complete architecture.
+- Implemented modules.
+- Final repository structure.
+- Working deployment commands.
+- Test summary.
+- Known limitations.
+- Infrastructure prerequisites.
+- Backup and recovery instructions.
+- Exact status of all acceptance gates.
+
+Use a completion table.
+
+Every VERIFIED status must have test evidence.
+
+Every incomplete feature must remain explicitly visible.
+
+---
+
+# SECTION 22 — YOUR IMMEDIATE EXECUTION INSTRUCTION
+
+You are now authorized to work on this existing project repository.
+
+Start with the actual files, not with another theoretical description.
+
+Perform the audit and immediately begin implementing the P0 corrections.
+
+Do not stop after presenting the remediation plan.
+
+Continue through the phases as far as the available environment permits.
+
+When a phase is complete, test it, update the status documents, and continue to the next phase.
+
+When the development session reaches a practical context or execution limit, leave the repository in a consistent state and create an exact continuation record.
+
+Never claim completion without passing the acceptance gates.
+
+The final objective is not to create a project that looks complete.
+
+The final objective is to deliver the complete ARCHON platform that was agreed with the owner.
+
+**BUILD THE ACTUAL PRODUCT. REPAIR THE EXISTING REPOSITORY. IMPLEMENT THE REAL LABS. COMPLETE THE 39 INVESTIGATIONS. VERIFY THE ENTIRE SYSTEM.**

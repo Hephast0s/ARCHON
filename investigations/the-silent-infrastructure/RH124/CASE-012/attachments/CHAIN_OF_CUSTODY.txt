@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-012 (RH124 Unit 12)
+Institution: Vanguard Core Systems
+Incident Date: 2026-10-13
+Classification: CONFIDENTIAL // INCIDENT
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-012-1 | evidence/rpm-verify.txt | 2026-10-13 03:08 UTC | sha256:e4165a2204d2ef778ca9b98c9f110d236470c4b9940aea48e8f160c1f1fc400d

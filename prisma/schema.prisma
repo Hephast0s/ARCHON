@@ -1,0 +1,569 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model UserSettings {
+  id           Int      @id @default(1)
+  ownerName    String   @default("Operator") @map("owner_name")
+  primaryRole  String   @default("DevOps Engineer") @map("primary_role")
+  passwordHash String?  @map("password_hash")
+  locale       String   @default("en")
+  direction    String   @default("ltr")
+  aiEnabled    Boolean  @default(true) @map("ai_enabled")
+  aiDailyLimit Int      @default(60) @map("ai_daily_limit")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("user_settings")
+}
+
+model RevokedSessionToken {
+  jti       String   @id
+  expiresAt Int      @map("expires_at")
+  revokedAt DateTime @default(now()) @map("revoked_at")
+
+  @@map("revoked_session_tokens")
+}
+
+model Domain {
+  id           String             @id
+  name         String
+  slug         String             @unique
+  description  String
+  domainOrder  Int                @map("domain_order")
+  skills       DomainSkill[]
+  technologies DomainTechnology[]
+  questions    Question[]
+  challenges   Challenge[]
+  revisions    RevisionItem[]
+  certs        Certification[]
+
+  @@map("domains")
+}
+
+model Skill {
+  id              String         @id
+  name            String
+  category        String
+  masteryScore    Float          @default(45) @map("mastery_score")
+  attemptsCount   Int            @default(0) @map("attempts_count")
+  lastPracticedAt DateTime?      @map("last_practiced_at")
+  domains         DomainSkill[]
+  questions       Question[]
+  challenges      Challenge[]
+  objectives      ExamObjective[]
+  revisions       RevisionItem[]
+
+  @@map("skills")
+}
+
+model DomainSkill {
+  domainId String @map("domain_id")
+  skillId  String @map("skill_id")
+  weight   Float  @default(1.0)
+  domain   Domain @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  skill    Skill  @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([domainId, skillId])
+  @@map("domain_skills")
+}
+
+model DomainTechnology {
+  id             String @id
+  domainId       String @map("domain_id")
+  name           String
+  subskillsJson  String @map("subskills_json")
+  officialUrl    String @map("official_url")
+  coverageStatus String @default("covered") @map("coverage_status")
+  domain         Domain @relation(fields: [domainId], references: [id], onDelete: Cascade)
+
+  @@map("domain_technologies")
+}
+
+model ScoreHistory {
+  id         Int      @id @default(autoincrement())
+  domainId   String   @map("domain_id")
+  skillId    String?  @map("skill_id")
+  score      Float
+  sourceType String   @map("source_type")
+  aiAssisted Boolean  @default(false) @map("ai_assisted")
+  recordedAt DateTime @default(now()) @map("recorded_at")
+
+  @@map("score_history")
+}
+
+model SourceReference {
+  id                String      @id
+  title             String
+  url               String
+  provider          String
+  technologyVersion String      @map("technology_version")
+  examVersion       String?     @map("exam_version")
+  verifiedDate      String      @map("verified_date")
+  lastReviewedDate  String      @map("last_reviewed_date")
+  questions         Question[]
+  challenges        Challenge[]
+
+  @@map("source_references")
+}
+
+model Question {
+  id                 String          @id
+  domainId           String          @map("domain_id")
+  skillId            String          @map("skill_id")
+  objectiveId        String?         @map("objective_id")
+  category           String
+  format             String
+  difficulty         String
+  seniority          String
+  prompt             String
+  optionsJson        String?         @map("options_json")
+  correctAnswerJson  String          @map("correct_answer_json")
+  explanation        String
+  rubricKeywordsJson String          @map("rubric_keywords_json")
+  sourceRefId        String          @map("source_ref_id")
+  contentVersion     String          @default("1.0.0") @map("content_version")
+  reviewStatus       String          @default("verified") @map("review_status")
+  createdAt          DateTime        @default(now()) @map("created_at")
+  domain             Domain          @relation(fields: [domainId], references: [id])
+  skill              Skill           @relation(fields: [skillId], references: [id])
+  sourceRef          SourceReference @relation(fields: [sourceRefId], references: [id])
+
+  @@map("questions")
+}
+
+model AssessmentAttempt {
+  id             String   @id
+  domainId       String   @map("domain_id")
+  mode           String
+  score          Float
+  totalQuestions Int      @map("total_questions")
+  correctCount   Int      @map("correct_count")
+  answersJson    String   @map("answers_json")
+  aiAssisted     Boolean  @default(false) @map("ai_assisted")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@map("assessment_attempts")
+}
+
+model Challenge {
+  id                   String            @id
+  title                String
+  description          String
+  domainId             String            @map("domain_id")
+  skillId              String            @map("skill_id")
+  category             String
+  technologiesJson     String            @map("technologies_json")
+  role                 String
+  seniority            String
+  difficulty           String
+  labType              String            @map("lab_type")
+  runtimeProfile       String            @map("runtime_profile")
+  aiAllowed            Boolean           @default(true) @map("ai_allowed")
+  timeLimitMinutes     Int               @default(45) @map("time_limit_minutes")
+  objectivesJson       String            @map("objectives_json")
+  instructions         String
+  expectedOutcome      String            @map("expected_outcome")
+  hintsJson            String            @map("hints_json")
+  modelSolution        String            @map("model_solution")
+  initialFilesJson     String            @map("initial_files_json")
+  verificationSpecJson String            @map("verification_spec_json")
+  toolsJson            String            @map("tools_json")
+  sourceRefId          String            @map("source_ref_id")
+  contentVersion       String            @default("1.0.0") @map("content_version")
+  reviewStatus         String            @default("verified") @map("review_status")
+  domain               Domain            @relation(fields: [domainId], references: [id])
+  skill                Skill             @relation(fields: [skillId], references: [id])
+  sourceRef            SourceReference   @relation(fields: [sourceRefId], references: [id])
+  labSessions          LabSession[]
+  verificationRuns     VerificationRun[]
+
+  @@map("challenges")
+}
+
+model LabSession {
+  id               String            @id
+  challengeId      String            @map("challenge_id")
+  state            String
+  provider         String
+  labType          String            @map("lab_type")
+  runtimeProfile   String            @map("runtime_profile")
+  workspacePath    String            @map("workspace_path")
+  resourcesJson    String            @map("resources_json")
+  hintLevelUsed    Int               @default(0) @map("hint_level_used")
+  aiAssisted       Boolean           @default(false) @map("ai_assisted")
+  expiresAt        DateTime          @map("expires_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  challenge        Challenge         @relation(fields: [challengeId], references: [id])
+  verificationRuns VerificationRun[]
+
+  @@map("lab_sessions")
+}
+
+model VerificationRun {
+  id                    String     @id
+  sessionId             String     @map("session_id")
+  challengeId           String     @map("challenge_id")
+  correctness           Float
+  technicalQuality      Float      @map("technical_quality")
+  security              Float
+  efficiency            Float
+  troubleshooting       Float
+  weightedTotal         Float      @map("weighted_total")
+  outcomeClassification String     @map("outcome_classification")
+  summary               String
+  passed                Boolean
+  aiAssisted            Boolean    @default(false) @map("ai_assisted")
+  checksJson            String     @map("checks_json")
+  createdAt             DateTime   @default(now()) @map("created_at")
+  session               LabSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  challenge             Challenge  @relation(fields: [challengeId], references: [id])
+
+  @@map("verification_runs")
+}
+
+model InterviewSession {
+  id             String          @id
+  domainId       String          @map("domain_id")
+  role           String
+  seniority      String
+  mode           String          @default("full")
+  totalTurns     Int             @default(5) @map("total_turns")
+  status         String
+  currentTurn    Int             @default(1) @map("current_turn")
+  overallScore   Float?          @map("overall_score")
+  weaknessesJson String?         @map("weaknesses_json")
+  dimensionsJson String?         @map("dimensions_json")
+  reportSummary  String?         @map("report_summary")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  turns          InterviewTurn[]
+
+  @@map("interview_sessions")
+}
+
+model InterviewTurn {
+  id             Int              @id @default(autoincrement())
+  sessionId      String           @map("session_id")
+  turnIndex      Int              @map("turn_index")
+  questionType   String           @map("question_type")
+  prompt         String
+  rubricJson     String           @map("rubric_json")
+  userAnswer     String?          @map("user_answer")
+  score          Float?
+  feedback       String?
+  followUpReason String?          @map("follow_up_reason")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  session        InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@map("interview_turns")
+}
+
+model Organization {
+  id                String              @id
+  name              String
+  industry          String
+  overview          String
+  keySystemsJson    String              @map("key_systems_json")
+  charactersJson    String              @map("characters_json")
+  investigations    Investigation[]
+  dailyWorkScenario DailyWorkScenario[]
+
+  @@map("organizations")
+}
+
+model Investigation {
+  id                  String                    @id
+  title               String
+  format              String
+  seriesName          String?                   @map("series_name")
+  seriesOrder         Int?                      @map("series_order")
+  organizationId      String                    @map("organization_id")
+  domainId            String                    @map("domain_id")
+  assignedRole        String                    @map("assigned_role")
+  severity            String
+  difficulty          String                    @default("Medium")
+  rhCourse            String?                   @map("rh_course")
+  rhUnitNumber        Int?                      @map("rh_unit_number")
+  rhUnitTitle         String?                   @map("rh_unit_title")
+  caseDir             String?                   @map("case_dir")
+  briefing            String
+  incidentDescription String                    @map("incident_description")
+  artifactsJson       String                    @map("artifacts_json")
+  timelineJson        String                    @map("timeline_json")
+  tasksJson           String                    @map("tasks_json")
+  expectedRootCause   String                    @map("expected_root_cause")
+  rubricKeywordsJson  String                    @map("rubric_keywords_json")
+  status              String                    @default("open")
+  linkedChallengeId   String?                   @map("linked_challenge_id")
+  organization        Organization              @relation(fields: [organizationId], references: [id])
+  runs                InvestigationRun[]
+  hypotheses          InvestigationHypothesis[]
+  notes               InvestigationNote[]
+
+  @@map("investigations")
+}
+
+model InvestigationRun {
+  id                   String        @id
+  investigationId      String        @map("investigation_id")
+  rootCauseSubmitted   String        @map("root_cause_submitted")
+  remediationSubmitted String        @map("remediation_submitted")
+  decisionsJson        String        @map("decisions_json")
+  reportJson           String?       @map("report_json")
+  score                Float
+  feedback             String
+  passed               Boolean
+  createdAt            DateTime      @default(now()) @map("created_at")
+  investigation        Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+
+  @@map("investigation_runs")
+}
+
+model InvestigationHypothesis {
+  id              String        @id
+  investigationId String        @map("investigation_id")
+  statement       String
+  status          String        @default("proposed")
+  evidenceRef     String?       @map("evidence_ref")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  investigation   Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+
+  @@map("investigation_hypotheses")
+}
+
+model InvestigationNote {
+  id              Int           @id @default(autoincrement())
+  investigationId String        @map("investigation_id")
+  noteType        String        @map("note_type")
+  content         String
+  createdAt       DateTime      @default(now()) @map("created_at")
+  investigation   Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+
+  @@map("investigation_notes")
+}
+
+model DailyWorkScenario {
+  id             String              @id
+  organizationId String              @map("organization_id")
+  title          String
+  role           String
+  description    String
+  currentDay     Int                 @default(1) @map("current_day")
+  status         String              @default("active")
+  shiftSummary   String              @map("shift_summary")
+  organization   Organization        @relation(fields: [organizationId], references: [id])
+  tickets        WorkTicket[]
+  activities     DailyWorkActivity[]
+  handovers      WorkHandover[]
+
+  @@map("daily_work_scenarios")
+}
+
+model WorkTicket {
+  id                     String            @id
+  scenarioId             String            @map("scenario_id")
+  dayIntroduced          Int               @map("day_introduced")
+  title                  String
+  category               String
+  priority               String
+  requester              String
+  description            String
+  acceptanceCriteriaJson String            @map("acceptance_criteria_json")
+  status                 String            @default("open")
+  resolutionNotes        String?           @map("resolution_notes")
+  linkedChallengeId      String?           @map("linked_challenge_id")
+  updatedAt              DateTime          @updatedAt @map("updated_at")
+  scenario               DailyWorkScenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+
+  @@map("work_tickets")
+}
+
+model DailyWorkActivity {
+  id            String            @id
+  scenarioId    String            @map("scenario_id")
+  dayIntroduced Int               @map("day_introduced")
+  activityType  String            @map("activity_type")
+  title         String
+  stakeholder   String
+  details       String
+  status        String            @default("pending")
+  responseNotes String?           @map("response_notes")
+  scenario      DailyWorkScenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+
+  @@map("daily_work_activities")
+}
+
+model WorkHandover {
+  id                   Int               @id @default(autoincrement())
+  scenarioId           String            @map("scenario_id")
+  dayNumber            Int               @map("day_number")
+  handoverNotes        String            @map("handover_notes")
+  openTicketCount      Int               @map("open_ticket_count")
+  completedTicketCount Int               @map("completed_ticket_count")
+  createdAt            DateTime          @default(now()) @map("created_at")
+  scenario             DailyWorkScenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+
+  @@map("work_handovers")
+}
+
+model Certification {
+  id               String                 @id
+  code             String
+  title            String
+  vendor           String
+  domainId         String                 @map("domain_id")
+  description      String
+  officialGuideUrl String                 @map("official_guide_url")
+  domain           Domain                 @relation(fields: [domainId], references: [id])
+  versions         CertificationVersion[]
+
+  @@map("certifications")
+}
+
+model CertificationVersion {
+  id              String                  @id
+  certificationId String                  @map("certification_id")
+  versionLabel    String                  @map("version_label")
+  status          String
+  releasedDate    String                  @map("released_date")
+  notes           String
+  certification   Certification           @relation(fields: [certificationId], references: [id], onDelete: Cascade)
+  objectives      ExamObjective[]
+  questions       CertificationQuestion[]
+  attempts        CertificationAttempt[]
+
+  @@map("certification_versions")
+}
+
+model ExamObjective {
+  id                   String                  @id
+  versionId            String                  @map("version_id")
+  code                 String
+  title                String
+  weightPercent        Int                     @map("weight_percent")
+  skillId              String                  @map("skill_id")
+  masteryScore         Float                   @default(40) @map("mastery_score")
+  masteryTier          String                  @default("unassessed") @map("mastery_tier")
+  practicalChallengeId String?                 @map("practical_challenge_id")
+  version              CertificationVersion    @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  skill                Skill                   @relation(fields: [skillId], references: [id])
+  questions            CertificationQuestion[]
+
+  @@map("exam_objectives")
+}
+
+model CertificationQuestion {
+  id                String               @id
+  versionId         String               @map("version_id")
+  objectiveId       String               @map("objective_id")
+  prompt            String
+  optionsJson       String               @map("options_json")
+  correctAnswerJson String               @map("correct_answer_json")
+  explanation       String
+  difficulty        String               @default("Medium")
+  version           CertificationVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  objective         ExamObjective        @relation(fields: [objectiveId], references: [id], onDelete: Cascade)
+
+  @@map("certification_questions")
+}
+
+model CertificationAttempt {
+  id                     String               @id
+  versionId              String               @map("version_id")
+  mode                   String
+  score                  Float
+  durationSeconds        Int                  @map("duration_seconds")
+  objectiveBreakdownJson String               @map("objective_breakdown_json")
+  readinessVerdict       String               @map("readiness_verdict")
+  createdAt              DateTime             @default(now()) @map("created_at")
+  version                CertificationVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@map("certification_attempts")
+}
+
+model RevisionItem {
+  id             String    @id
+  skillId        String    @map("skill_id")
+  domainId       String    @map("domain_id")
+  topic          String
+  reason         String
+  priority       String
+  status         String    @default("pending")
+  intervalDays   Int       @default(1) @map("interval_days")
+  easeFactor     Float     @default(2.5) @map("ease_factor")
+  dueAt          String    @map("due_at")
+  lastReviewedAt String?   @map("last_reviewed_at")
+  skill          Skill     @relation(fields: [skillId], references: [id])
+  domain         Domain    @relation(fields: [domainId], references: [id])
+
+  @@map("revision_items")
+}
+
+model Achievement {
+  id          String  @id
+  code        String  @unique
+  title       String
+  description String
+  category    String
+  unlocked    Boolean @default(false)
+  unlockedAt  String? @map("unlocked_at")
+  evidence    String?
+
+  @@map("achievements")
+}
+
+model AiConversation {
+  id          String      @id
+  contextType String      @map("context_type")
+  contextId   String?     @map("context_id")
+  roleMode    String      @map("role_mode")
+  title       String
+  createdAt   DateTime    @default(now()) @map("created_at")
+  messages    AiMessage[]
+
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id                   Int            @id @default(autoincrement())
+  conversationId       String         @map("conversation_id")
+  sender               String
+  helpLevel            Int?           @map("help_level")
+  content              String
+  redactedSecretsCount Int            @default(0) @map("redacted_secrets_count")
+  createdAt            DateTime       @default(now()) @map("created_at")
+  conversation         AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@map("ai_messages")
+}
+
+model AiUsageRecord {
+  id            Int      @id @default(autoincrement())
+  model         String
+  helpLevel     Int      @map("help_level")
+  promptChars   Int      @map("prompt_chars")
+  responseChars Int      @map("response_chars")
+  redactedCount Int      @default(0) @map("redacted_count")
+  status        String
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@map("ai_usage_records")
+}
+
+model AuditEvent {
+  id          Int      @id @default(autoincrement())
+  eventType   String   @map("event_type")
+  actor       String
+  target      String?
+  detailsJson String   @map("details_json")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("audit_events")
+}

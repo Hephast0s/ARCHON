@@ -1,0 +1,69 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-018",
+  "caseId": "tsi-case-018",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 18,
+  "rhUnitTitle": "Managing Network Configuration",
+  "actualUnderlyingIncident": "Solaris air-gapped telemetry collector `sol-hist-02` briefly established an unauthorized outbound default route over secondary management NIC `ens224` using an unmanaged DHCP NetworkManager keyfile.",
+  "chronologicalReconstruction": [
+    "2026-10-19 02:30 UTC — Secondary profile `rogue-dhcp` activated on ens224 claiming default route metric 50. (NetworkManager.log)"
+  ],
+  "correctRootCause": "A secondary NetworkManager profile activated via DHCP with `never-default=false` and lower route metric, hijacking default outbound routing out of the OT VLAN.",
+  "detailedTechnicalExplanation": "RHEL 10 NetworkManager stores profiles as keyfiles (`0600` root-owned mandatory—otherwise NM ignores them) and requires `ipv4.never-default=yes` on non-egress backup NICs.",
+  "requiredCommands": [
+    "nmcli con show",
+    "nmcli con mod ... ipv4.never-default yes",
+    "chmod 600 /etc/NetworkManager/system-connections/*.nmconnection"
+  ],
+  "expectedOutputInterpretation": "`ip route` restores single authorized default gateway via `10.50.0.1` only.",
+  "modelSolution": "Edit keyfile setting `autoconnect=false`, `never-default=true`, and run `chmod 600 etc/NetworkManager/system-connections/mgmt-backup.nmconnection`.",
+  "alternativeValidSolutions": [
+    "Run `nmcli con mod mgmt-backup ipv4.never-default yes connection.autoconnect no`."
+  ],
+  "commonIncorrectApproaches": [
+    "Creating `.nmconnection` files with `0644` permissions (silently rejected by NetworkManager)."
+  ],
+  "securityConsiderations": [
+    "Dual-homed gateways must disable IP forwarding and enforce `never-default=true` on internal links."
+  ],
+  "rubricKeywords": [
+    "NetworkManager",
+    "nmconnection",
+    "never-default",
+    "0600",
+    "nmcli"
+  ],
+  "hintsByLevel": [
+    "Check `etc/NetworkManager/system-connections/mgmt-backup.nmconnection`.",
+    "Notice `autoconnect=true` and `never-default=false`.",
+    "NetworkManager requires keyfiles to be `0600`.",
+    "Run `chmod 600` after updating `autoconnect=false` and `never-default=true`.",
+    "Harden both directives and set mode `600`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 18: Managing Network Configuration)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Dual-homed gateways must disable IP forwarding and enforce `never-default=true` on internal links.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c18-neverdef",
+      "criterion": "security",
+      "label": "Sets never-default=true so backup NIC never steals gateway"
+    },
+    {
+      "id": "c18-method",
+      "criterion": "correctness",
+      "label": "Disables unauthorized auto-activation"
+    },
+    {
+      "id": "c18-perm",
+      "criterion": "security",
+      "label": "Enforces strict 0600 keyfile permission required by NetworkManager"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+CHAIN OF CUSTODY RECORD — CASE-002 (RH124 Unit 2)
+Institution: Meridian Clearing Bank
+Incident Date: 2026-10-03
+Classification: RESTRICTED // INTERNAL OPS
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-002-1 | evidence/bashrc.suspicious | 2026-10-03 03:12 UTC | sha256:943ce9ebce2e31639d645f4f09844d543e7936f4b485606bef20d5e4996d5f4e
+- EV-002-2 | evidence/type-output.txt | 2026-10-03 03:12 UTC | sha256:b9a8b790787f5c730f08eae6280c5244cb66e3ef42129b5b2d3f2942577c18d8

@@ -1,0 +1,74 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-016",
+  "caseId": "tsi-case-016",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 16,
+  "rhUnitTitle": "Controlling Services and Daemons",
+  "actualUnderlyingIncident": "Security telemetry blindspots hit Aegis `aeg-node-03`: `audit-relay.service` is dead on boot (`masked`) and `hl7-ingest.service` is stuck restarting due to missing binary path & unsafe `Restart=no`.",
+  "chronologicalReconstruction": [
+    "2026-10-17 04:00 UTC — audit-relay.service masked silently via symlink to /dev/null. (systemctl-status.txt)"
+  ],
+  "correctRootCause": "Attack masked `audit-relay.service` (`-> /dev/null`) to blind security logs while breaking `hl7-ingest.service` ExecStart path (`203/EXEC`).",
+  "detailedTechnicalExplanation": "Masking symlinks a unit to `/dev/null`, blocking both manual and boot startup until unmasked (`systemctl unmask`). Edited unit files also require `systemctl daemon-reload`.",
+  "requiredCommands": [
+    "systemctl unmask audit-relay",
+    "systemctl daemon-reload",
+    "systemctl enable --now"
+  ],
+  "expectedOutputInterpretation": "`systemctl list-unit-files` shows `audit-relay.service enabled` and `hl7-ingest.service active`.",
+  "modelSolution": "Fix `ExecStart=./bin/hl7-ingest.sh`, `Restart=on-failure`, `chmod +x bin/hl7-ingest.sh`, `rm -f systemd/audit-relay.mask`, and note `systemctl unmask` + `daemon-reload` in `audit/systemd-notes.txt`.",
+  "alternativeValidSolutions": [
+    "Use `systemctl edit <unit>` drop-ins under `/etc/systemd/system/<unit>.d/override.conf` rather than editing vendor files under `/usr/lib/systemd`."
+  ],
+  "commonIncorrectApproaches": [
+    "Running `systemctl restart` after editing unit file without `systemctl daemon-reload`."
+  ],
+  "securityConsiderations": [
+    "Alert on unexpected symlinks targeting `/dev/null` under `/etc/systemd/system`."
+  ],
+  "rubricKeywords": [
+    "unmask",
+    "daemon-reload",
+    "203/EXEC",
+    "Restart=on-failure",
+    "systemd"
+  ],
+  "hintsByLevel": [
+    "Check `systemd/hl7-ingest.service` and `systemd/audit-relay.mask`.",
+    "Also check executable permission on `bin/hl7-ingest.sh`.",
+    "Update `ExecStart=./bin/hl7-ingest.sh` and `Restart=on-failure`.",
+    "Remove `systemd/audit-relay.mask`, run `chmod +x bin/hl7-ingest.sh`, and write unmask notes.",
+    "Fix unit file, remove mask file, chmod +x script, and document `unmask`/`daemon-reload`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 16: Controlling Services and Daemons)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Alert on unexpected symlinks targeting `/dev/null` under `/etc/systemd/system`.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c16-exec",
+      "criterion": "correctness",
+      "label": "Points ExecStart to ./bin/hl7-ingest.sh"
+    },
+    {
+      "id": "c16-restart",
+      "criterion": "technicalQuality",
+      "label": "Sets Restart=on-failure policy"
+    },
+    {
+      "id": "c16-nomask",
+      "criterion": "security",
+      "label": "Unmasked audit-relay and set +x on bin/hl7-ingest.sh"
+    },
+    {
+      "id": "c16-notes",
+      "criterion": "troubleshooting",
+      "label": "Documents unmask and daemon-reload workflow"
+    }
+  ]
+}

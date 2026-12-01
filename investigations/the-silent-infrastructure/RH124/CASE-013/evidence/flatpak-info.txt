@@ -1,0 +1,3 @@
+[Context]
+filesystems=host;home;
+sockets=x11;wayland;

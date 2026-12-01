@@ -1,0 +1,6 @@
+{
+  "name": "ARCHON — Technical Assessment & Operations Platform",
+  "description": "Personal technical assessment, isolated practical laboratories, incident investigations, daily work simulation, and certification readiness platform across nine engineering domains.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

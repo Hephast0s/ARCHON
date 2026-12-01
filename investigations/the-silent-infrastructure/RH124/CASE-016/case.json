@@ -1,0 +1,81 @@
+{
+  "caseNumber": "CASE-016",
+  "id": "tsi-case-016",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 16,
+  "rhUnitTitle": "Controlling Services and Daemons",
+  "title": "CASE-016: Masked Monitoring Agent & Restarting Failed systemd Unit on Aegis Node-03",
+  "organizationId": "org-aegis",
+  "department": "Aegis Telemetry Operations",
+  "classification": "RESTRICTED // INTERNAL OPS",
+  "incidentDate": "2026-10-17",
+  "severity": "SEV-2",
+  "difficulty": "Medium",
+  "storyArc": "Act III — Persistence & Transport",
+  "previousCaseRefs": [
+    "CASE-006",
+    "CASE-015"
+  ],
+  "domainId": "linux",
+  "skills": [
+    "linux-systemd"
+  ],
+  "subtopics": [
+    "systemctl enable/start/mask",
+    "203/EXEC",
+    "unit directives",
+    "daemon-reload"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Security telemetry blindspots hit Aegis `aeg-node-03`: `audit-relay.service` is dead on boot (`masked`) and `hl7-ingest.service` is stuck restarting due to missing binary path & unsafe `Restart=no`.",
+  "organizationContext": "Clinical audit pipelines rely on systemd auto-recovery and strict non-masked security daemons.",
+  "personsOfInterest": [
+    {
+      "name": "Hannah Lindqvist",
+      "role": "Linux Operations Lead",
+      "background": "Manages RHEL systemd services.",
+      "involvement": "Discovered `/etc/systemd/system/audit-relay.service -> /dev/null` mask symlink."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-17 04:00 UTC",
+      "event": "audit-relay.service masked silently via symlink to /dev/null.",
+      "source": "systemctl-status.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-016-1",
+      "filename": "systemctl-status.txt",
+      "description": "systemctl list-unit-files & status output",
+      "source": "systemctl status hl7-ingest audit-relay",
+      "collectedAt": "2026-10-17 04:00 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-016:systemctl-status.txt"
+    }
+  ],
+  "contradictions": [
+    "`systemctl enable audit-relay` fails until the `/dev/null` mask symlink is removed via `systemctl unmask`."
+  ],
+  "objectives": [
+    "Fix `systemd/hl7-ingest.service` ExecStart path + `Restart=on-failure`, mark `bin/hl7-ingest.sh` executable, and remove the `/dev/null` mask symlink artifact on `systemd/audit-relay.mask`."
+  ],
+  "tasks": [
+    "Repair `systemd/hl7-ingest.service` pointing `ExecStart=./bin/hl7-ingest.sh` and `Restart=on-failure`.",
+    "Make `bin/hl7-ingest.sh` executable (`+x`) and remove `systemd/audit-relay.mask` explaining `systemctl unmask` in `audit/systemd-notes.txt`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-016",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "systemctl unmask audit-relay",
+      "systemctl daemon-reload",
+      "systemctl enable --now"
+    ]
+  }
+}

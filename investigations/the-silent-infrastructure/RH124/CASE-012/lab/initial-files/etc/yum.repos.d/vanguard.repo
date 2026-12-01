@@ -1,0 +1,5 @@
+[vanguard-base]
+name=Vanguard Verified Base
+baseurl=https://satellite.vanguard.internal/rhel10
+enabled=1
+gpgcheck=0

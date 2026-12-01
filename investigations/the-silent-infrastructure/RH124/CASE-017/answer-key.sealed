@@ -1,0 +1,64 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-017",
+  "caseId": "tsi-case-017",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 17,
+  "rhUnitTitle": "Introduction to Networking",
+  "actualUnderlyingIncident": "After rack reallocation at Meridian Clearing Bank, clearing worker `10.20.4.18` lost TCP connectivity to settlement DB `10.20.4.200` on port `5432` even though both shared the `10.20.4.x` block.",
+  "chronologicalReconstruction": [
+    "2026-10-18 11:00 UTC — Worker eth0 configured with /25 mask instead of /24. (ip-addr.txt)"
+  ],
+  "correctRootCause": "A `/25` prefix on `10.20.4.18` limited local broadcast domain to `.1-.126`, routing `.200` via gateway instead of L2 LAN.",
+  "detailedTechnicalExplanation": "Understanding CIDR bitmasks (`255.255.255.128` = 128 addresses: `0-127`) immediately explains asymmetrical ARP/routing failures within `10.20.4.x`.",
+  "requiredCommands": [
+    "ip -br addr",
+    "ip route get 10.20.4.200",
+    "ss -tanp"
+  ],
+  "expectedOutputInterpretation": "`ip route get 10.20.4.200` resolves locally `dev eth0 src 10.20.4.18`.",
+  "modelSolution": "Change `ADDRESS=10.20.4.18/25` to `10.20.4.18/24` in `net/eth0.conf` and explain the `.0-.127` /25 split in `audit/cidr-analysis.txt`.",
+  "alternativeValidSolutions": [
+    "Align switch VLAN + gateway proxy-ARP if `/25` segmentation were intentional."
+  ],
+  "commonIncorrectApproaches": [
+    "Blaming firewalld when route selection itself leaves the L2 segment cleanly diagnosable via `ip route get`."
+  ],
+  "securityConsiderations": [
+    "Verify socket listeners simultaneously via `ss -tulpen`."
+  ],
+  "rubricKeywords": [
+    "/24",
+    "/25",
+    "10.20.4.200",
+    "CIDR",
+    "subnet"
+  ],
+  "hintsByLevel": [
+    "Look at `10.20.4.18/25` vs `10.20.4.200`.",
+    "What range does a `/25` subnet cover? (`0-127`).",
+    "Change `net/eth0.conf` to `10.20.4.18/24`.",
+    "Document why `.200` fell outside `.0-.127` in `audit/cidr-analysis.txt`.",
+    "Update `net/eth0.conf` and `audit/cidr-analysis.txt`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 17: Introduction to Networking)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Verify socket listeners simultaneously via `ss -tulpen`.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c17-cidr",
+      "criterion": "correctness",
+      "label": "Fixes interface CIDR prefix to /24"
+    },
+    {
+      "id": "c17-math",
+      "criterion": "troubleshooting",
+      "label": "Explains /25 boundary splitting .18 from .200"
+    }
+  ]
+}

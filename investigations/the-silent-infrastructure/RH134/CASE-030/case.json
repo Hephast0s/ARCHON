@@ -1,0 +1,82 @@
+{
+  "caseNumber": "CASE-030",
+  "id": "tsi-case-030",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 10,
+  "rhUnitTitle": "Managing Basic Storage",
+  "title": "CASE-030: Stale Raw Device Paths & Missing _netdev/UUID Breaking Boot Mount",
+  "organizationId": "org-aegis",
+  "department": "Aegis Storage Engineering",
+  "classification": "CONFIDENTIAL // INCIDENT",
+  "incidentDate": "2026-10-31",
+  "severity": "SEV-1",
+  "difficulty": "Medium",
+  "storyArc": "Act V — Storage, Boot, Containers & Containment",
+  "previousCaseRefs": [
+    "CASE-014",
+    "CASE-025"
+  ],
+  "domainId": "system-administrator",
+  "skills": [
+    "linux-systemd"
+  ],
+  "subtopics": [
+    "parted / MBR / GPT",
+    "mkfs.xfs / mkfs.ext4",
+    "lsblk -f UUIDs",
+    "/etc/fstab"
+  ],
+  "labType": "preconfigured",
+  "briefing": "After SAN controller renumbering swapped `/dev/sdb` and `/dev/sdc`, Aegis archive host mounted the wrong disk partition at boot because `/etc/fstab` hardcoded fragile `/dev/sdb1` instead of persistent UUIDs.",
+  "organizationContext": "Kernel SCSI/NVMe probe order shifts across reboots; RHEL 10 requires `UUID=` in `/etc/fstab`.",
+  "personsOfInterest": [
+    {
+      "name": "Hannah Lindqvist",
+      "role": "Linux Operations Lead",
+      "background": "Maintains persistent mounts.",
+      "involvement": "Captured `blkid` UUIDs showing `/dev/sdb1` mismatch."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-31 05:00 UTC",
+      "event": "Controller swap flipped /dev/sdb vs /dev/sdc; mount failed XFS superblock check.",
+      "source": "boot.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-030-1",
+      "filename": "blkid.dump",
+      "description": "blkid persistent UUID output",
+      "source": "lsblk -f && blkid",
+      "collectedAt": "2026-10-31 05:00 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-030:blkid.dump"
+    }
+  ],
+  "contradictions": [
+    "Technician insisted disk died; hardware SMART & `blkid` proved disk was intact under `/dev/sdc1`!"
+  ],
+  "objectives": [
+    "Refactor `etc/fstab` to replace `/dev/sdb1` with persistent `UUID=8a4f21c0-9910-4b22-a111-123456789abc` on `/var/archive` XFS mount cleanly (`systemctl daemon-reload` / `mount -a` note)."
+  ],
+  "tasks": [
+    "Inspect `evidence/blkid.dump` and `etc/fstab`.",
+    "Update `etc/fstab` to use `UUID=8a4f21c0-9910-4b22-a111-123456789abc` cleanly."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-030",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "lsblk -f",
+      "blkid",
+      "findmnt --verify",
+      "mount -a"
+    ]
+  }
+}

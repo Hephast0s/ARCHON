@@ -1,0 +1,2 @@
+0.0.0.0:873 rsyncd READONLY=false HOSTS ALLOW=*
+scripts/sync-edge.sh invokes ftp -n

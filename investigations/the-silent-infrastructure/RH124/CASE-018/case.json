@@ -1,0 +1,80 @@
+{
+  "caseNumber": "CASE-018",
+  "id": "tsi-case-018",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 18,
+  "rhUnitTitle": "Managing Network Configuration",
+  "title": "CASE-018: Dual-Homed NetworkManager Profile Bypassing Air-Gap Routing",
+  "organizationId": "org-solaris",
+  "department": "OT Network Control",
+  "classification": "SECRET // BREACH RESPONSE",
+  "incidentDate": "2026-10-19",
+  "severity": "CRITICAL",
+  "difficulty": "Medium",
+  "storyArc": "Act III — Persistence & Transport",
+  "previousCaseRefs": [
+    "CASE-014",
+    "CASE-017"
+  ],
+  "domainId": "linux",
+  "skills": [
+    "net-tls"
+  ],
+  "subtopics": [
+    "nmcli connections",
+    "keyfiles in /etc/NetworkManager/system-connections/",
+    "route-metric & never-default"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Solaris air-gapped telemetry collector `sol-hist-02` briefly established an unauthorized outbound default route over secondary management NIC `ens224` using an unmanaged DHCP NetworkManager keyfile.",
+  "organizationContext": "OT collectors run RHEL 10 NetworkManager `.nmconnection` keyfiles exclusively (replacing legacy ifcfg scripts).",
+  "personsOfInterest": [
+    {
+      "name": "Rania Haddad",
+      "role": "Lead Linux OT Engineer",
+      "background": "Manages NetworkManager configs.",
+      "involvement": "Captured `.nmconnection` keyfile showing `method=auto` stealing default gateway."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-19 02:30 UTC",
+      "event": "Secondary profile `rogue-dhcp` activated on ens224 claiming default route metric 50.",
+      "source": "NetworkManager.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-018-1",
+      "filename": "nmcli-dev.txt",
+      "description": "nmcli device & connection state",
+      "source": "nmcli con show --active",
+      "collectedAt": "2026-10-19 02:30 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-018:nmcli-dev.txt"
+    }
+  ],
+  "contradictions": [
+    "Primary interface `ot-core` stayed UP with valid static IP, so outage wasn’t physical link loss—it was lower-metric DHCP stealing the default route!"
+  ],
+  "objectives": [
+    "Disable autoconnect on rogue secondary profile AND enforce `never-default=true` + manual IPv4 + restrictive `0600` mode on `etc/NetworkManager/system-connections/mgmt-backup.nmconnection`."
+  ],
+  "tasks": [
+    "Inspect `etc/NetworkManager/system-connections/mgmt-backup.nmconnection`.",
+    "Set `autoconnect=false` / `never-default=true` and lock file permissions to `0600` (required by NetworkManager!)."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-018",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "nmcli con show",
+      "nmcli con mod ... ipv4.never-default yes",
+      "chmod 600 /etc/NetworkManager/system-connections/*.nmconnection"
+    ]
+  }
+}

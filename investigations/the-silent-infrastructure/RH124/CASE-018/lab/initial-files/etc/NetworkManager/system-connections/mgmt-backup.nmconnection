@@ -1,0 +1,7 @@
+[connection]
+id=mgmt-backup
+interface-name=ens224
+autoconnect=true
+[ipv4]
+method=auto
+never-default=false

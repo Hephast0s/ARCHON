@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-027 (RH134 Unit 7)
+Institution: Civic Transit Network
+Incident Date: 2026-10-28
+Classification: RESTRICTED // INTERNAL OPS
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-027-1 | evidence/tar-audit.txt | 2026-10-28 04:00 UTC | sha256:365c1e3b0e7db827f3bd0d2d91889a342f7d897477c23afeb83345b2d44f200f

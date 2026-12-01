@@ -1,0 +1,125 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: archon-control-plane
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET must be at least 32 characters in production}
+      DATABASE_PATH: /app/data/archon.db
+      DATABASE_URL: postgresql://archon:${POSTGRES_PASSWORD:-archon_change_me}@postgres:5432/archon?schema=public
+      REDIS_URL: redis://redis:6379
+      LAB_SANDBOX_ROOT: /tmp/archon-labs
+      AI_MODEL: ${AI_MODEL:-gemini-4-hydrogen}
+    volumes:
+      - archon_data:/app/data
+      - archon_lab_scratch:/tmp/archon-labs
+    networks:
+      - archon_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: archon-worker
+    restart: unless-stopped
+    command: ["npx", "tsx", "server/worker.ts"]
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_PATH: /app/data/archon.db
+      DATABASE_URL: postgresql://archon:${POSTGRES_PASSWORD:-archon_change_me}@postgres:5432/archon?schema=public
+      REDIS_URL: redis://redis:6379
+      LAB_SANDBOX_ROOT: /tmp/archon-labs
+    volumes:
+      - archon_data:/app/data
+      - archon_lab_scratch:/tmp/archon-labs
+    networks:
+      - archon_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: archon-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: archon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-archon_change_me}
+      POSTGRES_DB: archon
+    volumes:
+      - archon_pgdata:/var/lib/postgresql/data
+      - ./infrastructure/postgres/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    networks:
+      - archon_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U archon -d archon"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: archon-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - archon_redis:/data
+    networks:
+      - archon_internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  proxy:
+    image: caddy:2-alpine
+    container_name: archon-reverse-proxy
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8443:443"
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./infrastructure/reverse-proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - archon_internal
+    depends_on:
+      app:
+        condition: service_healthy
+
+networks:
+  archon_internal:
+    driver: bridge
+  archon_lab_isolated:
+    driver: bridge
+    internal: true
+
+volumes:
+  archon_data:
+  archon_lab_scratch:
+  archon_pgdata:
+  archon_redis:
+  caddy_data:
+  caddy_config:

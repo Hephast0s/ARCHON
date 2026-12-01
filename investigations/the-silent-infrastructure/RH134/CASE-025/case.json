@@ -1,0 +1,82 @@
+{
+  "caseNumber": "CASE-025",
+  "id": "tsi-case-025",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 5,
+  "rhUnitTitle": "Analyzing and Storing Logs",
+  "title": "CASE-025: Volatile Journal Storage & Severed rsyslog SIEMSink on Meridian Ledger",
+  "organizationId": "org-meridian",
+  "department": "Audit Logging & Observability",
+  "classification": "SECRET // BREACH RESPONSE",
+  "incidentDate": "2026-10-26",
+  "severity": "CRITICAL",
+  "difficulty": "Medium",
+  "storyArc": "Act IV — Kernel, SELinux & Automation",
+  "previousCaseRefs": [
+    "CASE-016",
+    "CASE-024"
+  ],
+  "domainId": "sre",
+  "skills": [
+    "observability-slo",
+    "linux-systemd"
+  ],
+  "subtopics": [
+    "journald Storage=persistent",
+    "rsyslog forwarding",
+    "timedatectl NTP sync",
+    "journalctl -p err"
+  ],
+  "labType": "preconfigured",
+  "briefing": "After a suspicious reboot of `mer-auth-01`, security responders found ZERO historical journal logs before reboot (`--list-boots` returned 1 boot only!) and broken remote SIEM syslog forwarding.",
+  "organizationContext": "Compliance requires persistent `/var/log/journal` across reboots and synchronized UTC timestamps via `chronyd`.",
+  "personsOfInterest": [
+    {
+      "name": "Samira Haddad",
+      "role": "DevSecOps Lead",
+      "background": "Requires non-repudiated logs.",
+      "involvement": "Caught `Storage=volatile` inside `etc/systemd/journald.conf` erasing evidence on reboot."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-26 02:00 UTC",
+      "event": "journald.conf switched to Storage=volatile prior to planned reboot.",
+      "source": "config-diff.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-025-1",
+      "filename": "journald.dump",
+      "description": "journald & rsyslog excerpt",
+      "source": "/etc/systemd/journald.conf",
+      "collectedAt": "2026-10-26 02:00 UTC",
+      "format": "ini",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-025:journald.dump"
+    }
+  ],
+  "contradictions": [
+    "Operators assumed systemd always persisted journals under `/var/log/journal`, unaware `Storage=volatile` writes exclusively to volatile `/run/log/journal`!"
+  ],
+  "objectives": [
+    "Configure `Storage=persistent` and `Compress=yes` in `etc/systemd/journald.conf` AND restore TCP syslog forwarding (`@@siem.meridian.internal:6514`) in `etc/rsyslog.d/90-siem.conf`."
+  ],
+  "tasks": [
+    "Edit `etc/systemd/journald.conf` to set `Storage=persistent`.",
+    "Enable remote TCP/TLS SIEM rule `*.* @@siem.meridian.internal:6514` inside `etc/rsyslog.d/90-siem.conf`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-025",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "journalctl --list-boots",
+      "journalctl -p err -b -1",
+      "timedatectl status"
+    ]
+  }
+}

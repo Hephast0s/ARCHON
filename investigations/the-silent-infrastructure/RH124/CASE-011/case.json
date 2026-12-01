@@ -1,0 +1,82 @@
+{
+  "caseNumber": "CASE-011",
+  "id": "tsi-case-011",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 11,
+  "rhUnitTitle": "Controlling Access to Files",
+  "title": "CASE-011: World-Writable Setuid Trap & Permissive FACL on Clearing Vault Keys",
+  "organizationId": "org-meridian",
+  "department": "Cryptographic Key Store",
+  "classification": "SECRET // BREACH RESPONSE",
+  "incidentDate": "2026-10-12",
+  "severity": "CRITICAL",
+  "difficulty": "Medium",
+  "storyArc": "Act II — Config Tampering",
+  "previousCaseRefs": [
+    "CASE-007",
+    "CASE-010"
+  ],
+  "domainId": "devsecops",
+  "skills": [
+    "iam-secrets"
+  ],
+  "subtopics": [
+    "chmod symbolic/octal",
+    "chown",
+    "umask",
+    "setuid/setgid/sticky bit",
+    "setfacl/getfacl"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Security audit on Meridian vault server `mer-hsm-02` discovered `secrets/hsm.key` readable via `0644` and a custom diagnostic helper `bin/netdiag` carrying unexpected `4777` setuid+world-writable permissions.",
+  "organizationContext": "HSM token key material requires strict `0400` or `0600` owner-only access.",
+  "personsOfInterest": [
+    {
+      "name": "Samira Haddad",
+      "role": "DevSecOps Lead",
+      "background": "Runs CIS benchmark sweeps.",
+      "involvement": "Quarantined host right after detecting world-writable setuid binary."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-12 05:00 UTC",
+      "event": "find / -perm -4000 surfaced /opt/meridian/bin/netdiag mode 4777.",
+      "source": "cis-audit.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-011-1",
+      "filename": "perms-audit.txt",
+      "description": "ls -l output on key & binary files",
+      "source": "stat -c \"%a %n\" ...",
+      "collectedAt": "2026-10-12 05:00 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-011:perms-audit.txt"
+    }
+  ],
+  "contradictions": [
+    "Admin claimed umask was strict (`027`), yet `bin/netdiag` received explicit `chmod 4777` allowing any local user to overwrite it and invoke as owner."
+  ],
+  "objectives": [
+    "Lock `secrets/hsm.key` down to `0600` (or `0400`) and strip dangerous setuid/world-write bits on `bin/netdiag` to `0750`."
+  ],
+  "tasks": [
+    "Inspect file permissions with `ls -la secrets/ bin/`.",
+    "Run `chmod 600 secrets/hsm.key` and `chmod 0750 bin/netdiag`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-011",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "chmod 600 secrets/hsm.key",
+      "chmod 0750 bin/netdiag",
+      "find . -perm -4000"
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "caseNumber": "CASE-036",
+  "id": "tsi-case-036",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 16,
+  "rhUnitTitle": "Installing Red Hat Enterprise Linux",
+  "title": "CASE-036: Compromised Kickstart (ks.cfg) Golden Build Injecting Weak Root Secrets",
+  "organizationId": "org-vanguard",
+  "department": "Bare-Metal & Image Provisioning",
+  "classification": "SECRET // BREACH RESPONSE",
+  "incidentDate": "2026-11-06",
+  "severity": "CRITICAL",
+  "difficulty": "Medium",
+  "storyArc": "Act V — Storage, Boot, Containers & Containment",
+  "previousCaseRefs": [
+    "CASE-019",
+    "CASE-033"
+  ],
+  "domainId": "platform-engineering",
+  "skills": [
+    "terraform-iac",
+    "sys-firewall"
+  ],
+  "subtopics": [
+    "Anaconda Kickstart ks.cfg",
+    "ksvalidator",
+    "firewall/selinux directives",
+    "encrypted rootpw"
+  ],
+  "labType": "build_from_scratch",
+  "briefing": "New Vanguard hypervisors provisioned automatically via PXE Kickstart deployed with plaintext `rootpw --plaintext`, disabled firewall, and permissive SELinux — traced back to an altered `ks.cfg` template!",
+  "organizationContext": "Automated RHEL 10 builds use declarative Kickstart files validated before PXE serve.",
+  "personsOfInterest": [
+    {
+      "name": "Nadia Vance",
+      "role": "VP of Infrastructure",
+      "background": "Halted bare-metal rollout.",
+      "involvement": "Flagged insecure defaults across 4 newly racked hosts."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-11-06 00:45 UTC",
+      "event": "Automated PXE install read modified vanguard-node.ks.",
+      "source": "pxe-httpd.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-036-1",
+      "filename": "vanguard-node.ks.diff",
+      "description": "Tampered Kickstart header",
+      "source": "/var/www/ks/vanguard-node.ks",
+      "collectedAt": "2026-11-06 00:45 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-036:vanguard-node.ks.diff"
+    }
+  ],
+  "contradictions": [
+    "Provisioning pipeline thought post-install Ansible would harden hosts later, leaving newly booted machines exposed across the provisioning VLAN!"
+  ],
+  "objectives": [
+    "Harden `ks/vanguard-node.ks` to enforce `rootpw --lock` (or `--iscrypted`), `selinux --enforcing`, and `firewall --enabled --service=ssh`."
+  ],
+  "tasks": [
+    "Inspect `ks/vanguard-node.ks`.",
+    "Replace `rootpw --plaintext`, `selinux --disabled`, and `firewall --disabled` with hardened enforcing directives and add `%packages` minimal core install."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-036",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "ksvalidator ks/vanguard-node.ks",
+      "anaconda"
+    ]
+  }
+}

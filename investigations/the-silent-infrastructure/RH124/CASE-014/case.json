@@ -1,0 +1,83 @@
+{
+  "caseNumber": "CASE-014",
+  "id": "tsi-case-014",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 14,
+  "rhUnitTitle": "Accessing Removable Media",
+  "title": "CASE-014: Unauthorized USB Storage Auto-Mount on Air-Gapped Solaris Node",
+  "organizationId": "org-solaris",
+  "department": "Substation Physical Security",
+  "classification": "CONFIDENTIAL // INCIDENT",
+  "incidentDate": "2026-10-15",
+  "severity": "SEV-1",
+  "difficulty": "Medium",
+  "storyArc": "Act II — Config Tampering",
+  "previousCaseRefs": [
+    "CASE-001",
+    "CASE-009"
+  ],
+  "domainId": "system-administrator",
+  "skills": [
+    "sys-firewall",
+    "linux-systemd"
+  ],
+  "subtopics": [
+    "lsblk",
+    "blkid",
+    "mount / umount",
+    "nodev/nosuid/noexec",
+    "usb-storage block"
+  ],
+  "labType": "build_from_scratch",
+  "briefing": "Maintenance logs at Substation-04 captured an external FAT32 thumb drive mounted read-write WITH execute bits allowed on an unattended gateway (`lsblk` UUID `DEAD-1014`), depositing an unindexed script.",
+  "organizationContext": "Critical energy substations block unapproved USB mass storage or force `noexec,nosuid,nodev` inspection mounts.",
+  "personsOfInterest": [
+    {
+      "name": "Viktor Koval",
+      "role": "Grid Systems Architect",
+      "background": "Audits physical substation ports.",
+      "involvement": "Captured `mount` output before technician ejected drive."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-15 14:12 UTC",
+      "event": "usb-storage kernel module loaded; /dev/sdb1 mounted on /mnt/usb without noexec.",
+      "source": "dmesg-usb.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-014-1",
+      "filename": "dmesg-usb.log",
+      "description": "Kernel USB attach trace",
+      "source": "dmesg | grep -i usb",
+      "collectedAt": "2026-10-15 14:12 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-014:dmesg-usb.log"
+    }
+  ],
+  "contradictions": [
+    "Contractor insisted USB drive held read-only PDF schematics, yet mount options permitted executable scripts (`rw`, no `noexec`)."
+  ],
+  "objectives": [
+    "Author `/etc/modprobe.d/usb-hardening.conf` blacklisting `usb-storage` AND harden the forensic staging mount entry inside `etc/fstab.removable` using `noexec,nosuid,nodev,ro`."
+  ],
+  "tasks": [
+    "Create `etc/modprobe.d/usb-hardening.conf` with `install usb-storage /bin/false`.",
+    "Update `etc/fstab.removable` so forensic UUID `DEAD-1014` mounts with `ro,noexec,nosuid,nodev,noauto`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-014",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "lsblk -f",
+      "mount -o ro,noexec,nosuid,nodev",
+      "modprobe --showconfig"
+    ]
+  }
+}

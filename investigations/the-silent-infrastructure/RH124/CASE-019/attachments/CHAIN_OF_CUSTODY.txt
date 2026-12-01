@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-019 (RH124 Unit 19)
+Institution: Civic Transit Network
+Incident Date: 2026-10-20
+Classification: SECRET // BREACH RESPONSE
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-019-1 | evidence/sshd-T.txt | 2026-10-20 02:18 UTC | sha256:7e0cb6c1debce85132b6980859b7b477a5d58dbb9d36102ad94deb4e6b3f115b

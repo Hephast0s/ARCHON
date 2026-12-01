@@ -1,0 +1,70 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-019",
+  "caseId": "tsi-case-019",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 19,
+  "rhUnitTitle": "Configuring and Securing SSH",
+  "actualUnderlyingIncident": "Compliance scanners at Civic Transit reported `/etc/ssh/sshd_config` correctly hardened (`PermitRootLogin no`), yet brute-force audit logs proved root password logins succeeded overnight!",
+  "chronologicalReconstruction": [
+    "2026-10-20 01:05 UTC — Drop-in file `00-quietpulse.conf` placed inside sshd_config.d. (auditd.log)",
+    "2026-10-20 02:18 UTC — sshd -T effective dump exposed active PermitRootLogin yes. (sshd-T.txt)"
+  ],
+  "correctRootCause": "OpenSSH first-match evaluation honored `Include /etc/ssh/sshd_config.d/*.conf` placed at the top of `sshd_config`, letting `00-quietpulse.conf` override bottom hardening lines.",
+  "detailedTechnicalExplanation": "Always validate effective runtime SSH settings with `sshd -T` and syntax with `sshd -t` before reloading.",
+  "requiredCommands": [
+    "sshd -T",
+    "sshd -t",
+    "ls -la /etc/ssh/sshd_config.d/"
+  ],
+  "expectedOutputInterpretation": "`sshd -T` prints `permitrootlogin no` and `passwordauthentication no`.",
+  "modelSolution": "Remove `etc/ssh/sshd_config.d/00-quietpulse.conf` and confirm `PermitRootLogin no` and `PasswordAuthentication no` remain enforced.",
+  "alternativeValidSolutions": [
+    "Put an earlier drop-in `00-cis-hardening.conf` AND delete unauthorized fragments."
+  ],
+  "commonIncorrectApproaches": [
+    "Appending `PermitRootLogin no` to the bottom of `sshd_config` without auditing `/etc/ssh/sshd_config.d/`."
+  ],
+  "securityConsiderations": [
+    "Use `sshd -T` after every config touch to prove effective directive state."
+  ],
+  "rubricKeywords": [
+    "sshd -T",
+    "sshd_config.d",
+    "first-match",
+    "PermitRootLogin no",
+    "00-quietpulse"
+  ],
+  "hintsByLevel": [
+    "Check `etc/ssh/sshd_config.d/` directory!",
+    "OpenSSH uses first-match-wins precedence when evaluating Include files.",
+    "Delete `etc/ssh/sshd_config.d/00-quietpulse.conf`.",
+    "Verify `PermitRootLogin no` and `PasswordAuthentication no` in `etc/ssh/sshd_config`.",
+    "Remove the `00-quietpulse.conf` drop-in cleanly."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 19: Configuring and Securing SSH)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Use `sshd -T` after every config touch to prove effective directive state.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c19-nodropin",
+      "criterion": "security",
+      "label": "Removes rogue 00-quietpulse.conf drop-in override"
+    },
+    {
+      "id": "c19-rootno",
+      "criterion": "security",
+      "label": "Enforces PermitRootLogin no"
+    },
+    {
+      "id": "c19-passno",
+      "criterion": "security",
+      "label": "Enforces key-only authentication"
+    }
+  ]
+}

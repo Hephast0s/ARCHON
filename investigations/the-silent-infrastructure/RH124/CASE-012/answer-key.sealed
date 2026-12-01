@@ -1,0 +1,70 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-012",
+  "caseId": "tsi-case-012",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 12,
+  "rhUnitTitle": "Installing and Updating Software with RPM",
+  "actualUnderlyingIncident": "After a scheduled patching cycle on Vanguard build runners, `rpm -V` flagged altered `/usr/sbin/sshd` hash mismatches traced to a newly added `.repo` drop-in file disabling GPG verification.",
+  "chronologicalReconstruction": [
+    "2026-10-13 03:00 UTC — quiet-tools.repo created with gpgcheck=0 and priority=1. (dnf.log)",
+    "2026-10-13 03:08 UTC — rpm -Va detected S.5...... /usr/local/bin/qp-agent checksum anomaly. (rpm-verify.txt)"
+  ],
+  "correctRootCause": "Repository config allowed unsigned RPM installation (`gpgcheck=0`) from `quiet-tools.repo`, replacing tracked binaries whose `S` (file size) and `5` (digest) diverged under `rpm -Va`.",
+  "detailedTechnicalExplanation": "`rpm -Va` checks packaged file size (`S`), permissions (`M`), and SHA-256 digest (`5`). Enforcing `gpgcheck=1` prevents unsigned payload injection.",
+  "requiredCommands": [
+    "rpm -Va",
+    "dnf repolist",
+    "rpm -qf /path"
+  ],
+  "expectedOutputInterpretation": "`dnf repolist` lists only signed internal repositories with `gpgcheck=1`.",
+  "modelSolution": "Set `enabled=0` + `gpgcheck=1` in `quiet-tools.repo`, `gpgcheck=1` in `vanguard.repo`, and explain Size (`S`) + Digest (`5`) inside `audit/rpm-findings.txt`.",
+  "alternativeValidSolutions": [
+    "Reinstall verified signed packages cleanly with `dnf reinstall`."
+  ],
+  "commonIncorrectApproaches": [
+    "Disabling repo checks without removing `gpgcheck=0` globally in `/etc/dnf/dnf.conf`."
+  ],
+  "securityConsiderations": [
+    "Require `localpkg_gpgcheck=1` and `gpgcheck=1` inside `/etc/dnf/dnf.conf`."
+  ],
+  "rubricKeywords": [
+    "gpgcheck=1",
+    "rpm -Va",
+    "S.5",
+    "dnf",
+    "enabled=0"
+  ],
+  "hintsByLevel": [
+    "Check both `.repo` files under `etc/yum.repos.d/`.",
+    "In `rpm -Va`, `S` = size changed, `5` = digest checksum failed.",
+    "Disable `quiet-tools.repo` (`enabled=0`) and enable `gpgcheck=1`.",
+    "Document the `S` and `5` meanings in `audit/rpm-findings.txt`.",
+    "Update both `.repo` files and write digest/size analysis into `audit/rpm-findings.txt`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 12: Installing and Updating Software with RPM)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Require `localpkg_gpgcheck=1` and `gpgcheck=1` inside `/etc/dnf/dnf.conf`.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c12-disable",
+      "criterion": "security",
+      "label": "Disables unauthorized quiet-tools repo"
+    },
+    {
+      "id": "c12-gpg1",
+      "criterion": "security",
+      "label": "Enforces gpgcheck=1 on approved repo"
+    },
+    {
+      "id": "c12-findings",
+      "criterion": "troubleshooting",
+      "label": "Correctly interprets rpm -V 5 flag (digest mismatch)"
+    }
+  ]
+}

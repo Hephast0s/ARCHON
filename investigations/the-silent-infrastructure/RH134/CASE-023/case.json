@@ -1,0 +1,81 @@
+{
+  "caseNumber": "CASE-023",
+  "id": "tsi-case-023",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 3,
+  "rhUnitTitle": "Scheduling User Tasks",
+  "title": "CASE-023: Persistent Malicious User Crontab & Lingering systemd User Timer",
+  "organizationId": "org-aegis",
+  "department": "Clinical Workstation Ops",
+  "classification": "CONFIDENTIAL // INCIDENT",
+  "incidentDate": "2026-10-24",
+  "severity": "SEV-1",
+  "difficulty": "Medium",
+  "storyArc": "Act IV — Kernel, SELinux & Automation",
+  "previousCaseRefs": [
+    "CASE-013",
+    "CASE-016"
+  ],
+  "domainId": "linux",
+  "skills": [
+    "linux-systemd"
+  ],
+  "subtopics": [
+    "crontab -e/-l",
+    "at / atq",
+    "systemd --user timers",
+    "loginctl linger"
+  ],
+  "labType": "preconfigured",
+  "briefing": "After clearing interactive shells on `aeg-node-03`, a beacon callback continued firing every 5 minutes as unprivileged user `hl7_svc` even while disconnected from SSH.",
+  "organizationContext": "Non-privileged user persistence operates via user crontabs, `at`, and `loginctl enable-linger` + `systemd --user` timers.",
+  "personsOfInterest": [
+    {
+      "name": "Hannah Lindqvist",
+      "role": "Linux Operations Lead",
+      "background": "Audits scheduled persistence.",
+      "involvement": "Found lingering session + user timer triggering beacon."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-24 03:05 UTC",
+      "event": "User cron & ~/.config/systemd/user/beacon.timer executed out-of-band.",
+      "source": "cron-user.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-023-1",
+      "filename": "user-cron.dump",
+      "description": "User crontab and user timer files",
+      "source": "crontab -u hl7_svc -l",
+      "collectedAt": "2026-10-24 03:05 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-023:user-cron.dump"
+    }
+  ],
+  "contradictions": [
+    "Admins ran `systemctl list-timers` (system bus only!) missing `--user` lingering timers enabled via `loginctl enable-linger hl7_svc`."
+  ],
+  "objectives": [
+    "Remove malicious user cron entry and user-level `beacon.timer` artifact, and document `loginctl disable-linger` + `systemctl --user` checks in `audit/user-sched.txt`."
+  ],
+  "tasks": [
+    "Clean `var/spool/cron/hl7_svc` removing `.qp/beacon.sh`.",
+    "Remove `home/hl7_svc/.config/systemd/user/beacon.timer` and document `--user` + `loginctl` audit in `audit/user-sched.txt`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-023",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "crontab -u hl7_svc -l",
+      "systemctl --user list-timers",
+      "loginctl show-user hl7_svc"
+    ]
+  }
+}

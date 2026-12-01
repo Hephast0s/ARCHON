@@ -1,0 +1,69 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-024",
+  "caseId": "tsi-case-024",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 4,
+  "rhUnitTitle": "Scheduling System Tasks",
+  "actualUnderlyingIncident": "Substation historian snapshots purged unexpectedly every 3 hours; investigations uncovered a poisoned `/etc/tmpfiles.d/hist-wipe.conf` cleaning live `/var/lib/historian` buffers combined with a system timer.",
+  "chronologicalReconstruction": [
+    "2026-10-25 06:00 UTC — systemd-tmpfiles-clean.timer wiped historian WAL buffers < 3h. (tmpfiles-audit.txt)"
+  ],
+  "correctRootCause": "A modified `/etc/tmpfiles.d` cleanup rule with `3h` max-age caused `systemd-tmpfiles-clean.timer` to purge live historian data every timer cycle alongside a rogue `/etc/cron.d` curl job.",
+  "detailedTechnicalExplanation": "In `tmpfiles.d`, field 6 controls automatic cleanup age (`3h`); `-` disables time-based purging completely.",
+  "requiredCommands": [
+    "systemd-tmpfiles --clean --dry-run",
+    "ls -la /etc/cron.d /etc/tmpfiles.d",
+    "systemctl list-timers"
+  ],
+  "expectedOutputInterpretation": "`systemd-tmpfiles --clean` skips `/var/lib/historian` safely.",
+  "modelSolution": "Remove `etc/cron.d/qp-exfil` and set `d /var/lib/historian 0750 historian historian -` in `etc/tmpfiles.d/hist-wipe.conf`.",
+  "alternativeValidSolutions": [
+    "Delete `hist-wipe.conf` entirely if directory lifecycle is managed strictly by package RPM."
+  ],
+  "commonIncorrectApproaches": [
+    "Commenting `#` imperfectly or leaving `1d` instead of `-` for live DB state paths."
+  ],
+  "securityConsiderations": [
+    "Never store persistent stateful data inside temp-cleaned paths without `-` age guard."
+  ],
+  "rubricKeywords": [
+    "tmpfiles.d",
+    "cron.d",
+    "systemd-tmpfiles",
+    "OnCalendar",
+    "3h"
+  ],
+  "hintsByLevel": [
+    "Check both `etc/cron.d/qp-exfil` and `etc/tmpfiles.d/hist-wipe.conf`.",
+    "Delete `etc/cron.d/qp-exfil`.",
+    "Notice `3h` at the end of `hist-wipe.conf` wipes files older than 3 hours.",
+    "Replace `0755 root root 3h` with `0750 historian historian -`.",
+    "Remove rogue cron and fix tmpfiles.d hyphen `-` age field."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 4: Scheduling System Tasks)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Never store persistent stateful data inside temp-cleaned paths without `-` age guard.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c24-nocron",
+      "criterion": "security",
+      "label": "Removes unauthorized etc/cron.d/qp-exfil job"
+    },
+    {
+      "id": "c24-no3h",
+      "criterion": "correctness",
+      "label": "Stops 3h historian state wipe in tmpfiles.d"
+    },
+    {
+      "id": "c24-safeage",
+      "criterion": "technicalQuality",
+      "label": "Preserves directory with hyphen (-) disabling auto-purge"
+    }
+  ]
+}

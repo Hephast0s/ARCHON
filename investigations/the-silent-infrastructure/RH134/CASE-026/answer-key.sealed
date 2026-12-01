@@ -1,0 +1,75 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-026",
+  "caseId": "tsi-case-026",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 6,
+  "rhUnitTitle": "Managing Security with SELinux",
+  "actualUnderlyingIncident": "Aegis clinical web node `aeg-web-01` failed security compliance after someone altered mandatory access control configuration following a custom webroot `/srv/clinical_www` nginx permission denial instead of remediating file contexts.",
+  "chronologicalReconstruction": [
+    "2026-10-27 07:10 UTC — Audit log flagged httpd_t read denials against /srv/clinical_www due to context mismatch. (audit.log)"
+  ],
+  "correctRootCause": "Moving web content into `/srv/clinical_www` left files labeled `default_t` (`httpd_t` denied read access). Rather than labeling properly, someone set `SELINUX=disabled`.",
+  "detailedTechnicalExplanation": "Never use `chcon` alone (lost upon filesystem relabel) or `setenforce 0`; persist types with `semanage fcontext -a -t <type>` followed by `restorecon -Rv`.",
+  "requiredCommands": [
+    "getenforce",
+    "ausearch -m AVC",
+    "semanage fcontext -a -t httpd_sys_content_t",
+    "restorecon -Rv"
+  ],
+  "expectedOutputInterpretation": "`ls -Z /srv/clinical_www` shows `httpd_sys_content_t` under `Enforcing`.",
+  "modelSolution": "Set `SELINUX=enforcing` in `etc/selinux/config` and script `semanage fcontext -a -t httpd_sys_content_t \"/srv/clinical_www(/.*)?\"` + `restorecon -Rv /srv/clinical_www`.",
+  "alternativeValidSolutions": [
+    "Check boolean requirements with `getsebool -a | grep httpd` for database network sockets."
+  ],
+  "commonIncorrectApproaches": [
+    "Using non-persistent `chcon` or flipping `/etc/selinux/config` to `permissive`/`disabled`."
+  ],
+  "securityConsiderations": [
+    "Switching from `disabled` back to `enforcing` on live RHEL systems requires `fixfiles -F onboot` relabel on reboot."
+  ],
+  "rubricKeywords": [
+    "SELINUX=enforcing",
+    "semanage fcontext",
+    "restorecon",
+    "httpd_sys_content_t",
+    "AVC"
+  ],
+  "hintsByLevel": [
+    "Check `evidence/audit-avc.log` (`tcontext=...:default_t`).",
+    "Edit `etc/selinux/config` to `SELINUX=enforcing`.",
+    "Never use `setenforce 0`.",
+    "Add `semanage fcontext -a -t httpd_sys_content_t \"/srv/clinical_www(/.*)?\"` and `restorecon -Rv /srv/clinical_www`.",
+    "Complete both files cleanly."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 6: Managing Security with SELinux)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Switching from `disabled` back to `enforcing` on live RHEL systems requires `fixfiles -F onboot` relabel on reboot.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c26-enforcing",
+      "criterion": "security",
+      "label": "Restores SELINUX=enforcing mode"
+    },
+    {
+      "id": "c26-noset0",
+      "criterion": "security",
+      "label": "Never disables enforcing via setenforce 0"
+    },
+    {
+      "id": "c26-semanage",
+      "criterion": "correctness",
+      "label": "Configures persistent fcontext httpd_sys_content_t"
+    },
+    {
+      "id": "c26-restorecon",
+      "criterion": "technicalQuality",
+      "label": "Applies restorecon relabeling cleanly"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-020",
+  "caseId": "tsi-case-020",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 20,
+  "rhUnitTitle": "Comprehensive Review",
+  "actualUnderlyingIncident": "Culmination of RH124: Vanguard telemetry aggregator `van-node-07` went dark after exhibiting four simultaneous failures tied to Project Quiet Pulse: a spoofed bashrc PATH, a UID-0 helper user, a broken systemd relay unit, and an insecure SSH drop-in.",
+  "chronologicalReconstruction": [
+    "2026-10-21 00:12 UTC — van-node-07 alerted offline across all health checks. (alertmanager.json)"
+  ],
+  "correctRootCause": "Combined persistence implanted UID 0 account `ops_pulse`, SSH root drop-in `01-qp-allow.conf`, world-writable secrets, and broken systemd ExecStart path (`203/EXEC`).",
+  "detailedTechnicalExplanation": "Real Linux administration requires auditing identity (`/etc/passwd`), permissions (`0600`), daemons (`systemd`), and network ingress (`sshd_config.d`) holistically.",
+  "requiredCommands": [
+    "awk -F: \"$3==0\"",
+    "chmod 600",
+    "chmod +x",
+    "sshd -T",
+    "systemctl daemon-reload"
+  ],
+  "expectedOutputInterpretation": "All 4 planes verified hardened; Project Quiet Pulse Phase 1 entry points closed.",
+  "modelSolution": "Strip `ops_pulse` UID 0, `chmod 600 secrets/collector.key`, `chmod +x bin/telemetry.sh`, remove `01-qp-allow.conf`, repair `telemetry.service`, and summarize closure.",
+  "alternativeValidSolutions": [
+    "Re-provision golden immutable RHEL 10 image via Kickstart/bootc after forensic evidence lock."
+  ],
+  "commonIncorrectApproaches": [
+    "Restarting systemd service while SSH backdoor drop-in stays open."
+  ],
+  "securityConsiderations": [
+    "Complete full host containment before rotating secret keys."
+  ],
+  "rubricKeywords": [
+    "ops_pulse",
+    "203/EXEC",
+    "01-qp-allow",
+    "0600",
+    "telemetry.service"
+  ],
+  "hintsByLevel": [
+    "Check all four affected components in `evidence/node07-triage.txt`.",
+    "Strip UID 0 from `ops_pulse` and remove `etc/ssh/sshd_config.d/01-qp-allow.conf`.",
+    "Repair `systemd/telemetry.service` and `chmod +x bin/telemetry.sh`.",
+    "Run `chmod 600 secrets/collector.key` and summarize findings in `audit/rh124-closure.md`.",
+    "Verify all checks cleanly before final report submission."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 20: Comprehensive Review)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Complete full host containment before rotating secret keys.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c20-uid",
+      "criterion": "security",
+      "label": "Removes backdoor UID 0 from ops_pulse"
+    },
+    {
+      "id": "c20-perm",
+      "criterion": "security",
+      "label": "Secures collector.key (0600), sets +x on binary, removes SSH drop-in"
+    },
+    {
+      "id": "c20-unit",
+      "criterion": "correctness",
+      "label": "Repairs telemetry.service ExecStart and Restart policy"
+    },
+    {
+      "id": "c20-doc",
+      "criterion": "troubleshooting",
+      "label": "Documents unified RH124 incident findings"
+    }
+  ]
+}

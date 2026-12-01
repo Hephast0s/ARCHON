@@ -1,0 +1,4 @@
+[Container]
+Image=registry.transit.internal/edge:10.0.4
+Volume=/var/edge:/data
+PodmanArgs=--privileged

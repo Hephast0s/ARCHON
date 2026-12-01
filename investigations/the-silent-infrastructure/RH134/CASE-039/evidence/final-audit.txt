@@ -1,0 +1,5 @@
+1. SELINUX=permissive in etc/selinux/config
+2. etc/fstab missing UUID= and _netdev
+3. etc/firewalld/zones/public.xml target="ACCEPT"
+4. containers/edge.container uses --privileged
+5. scripts/close-pulse.sh lacks set -euo pipefail

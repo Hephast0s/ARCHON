@@ -1,0 +1,82 @@
+{
+  "caseNumber": "CASE-038",
+  "id": "tsi-case-038",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 18,
+  "rhUnitTitle": "Working with Image-based Red Hat Enterprise Linux",
+  "title": "CASE-038: Unauthorized bootc Registry Switch & Mutated /usr Drift on Edge Depot",
+  "organizationId": "org-transit",
+  "department": "Image Mode Platform Ops",
+  "classification": "SECRET // BREACH RESPONSE",
+  "incidentDate": "2026-11-08",
+  "severity": "CRITICAL",
+  "difficulty": "Hard",
+  "storyArc": "Act V — Storage, Boot, Containers & Containment",
+  "previousCaseRefs": [
+    "CASE-004",
+    "CASE-037"
+  ],
+  "domainId": "platform-engineering",
+  "skills": [
+    "docker-oci",
+    "k8s-orchestration"
+  ],
+  "subtopics": [
+    "Image Mode RHEL (bootc)",
+    "immutable /usr",
+    "/etc + /var persistence",
+    "bootc status / switch / rollback"
+  ],
+  "labType": "build_from_scratch",
+  "briefing": "Civic Transit RHEL 10 Image Mode (`bootc`) depot edge controller `trn-bootc-01` failed health checks after an unauthorized `bootc switch` staged an unverified unsigned OCI OS image from `shadow.registry/quietpulse:dev`, while an admin tried debugging via direct `dnf install` failing on read-only `/usr`!",
+  "organizationContext": "Image Mode RHEL deploys immutable OCI OS trees (`bootc`) with atomic A/B rollbacks and read-only `/usr`.",
+  "personsOfInterest": [
+    {
+      "name": "Lina Takahashi",
+      "role": "Platform Compliance Officer",
+      "background": "Governs immutable edge trees.",
+      "involvement": "Caught pending staged OS update pointing to unverified external registry."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-11-08 05:10 UTC",
+      "event": "bootc status reported Staged Image: shadow.registry/quietpulse:dev.",
+      "source": "bootc-status.json"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-038-1",
+      "filename": "bootc-status.json",
+      "description": "Captured bootc status JSON",
+      "source": "bootc status --json",
+      "collectedAt": "2026-11-08 05:10 UTC",
+      "format": "json",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-038:bootc-status.json"
+    }
+  ],
+  "contradictions": [
+    "Junior tech ran `dnf install strace` directly on host failing `Read-only file system /usr`, not realizing Image Mode updates belong cleanly inside the `Containerfile` build pipeline!"
+  ],
+  "objectives": [
+    "Author a valid Image Mode `Containerfile` (`FROM registry.transit.internal/rhel10-edge:10.0.4`) AND remediation script `scripts/remediate-bootc.sh` pinning signed internal registry digest/tag (`bootc switch`) + `bootc rollback` readiness without `dnf` hacks inside `/usr`."
+  ],
+  "tasks": [
+    "Create `bootc/Containerfile` installing diagnostic package (`strace`) cleanly at image build time followed by `dnf clean all`.",
+    "Write `scripts/remediate-bootc.sh` using `bootc switch` / `bootc rollback` strictly targeting `registry.transit.internal/rhel10-edge:10.0.4` (no `shadow.registry`)."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-038",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "bootc status",
+      "bootc switch registry.transit.internal/rhel10-edge:10.0.4",
+      "bootc rollback"
+    ]
+  }
+}

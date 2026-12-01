@@ -1,0 +1,3 @@
+Linux sol-edge-01.solaris.internal 6.12.0-55.el10_0.x86_64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux
+Static hostname: sol-edge-01.solaris.internal
+Chassis: vm

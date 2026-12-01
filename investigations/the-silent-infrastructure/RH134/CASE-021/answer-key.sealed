@@ -1,0 +1,69 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-021",
+  "caseId": "tsi-case-021",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 1,
+  "rhUnitTitle": "Shell Scripting and the Command Line",
+  "actualUnderlyingIncident": "Nightly audit export script on `mer-batch-03` skipped unquoted filenames containing spaces and returned exit `0` despite an unhandled copy failure.",
+  "chronologicalReconstruction": [
+    "2026-10-22 02:00 UTC — Archive run exited 0 while failing to back up files with spaces. (batch.log)"
+  ],
+  "correctRootCause": "Parsing `ls` without quoting triggered word splitting on spaces, and omitting `set -euo pipefail` masked failed intermediate commands.",
+  "detailedTechnicalExplanation": "Using safe globs (`for f in staging/*; do ... \"$f\"`) with `set -euo pipefail` guarantees fail-fast behavior on any unhandled error.",
+  "requiredCommands": [
+    "set -euo pipefail",
+    "bash -n",
+    "for f in staging/*"
+  ],
+  "expectedOutputInterpretation": "All files including spaces copy into `archive/` cleanly.",
+  "modelSolution": "#!/usr/bin/env bash\nset -euo pipefail\nmkdir -p archive\nfor f in staging/*; do\n  [ -e \"$f\" ] || continue\n  cp \"$f\" archive/\ndone\n",
+  "alternativeValidSolutions": [
+    "Use `find staging -maxdepth 1 -type f -exec cp {} archive/ +`."
+  ],
+  "commonIncorrectApproaches": [
+    "Leaving unquoted `$f` inside loops."
+  ],
+  "securityConsiderations": [
+    "Never feed `$(ls ...)` into `for` loops; unquoted expansion enables command/path injection."
+  ],
+  "rubricKeywords": [
+    "set -euo pipefail",
+    "word splitting",
+    "glob",
+    "quote",
+    "nullglob"
+  ],
+  "hintsByLevel": [
+    "Look at `staging/batch audit.dat` (notice the space!).",
+    "Iterating `$(ls staging)` splits on whitespace.",
+    "Use `set -euo pipefail` and iterate `staging/*` with `\"$f\"`.",
+    "Verify with `bash scripts/export-audit.sh`.",
+    "Rewrite `scripts/export-audit.sh` safely using `set -euo pipefail` and quoted `\"$f\"`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 1: Shell Scripting and the Command Line)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Never feed `$(ls ...)` into `for` loops; unquoted expansion enables command/path injection.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c21-strict",
+      "criterion": "technicalQuality",
+      "label": "Enables set -euo pipefail"
+    },
+    {
+      "id": "c21-quote",
+      "criterion": "security",
+      "label": "Replaces unsafe $(ls ...) parsing with safe glob"
+    },
+    {
+      "id": "c21-run",
+      "criterion": "correctness",
+      "label": "Copies spaced filenames safely without word-splitting errors"
+    }
+  ]
+}

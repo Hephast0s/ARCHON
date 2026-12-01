@@ -1,0 +1,64 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-025",
+  "caseId": "tsi-case-025",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 5,
+  "rhUnitTitle": "Analyzing and Storing Logs",
+  "actualUnderlyingIncident": "After a suspicious reboot of `mer-auth-01`, security responders found ZERO historical journal logs before reboot (`--list-boots` returned 1 boot only!) and broken remote SIEM syslog forwarding.",
+  "chronologicalReconstruction": [
+    "2026-10-26 02:00 UTC — journald.conf switched to Storage=volatile prior to planned reboot. (config-diff.txt)"
+  ],
+  "correctRootCause": "Setting `Storage=volatile` kept systemd journals exclusively in tmpfs RAM (`/run/log/journal`), wiping reboot forensic history cleanly while remote `rsyslog` forwarding was commented out.",
+  "detailedTechnicalExplanation": "Persistent journald (`Storage=persistent` + `/var/log/journal`) combined with remote TCP (`@@host:port`) SIEM shipping guarantees forensic log survival across reboots and root compromises.",
+  "requiredCommands": [
+    "journalctl --list-boots",
+    "journalctl -p err -b -1",
+    "timedatectl status"
+  ],
+  "expectedOutputInterpretation": "`journalctl --list-boots` tracks persistent historical reboots on disk.",
+  "modelSolution": "Set `Storage=persistent` + `Compress=yes` in `etc/systemd/journald.conf` and uncomment `*.* @@siem.meridian.internal:6514` in `etc/rsyslog.d/90-siem.conf`.",
+  "alternativeValidSolutions": [
+    "Verify active boot logs via `journalctl --flush` cleanly on live hosts."
+  ],
+  "commonIncorrectApproaches": [
+    "Using single `@` (lossy UDP) instead of `@@` (reliable TCP) syslog forwarding syntax."
+  ],
+  "securityConsiderations": [
+    "Synchronize clocks via `chronyc sources` so multi-host timelines align to the millisecond."
+  ],
+  "rubricKeywords": [
+    "Storage=persistent",
+    "journald.conf",
+    "rsyslog",
+    "@@siem",
+    "volatile"
+  ],
+  "hintsByLevel": [
+    "Check `etc/systemd/journald.conf`.",
+    "Notice `Storage=volatile` drops logs on every reboot.",
+    "Set `Storage=persistent` and `Compress=yes`.",
+    "Uncomment `*.* @@siem.meridian.internal:6514` in `etc/rsyslog.d/90-siem.conf`.",
+    "Save both configs cleanly."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 5: Analyzing and Storing Logs)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Synchronize clocks via `chronyc sources` so multi-host timelines align to the millisecond.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c25-persist",
+      "criterion": "correctness",
+      "label": "Configures Storage=persistent in journald.conf"
+    },
+    {
+      "id": "c25-siem",
+      "criterion": "security",
+      "label": "Enables remote TCP SIEM forwarding rule"
+    }
+  ]
+}

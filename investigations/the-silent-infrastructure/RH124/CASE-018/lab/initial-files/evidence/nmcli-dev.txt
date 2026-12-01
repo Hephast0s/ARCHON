@@ -1,0 +1,2 @@
+ot-core    eth0   10.50.0.10/24 gw 10.50.0.1 metric 100
+rogue-dhcp ens224 DHCP default gw 172.16.99.1 metric 50

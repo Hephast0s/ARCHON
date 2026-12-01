@@ -1,0 +1,82 @@
+{
+  "caseNumber": "CASE-027",
+  "id": "tsi-case-027",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 7,
+  "rhUnitTitle": "Archiving Files",
+  "title": "CASE-027: Truncated Backup Tarball Missing Extended ACLs & Absolute Path Hazard",
+  "organizationId": "org-transit",
+  "department": "Depot Disaster Recovery",
+  "classification": "RESTRICTED // INTERNAL OPS",
+  "incidentDate": "2026-10-28",
+  "severity": "SEV-2",
+  "difficulty": "Medium",
+  "storyArc": "Act IV — Kernel, SELinux & Automation",
+  "previousCaseRefs": [
+    "CASE-011",
+    "CASE-026"
+  ],
+  "domainId": "linux",
+  "skills": [
+    "bash-scripting",
+    "db-backup-dr"
+  ],
+  "subtopics": [
+    "tar -czf/-xzf",
+    "--xattrs / --acls",
+    "gzip/bzip2/xz compression",
+    "relative path safety"
+  ],
+  "labType": "hybrid",
+  "briefing": "Civic Transit backup restoration test stripped SELinux contexts/ACLs from `/srv/tariffs` and used leading `/` (`tar -czf backup.tar.gz /srv/tariffs`) risking live host overwrite on extract.",
+  "organizationContext": "Enterprise Linux backups preserve POSIX ACLs & SELinux xattrs cleanly.",
+  "personsOfInterest": [
+    {
+      "name": "Lina Takahashi",
+      "role": "Platform Compliance Officer",
+      "background": "Tests DR archives.",
+      "involvement": "Identified missing `--xattrs`/`--acls` flags and leading-slash archive members."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-28 04:00 UTC",
+      "event": "Restored tariff folder lost SELinux labels triggering startup failures.",
+      "source": "restore-test.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-027-1",
+      "filename": "tar-audit.txt",
+      "description": "tar tvf listing showing unsafe paths",
+      "source": "tar -tvf tariff.tar.gz",
+      "collectedAt": "2026-10-28 04:00 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-027:tar-audit.txt"
+    }
+  ],
+  "contradictions": [
+    "Backup exited 0 cleanly, yet restoration failed security verification because `--xattrs --acls` were omitted."
+  ],
+  "objectives": [
+    "Fix `scripts/archive-tariffs.sh` to create a valid compressed tarball `backups/tariffs.tar.gz` preserving extended attributes (`--xattrs`) from relative workspace directory without leading `/`."
+  ],
+  "tasks": [
+    "Inspect `scripts/archive-tariffs.sh`.",
+    "Update command to `tar --xattrs -czf backups/tariffs.tar.gz -C staging .` and run it so `backups/tariffs.tar.gz` exists cleanly."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-027",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "tar --xattrs --acls -czf",
+      "tar -tf",
+      "bash scripts/archive-tariffs.sh"
+    ]
+  }
+}

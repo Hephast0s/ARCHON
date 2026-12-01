@@ -1,0 +1,64 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-011",
+  "caseId": "tsi-case-011",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 11,
+  "rhUnitTitle": "Controlling Access to Files",
+  "actualUnderlyingIncident": "Security audit on Meridian vault server `mer-hsm-02` discovered `secrets/hsm.key` readable via `0644` and a custom diagnostic helper `bin/netdiag` carrying unexpected `4777` setuid+world-writable permissions.",
+  "chronologicalReconstruction": [
+    "2026-10-12 05:00 UTC — find / -perm -4000 surfaced /opt/meridian/bin/netdiag mode 4777. (cis-audit.txt)"
+  ],
+  "correctRootCause": "A setuid-capable world-writable helper (`4777`) combined with `0644` key permissions exposed root/service escalation and secret disclosure.",
+  "detailedTechnicalExplanation": "Special permissions (`4xxx` setuid) combined with `o+w` (`7`) create trivial local privilege escalation; private keys must strip group/other permissions (`0600`/`0400`).",
+  "requiredCommands": [
+    "chmod 600 secrets/hsm.key",
+    "chmod 0750 bin/netdiag",
+    "find . -perm -4000"
+  ],
+  "expectedOutputInterpretation": "`stat -c \"%a %n\"` reports `600 secrets/hsm.key` and `750 bin/netdiag`.",
+  "modelSolution": "Run `chmod 600 secrets/hsm.key && chmod 0750 bin/netdiag`.",
+  "alternativeValidSolutions": [
+    "Apply `chmod go-rwx secrets/hsm.key && chmod u-s,o-w bin/netdiag`."
+  ],
+  "commonIncorrectApproaches": [
+    "Leaving `g+r` or setuid bit active on shell scripts."
+  ],
+  "securityConsiderations": [
+    "Regularly scan with `find / -xdev \\( -perm -4000 -o -perm -2000 \\) -ls`."
+  ],
+  "rubricKeywords": [
+    "chmod",
+    "setuid",
+    "0600",
+    "secrets/hsm.key",
+    "world-writable"
+  ],
+  "hintsByLevel": [
+    "Check current modes using `ls -la secrets/ bin/`.",
+    "Private key files must not allow group/world read.",
+    "Strip setuid and world-writable flags from `bin/netdiag`.",
+    "Run `chmod 600 secrets/hsm.key && chmod 750 bin/netdiag`.",
+    "Lock `secrets/hsm.key` to `0600` and `bin/netdiag` to `0750`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 11: Controlling Access to Files)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Regularly scan with `find / -xdev \\( -perm -4000 -o -perm -2000 \\) -ls`.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c11-key",
+      "criterion": "security",
+      "label": "secrets/hsm.key restricted to 0600 or 0400"
+    },
+    {
+      "id": "c11-bin",
+      "criterion": "security",
+      "label": "Strips setuid and world-write from bin/netdiag"
+    }
+  ]
+}

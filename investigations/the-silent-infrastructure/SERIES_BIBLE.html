@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>SERIES BIBLE — THE SILENT INFRASTRUCTURE</title>
+  <style>
+    @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+      padding: 24px 32px;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+    .doc-shell { max-width: 900px; margin: 0 auto; }
+    .classified-banner {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 3px solid #0284c7;
+    }
+    .cover-box {
+      border: 1.5px solid #1e293b;
+      background: #f8fafc;
+      padding: 22px 24px;
+      margin: 18px 0 24px 0;
+      page-break-after: auto;
+    }
+    .cover-kicker {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: #0369a1;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+    h1 {
+      font-size: 22px;
+      line-height: 1.25;
+      margin: 8px 0 14px 0;
+      color: #020617;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 10px;
+    }
+    h2 {
+      font-size: 15px;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-left: 4px solid #0284c7;
+      padding-left: 10px;
+      margin: 22px 0 10px 0;
+      page-break-after: avoid;
+    }
+    h3 { font-size: 13.5px; color: #1e293b; margin: 14px 0 6px 0; page-break-after: avoid; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 18px;
+      font-size: 12px;
+    }
+    .meta-row strong { color: #334155; display: inline-block; min-width: 145px; }
+    .notice-box {
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 12px;
+      color: #0c4a6e;
+    }
+    .warn-box {
+      border: 1px solid #fed7aa;
+      background: #fff7ed;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 12px;
+      color: #9a3412;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px 0;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 4px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0 14px 0;
+      page-break-inside: avoid;
+    }
+    .card {
+      border: 1px solid #cbd5e1;
+      padding: 12px 14px;
+      margin: 10px 0;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+    .write-box {
+      border: 1px dashed #64748b;
+      min-height: 68px;
+      padding: 8px 10px;
+      margin: 6px 0 14px 0;
+      color: #64748b;
+      font-size: 11px;
+    }
+    ul, ol { margin: 6px 0 12px 20px; padding: 0; }
+    li { margin: 4px 0; }
+    .footer-seal {
+      margin-top: 28px;
+      padding-top: 10px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 11px;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+    }
+    @media print {
+      body { padding: 0; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-shell">
+    <div class="classified-banner">
+      <span>SERIES BIBLE &amp; NARRATIVE ARCHITECTURE</span>
+      <span>THE SILENT INFRASTRUCTURE // ARCHON</span>
+    </div>
+    <h1>THE SILENT INFRASTRUCTURE — Series Bible</h1>
+
+    <h2>1. Main Premise & Central Mystery</h2>
+    <p>Across five interconnected institutions—<strong>Vanguard Core Systems</strong>, <strong>Solaris Grid Power</strong>, <strong>Civic Transit Network</strong>, <strong>Aegis Health Grid</strong>, and <strong>Meridian Clearing Bank</strong>—seemingly unrelated Linux administration incidents begin forming an unsettling pattern: subtle persistence hooks, drifted boot targets, hijacked systemd timers, SELinux mislabelings, unverified OCI containers, and tampered Kickstart/bootc artifacts.</p>
+    <p>Over 39 progressive investigations spanning every RH124 and RH134 discipline, the operator reconstructs how an unmonitored automation contractor chain ("ZeroTrace Provisioning") left dormant infrastructure defects across regional data centers and SCADA gateways.</p>
+
+    <h2>2. Recurring Organizations & Universe</h2>
+    <table>
+      <thead><tr><th>Organization ID</th><th>Institution</th><th>Industry</th><th>Operational Role in Series</th></tr></thead>
+      <tbody>
+        <tr>
+            <td><code>org-vanguard</code></td>
+            <td><strong>Vanguard Core Systems</strong></td>
+            <td>Cloud &amp; Platform Infrastructure</td>
+            <td>Multi-region control plane &amp; enterprise RHEL telemetry backbone.</td>
+          </tr><tr>
+            <td><code>org-meridian</code></td>
+            <td><strong>Meridian Clearing Bank</strong></td>
+            <td>Financial Clearing &amp; Payments</td>
+            <td>Interbank settlement ledger operating under strict PCI-DSS &amp; audit continuity.</td>
+          </tr><tr>
+            <td><code>org-aegis</code></td>
+            <td><strong>Aegis Health Grid</strong></td>
+            <td>Healthcare Systems &amp; Clinical Data</td>
+            <td>Hospital HL7 clinical telemetry synchronization running RHEL 9/10 edge nodes.</td>
+          </tr><tr>
+            <td><code>org-solaris</code></td>
+            <td><strong>Solaris Grid Power</strong></td>
+            <td>Critical Energy Telemetry &amp; SCADA Control</td>
+            <td>Substation telemetry collectors &amp; OT historian relays on RHEL 10.</td>
+          </tr><tr>
+            <td><code>org-transit</code></td>
+            <td><strong>Civic Transit Network</strong></td>
+            <td>Metropolitan Rail Signaling &amp; Ticketing</td>
+            <td>Rail depot image-mode controllers, tariff stores, and hardened bastions.</td>
+          </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Recurring Personnel Across Case Files</h2>
+    <ul>
+      <li><strong>Viktor Koval</strong> (Grid Systems Architect, Solaris Grid Power) — Oversees SCADA edge transitions; his workstation signatures appear in early boot and subscription anomalies (Cases 001–009).</li>
+      <li><strong>Rania Haddad</strong> (Lead Linux OT Engineer, Solaris Grid Power) — First responder escalating systemd, process, RPM, and SELinux drift across substation hosts.</li>
+      <li><strong>David Okafor</strong> (Depot Operations Lead, Civic Transit Network) — Manages rail depot RHEL terminals, storage arrays, and bootc immutable deployments.</li>
+      <li><strong>Lina Takahashi</strong> (Platform Compliance Officer, Civic Transit Network) — Audits SSH bastions, firewall rules, and Podman container provenance.</li>
+      <li><strong>Hannah Lindqvist &amp; Dr. Omar Farouk</strong> (Aegis Health Grid) — Clinical telemetry node reliability &amp; encrypted archive integrity.</li>
+      <li><strong>Elena Rostova &amp; Tariq Mansour</strong> (Vanguard Core Systems) &amp; <strong>Marcus Chen &amp; Samira Haddad</strong> (Meridian Clearing Bank) — Connect the enterprise cloud control plane and settlement databases to the Linux edge investigations.</li>
+    </ul>
+
+    <h2>4. Narrative & Technical Consistency Rules</h2>
+    <ul>
+      <li>Every narrative clue must trace back to a real Linux system artifact (unit files, auditd AVC logs, <code>/etc/fstab</code>, <code>ss</code> sockets, RPM databases, LVM metadata, boot targets, Podman Containerfiles, or bootc definitions).</li>
+      <li>No implausible Hollywood puzzles: all attacks and misconfigurations mimic genuine enterprise outages and forensic supply-chain patterns.</li>
+      <li>All RH124 cases (001–020) establish foundational operational hygiene and network/service visibility; RH134 cases (021–039) escalate into regex forensics, scheduling persistence, SELinux confinement, LVM/boot recovery, rootless containers, and image-mode immutable fleets culminating in CASE-039.</li>
+      <li>Sealed answer keys remain isolated in per-case <code>answer-key.sealed</code> files and are strictly excluded from investigator downloads and public APIs.</li>
+    </ul>
+
+    <h2>5. Series Arc Milestones & Chronology</h2>
+    <table>
+      <thead><tr><th>Phase</th><th>Cases</th><th>Arc Focus</th><th>Climax / Revelation</th></tr></thead>
+      <tbody>
+        <tr><td>Act I: Surface Signals</td><td>CASE-001 .. CASE-010</td><td>Local shells, docs, Lightspeed checks, FS hierarchy, user/group drift</td><td>Unregistered edge collectors and concealed service accounts uncovered at Solaris Grid.</td></tr>
+        <tr><td>Act II: Runtime &amp; Network</td><td>CASE-011 .. CASE-020</td><td>RPM/Flatpak provenance, removable media, processes, systemd, NetworkManager, hardened SSH</td><td>Backdoored RPM metadata &amp; unauthorized SSH forwarding bridge exposed in RH124 Capstone (CASE-020).</td></tr>
+        <tr><td>Act III: Automation &amp; Confinement</td><td>CASE-021 .. CASE-030</td><td>Regex, cron/systemd timers, journald/rsyslog, SELinux, archives, tuning, LVM storage</td><td>Staged persistent timers writing covert exfil bundles inside compressed backups defeated via SELinux confinement.</td></tr>
+        <tr><td>Act IV: Core Boot &amp; Immutable Fleet</td><td>CASE-031 .. CASE-039</td><td>Boot/GRUB recovery, superuser rescue, firewalld zones, NFSv4, Kickstart, Podman, Image Mode RHEL</td><td>Full fleet recovery across Solaris, Transit, Aegis, Meridian &amp; Vanguard culminating in RH134 Comprehensive Review (CASE-039).</td></tr>
+      </tbody>
+    </table>
+
+    <h2>6. Complete Unit-to-Case Reveal Map</h2>
+    <p>Total mapped cases: <strong>39</strong> (20 RH124 + 19 RH134). All official course units preserved 1:1 without merging or omission.</p>
+  </div>
+</body>
+</html>

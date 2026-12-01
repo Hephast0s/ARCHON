@@ -1,0 +1,84 @@
+{
+  "caseNumber": "CASE-026",
+  "id": "tsi-case-026",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 6,
+  "rhUnitTitle": "Managing Security with SELinux",
+  "title": "CASE-026: Disabled Enforcing Mode & Mislabeled HTTPD Context Exposing Aegis Staging",
+  "organizationId": "org-aegis",
+  "department": "Aegis Mandatory Access Control",
+  "classification": "SECRET // BREACH RESPONSE",
+  "incidentDate": "2026-10-27",
+  "severity": "CRITICAL",
+  "difficulty": "Hard",
+  "storyArc": "Act IV — Kernel, SELinux & Automation",
+  "previousCaseRefs": [
+    "CASE-016",
+    "CASE-025"
+  ],
+  "domainId": "devsecops",
+  "skills": [
+    "sys-firewall"
+  ],
+  "subtopics": [
+    "SELINUX=enforcing",
+    "getenforce",
+    "semanage fcontext",
+    "restorecon",
+    "ausearch AVC"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Aegis clinical web node `aeg-web-01` failed security compliance after someone altered mandatory access control configuration following a custom webroot `/srv/clinical_www` nginx permission denial instead of remediating file contexts.",
+  "organizationContext": "RHEL 10 mandates enforcing Mandatory Access Control policy and persistent targeted file contexts.",
+  "personsOfInterest": [
+    {
+      "name": "Dr. Omar Farouk",
+      "role": "Clinical Systems Director",
+      "background": "Rejects disabling MAC controls.",
+      "involvement": "Ordered immediate restoration of enforcing policy and persistent custom webroot labeling."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-27 07:10 UTC",
+      "event": "Audit log flagged httpd_t read denials against /srv/clinical_www due to context mismatch.",
+      "source": "audit.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-026-1",
+      "filename": "audit-avc.log",
+      "description": "ausearch AVC denial snippet",
+      "source": "ausearch -m AVC",
+      "collectedAt": "2026-10-27 07:10 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-026:audit-avc.log"
+    }
+  ],
+  "contradictions": [
+    "Junior admin claimed httpd binary lacked Linux DAC `chmod` permissions (`0644` was already set!); analyze `evidence/audit-avc.log` `tcontext` carefully."
+  ],
+  "objectives": [
+    "Audit `etc/selinux/config` and `evidence/audit-avc.log` to determine why nginx read access failed under enforcing policy.",
+    "Author `scripts/fix-selinux-labels.sh` to enforce persistent file-context labeling across relabels without bypassing enforcing mode."
+  ],
+  "tasks": [
+    "Inspect `etc/selinux/config` and restore mandatory access control enforcement.",
+    "Update `scripts/fix-selinux-labels.sh` so `/srv/clinical_www` persistently inherits the required web-content label across filesystem relabels."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-026",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "getenforce",
+      "ausearch -m AVC",
+      "semanage fcontext -a -t httpd_sys_content_t",
+      "restorecon -Rv"
+    ]
+  }
+}

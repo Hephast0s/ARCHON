@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-003 (RH124 Unit 3)
+Institution: Aegis Health Grid
+Incident Date: 2026-10-04
+Classification: RESTRICTED // INTERNAL OPS
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-003-1 | evidence/manpath.dump | 2026-10-04 09:15 UTC | sha256:01c09ce4c5a05fe3e31e2b44ad488c33dad2d37179969b26a1b118e08b3bd3fd

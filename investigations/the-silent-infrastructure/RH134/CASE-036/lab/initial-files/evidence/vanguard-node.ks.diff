@@ -1,0 +1,3 @@
+rootpw --plaintext Winter2026!
+selinux --disabled
+firewall --disabled

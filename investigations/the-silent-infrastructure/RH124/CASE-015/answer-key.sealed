@@ -1,0 +1,69 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-015",
+  "caseId": "tsi-case-015",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 15,
+  "rhUnitTitle": "Monitoring and Managing Linux Processes",
+  "actualUnderlyingIncident": "CPU load average on Vanguard node `van-worker-08` climbed past `42.0` on 4 vCPUs, starving API latency while `ps aux` displayed thousands of `<defunct>` zombie children and a hidden Python process named `[kworker_sync]`.",
+  "chronologicalReconstruction": [
+    "2026-10-16 09:10 UTC — Load average jumped from 0.8 to 42.3; zombie count hit 1,400. (top-snapshot.txt)"
+  ],
+  "correctRootCause": "A rogue script at priority `-20` (`/tmp/.qp/scan.py`, PID 4102) masqueraded as `[kworker_sync]` in process title while failing to call `wait()` on child processes, flooding the process table with zombies.",
+  "detailedTechnicalExplanation": "Zombies (`STAT Z`) are already dead and only hold a process table slot until their parent calls `wait()` or terminates cleanly (adopting children to PID 1 for reaping). Notice `[kworker]` with `PPID 1` and `/usr/bin/python3` reveals user-space masquerading.",
+  "requiredCommands": [
+    "ps -eo pid,ppid,ni,stat,pcpu,args",
+    "kill -TERM 4102",
+    "pgrep -f qp/scan.py"
+  ],
+  "expectedOutputInterpretation": "Terminating PPID 4102 allows systemd PID 1 to reap all orphaned zombies immediately.",
+  "modelSolution": "Document PPID `4102`, explain zombie (`Z`) parent-reap semantics (`wait()`), and terminate parent PPID cleanly using `kill -TERM 4102` (followed by `-KILL` only if unresponsive).",
+  "alternativeValidSolutions": [
+    "Inspect `/proc/4102/exe` symlink to reveal genuine binary path behind `argv[0]` masquerade."
+  ],
+  "commonIncorrectApproaches": [
+    "Running `kill -9` directly on `<defunct>` zombie PIDs."
+  ],
+  "securityConsiderations": [
+    "Real kernel threads have `PPID 2` (`kthreadd`) and empty `/proc/<pid>/cmdline` / `exe`."
+  ],
+  "rubricKeywords": [
+    "4102",
+    "zombie",
+    "PPID",
+    "kworker_sync",
+    "SIGTERM"
+  ],
+  "hintsByLevel": [
+    "Check PPID column of PID 4118 (`sh <defunct>`).",
+    "Why does PID 4102 have nice value `-20` and command `/usr/bin/python3`?",
+    "Zombies ignore SIGKILL because they already exited.",
+    "Document PPID `4102`, parent cleanup via `kill`, and zombie reaping in `runbooks/proc-triage.md`.",
+    "Fill in `4102`, parent reaping explanation, and `SIGTERM` / `kill` workflow in `runbooks/proc-triage.md`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 15: Monitoring and Managing Linux Processes)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Real kernel threads have `PPID 2` (`kthreadd`) and empty `/proc/<pid>/cmdline` / `exe`.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c15-ppid",
+      "criterion": "troubleshooting",
+      "label": "Identifies malicious parent PPID 4102"
+    },
+    {
+      "id": "c15-zombie",
+      "criterion": "technicalQuality",
+      "label": "Explains why killing Z state directly fails and parent reaping is needed"
+    },
+    {
+      "id": "c15-term",
+      "criterion": "correctness",
+      "label": "Documents clean signal termination workflow"
+    }
+  ]
+}

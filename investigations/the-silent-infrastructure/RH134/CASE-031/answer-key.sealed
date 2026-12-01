@@ -1,0 +1,69 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-031",
+  "caseId": "tsi-case-031",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 11,
+  "rhUnitTitle": "Managing Storage with Logical Volume Manager",
+  "actualUnderlyingIncident": "After a technician expanded LV `/dev/vg_ledger/lv_pgdata` by `+50G` via `lvextend`, `df -h` still showed 100% disk full on PostgreSQL WAL mount, and a panicking operator prepared to run `mkfs.xfs`!",
+  "chronologicalReconstruction": [
+    "2026-11-01 09:05 UTC — lvs showed 150G LV size while df -h remained stuck at 100G. (lvs-df.txt)"
+  ],
+  "correctRootCause": "Calling `lvextend` without `-r` grew only the underlying LVM block device; the mounted XFS superblock stayed at 100G until grown online via `xfs_growfs` (or `lvextend -r`).",
+  "detailedTechnicalExplanation": "XFS expands online cleanly via `xfs_growfs <mountpoint>` (ext4 uses `resize2fs`). Using `lvextend -r` handles filesystem expansion automatically across both.",
+  "requiredCommands": [
+    "lvextend -r -L +50G /dev/vg_ledger/lv_pgdata",
+    "xfs_growfs /var/lib/pgsql",
+    "vgs / lvs"
+  ],
+  "expectedOutputInterpretation": "`df -h /var/lib/pgsql` expands immediately online to `150G` with zero downtime.",
+  "modelSolution": "#!/usr/bin/env bash\nset -euo pipefail\nlvextend -r -L +50G /dev/vg_ledger/lv_pgdata\nxfs_growfs /var/lib/pgsql\n",
+  "alternativeValidSolutions": [
+    "Check free VG extents with `vgs` and add physical disk with `pvcreate && vgextend` first if needed."
+  ],
+  "commonIncorrectApproaches": [
+    "Running `mkfs.xfs -f` over live LV volume (total data destruction) or running `resize2fs` on XFS."
+  ],
+  "securityConsiderations": [
+    "Snap backups prior to partition/VG restructuring whenever storage capacity permits."
+  ],
+  "rubricKeywords": [
+    "lvextend -r",
+    "xfs_growfs",
+    "LVM",
+    "vg_ledger",
+    "online"
+  ],
+  "hintsByLevel": [
+    "Check `evidence/lvs-df.txt` (`LSize 150g` vs `df 100G`).",
+    "Why did `df -h` stay 100G? Because `lvextend` omitted `-r`!",
+    "Never use `mkfs` on populated partitions.",
+    "Use `lvextend -r` and/or `xfs_growfs /var/lib/pgsql` in `scripts/expand-lvm-safe.sh`.",
+    "Verify syntax with `bash -n scripts/expand-lvm-safe.sh`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 11: Managing Storage with Logical Volume Manager)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Snap backups prior to partition/VG restructuring whenever storage capacity permits.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c31-nomkfs",
+      "criterion": "security",
+      "label": "Strictly avoids destructive mkfs reformat"
+    },
+    {
+      "id": "c31-resize",
+      "criterion": "correctness",
+      "label": "Resizes XFS filesystem online via lvextend -r or xfs_growfs"
+    },
+    {
+      "id": "c31-syntax",
+      "criterion": "technicalQuality",
+      "label": "Script passes bash -n syntax validation"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+LV: lv_pgdata VG: vg_ledger LSize: 150.00g
+df -h /var/lib/pgsql: Size 100G Used 100G Avail 0% 100%

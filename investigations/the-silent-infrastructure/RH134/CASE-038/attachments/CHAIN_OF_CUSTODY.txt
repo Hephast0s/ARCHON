@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-038 (RH134 Unit 18)
+Institution: Civic Transit Network
+Incident Date: 2026-11-08
+Classification: SECRET // BREACH RESPONSE
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-038-1 | evidence/bootc-status.json | 2026-11-08 05:10 UTC | sha256:f050085ab19671418569243d2cf6610b592a6b0b43385b91a40fc5b4aac05485

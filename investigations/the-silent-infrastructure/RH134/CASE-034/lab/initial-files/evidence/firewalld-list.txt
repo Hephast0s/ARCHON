@@ -1,0 +1,3 @@
+trusted (active)
+  interfaces: eth0
+  target: ACCEPT

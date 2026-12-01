@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-014 (RH124 Unit 14)
+Institution: Solaris Grid Power
+Incident Date: 2026-10-15
+Classification: CONFIDENTIAL // INCIDENT
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-014-1 | evidence/dmesg-usb.log | 2026-10-15 14:12 UTC | sha256:1fcdfb01b4053e3ba5bbcce0ae60db8f0e3543eb2fe3c378e06d45e30e541a5d

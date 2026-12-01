@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-030 (RH134 Unit 10)
+Institution: Aegis Health Grid
+Incident Date: 2026-10-31
+Classification: CONFIDENTIAL // INCIDENT
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-030-1 | evidence/blkid.dump | 2026-10-31 05:00 UTC | sha256:cba9577533fa0cc3594f03d3809267778169a488ad04b6627bf9eb985af86d39

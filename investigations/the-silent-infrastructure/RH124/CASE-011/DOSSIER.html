@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>CASE-011: World-Writable Setuid Trap &amp; Permissive FACL on Clearing Vault Keys — THE SILENT INFRASTRUCTURE</title>
+  <style>
+    @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+      padding: 24px 32px;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+    .doc-shell { max-width: 900px; margin: 0 auto; }
+    .classified-banner {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 3px solid #0284c7;
+    }
+    .cover-box {
+      border: 1.5px solid #1e293b;
+      background: #f8fafc;
+      padding: 22px 24px;
+      margin: 18px 0 24px 0;
+      page-break-after: auto;
+    }
+    .cover-kicker {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: #0369a1;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+    h1 {
+      font-size: 22px;
+      line-height: 1.25;
+      margin: 8px 0 14px 0;
+      color: #020617;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 10px;
+    }
+    h2 {
+      font-size: 15px;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-left: 4px solid #0284c7;
+      padding-left: 10px;
+      margin: 22px 0 10px 0;
+      page-break-after: avoid;
+    }
+    h3 { font-size: 13.5px; color: #1e293b; margin: 14px 0 6px 0; page-break-after: avoid; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 18px;
+      font-size: 12px;
+    }
+    .meta-row strong { color: #334155; display: inline-block; min-width: 145px; }
+    .notice-box {
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 12px;
+      color: #0c4a6e;
+    }
+    .warn-box {
+      border: 1px solid #fed7aa;
+      background: #fff7ed;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 12px;
+      color: #9a3412;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px 0;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 4px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0 14px 0;
+      page-break-inside: avoid;
+    }
+    .card {
+      border: 1px solid #cbd5e1;
+      padding: 12px 14px;
+      margin: 10px 0;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+    .write-box {
+      border: 1px dashed #64748b;
+      min-height: 68px;
+      padding: 8px 10px;
+      margin: 6px 0 14px 0;
+      color: #64748b;
+      font-size: 11px;
+    }
+    ul, ol { margin: 6px 0 12px 20px; padding: 0; }
+    li { margin: 4px 0; }
+    .footer-seal {
+      margin-top: 28px;
+      padding-top: 10px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 11px;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+    }
+    @media print {
+      body { padding: 0; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-shell">
+    <div class="classified-banner">
+      <span>THE SILENT INFRASTRUCTURE // RH124 UNIT 11</span>
+      <span>SECRET // BREACH RESPONSE</span>
+    </div>
+
+    <!-- SECTION 1: CLASSIFIED COVER -->
+    <div class="cover-box">
+      <div class="cover-kicker">INVESTIGATION DOSSIER · ARCHON FORENSIC OPERATIONS DIVISION</div>
+      <h1>CASE-011: World-Writable Setuid Trap &amp; Permissive FACL on Clearing Vault Keys</h1>
+      <div class="meta-grid">
+        <div class="meta-row"><strong>Series Name:</strong> THE SILENT INFRASTRUCTURE</div>
+        <div class="meta-row"><strong>Case Number:</strong> CASE-011 (tsi-case-011)</div>
+        <div class="meta-row"><strong>Official Basis:</strong> RH124 Unit 11: Controlling Access to Files</div>
+        <div class="meta-row"><strong>Difficulty / Severity:</strong> Medium · CRITICAL</div>
+        <div class="meta-row"><strong>Institution:</strong> Meridian Clearing Bank</div>
+        <div class="meta-row"><strong>Department:</strong> Cryptographic Key Store</div>
+        <div class="meta-row"><strong>Case Status:</strong> ACTIVE INVESTIGATION (OPEN)</div>
+        <div class="meta-row"><strong>Assigned Investigator:</strong> Owner Operator (Lead Responder)</div>
+        <div class="meta-row"><strong>Incident Date:</strong> 2026-10-12</div>
+        <div class="meta-row"><strong>Document Version:</strong> v1.0.0 · Verified RHEL 10 Basis</div>
+      </div>
+      <div class="notice-box" style="margin-bottom:0;margin-top:12px;">
+        <strong>Story Arc & Continuity:</strong> Act II — Config Tampering
+        <br/><strong>Cross-Case References:</strong> CASE-007, CASE-010
+      </div>
+    </div>
+
+    <!-- SECTION 2: INCIDENT BRIEFING -->
+    <h2>2. Incident Briefing</h2>
+    <p>Security audit on Meridian vault server `mer-hsm-02` discovered `secrets/hsm.key` readable via `0644` and a custom diagnostic helper `bin/netdiag` carrying unexpected `4777` setuid+world-writable permissions.</p>
+    <p><strong>Primary Investigation Domain:</strong> devsecops · <strong>Core Skills:</strong> iam-secrets</p>
+
+    <!-- SECTION 3: ORGANIZATION PROFILE -->
+    <h2>3. Organization Profile</h2>
+    <div class="card">
+      <p><strong>Institution:</strong> Meridian Clearing Bank (Financial Clearing &amp; Payments)</p>
+      <p><strong>Sector Mandate:</strong> Interbank settlement ledger operating under strict PCI-DSS &amp; audit continuity.</p>
+      <p><strong>Operational Environment Context:</strong> HSM token key material requires strict `0400` or `0600` owner-only access.</p>
+    </div>
+
+    <!-- SECTION 4: PERSONS OF INTEREST -->
+    <h2>4. Persons of Interest</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:20%">Name</th>
+          <th style="width:22%">Role / Responsibility</th>
+          <th style="width:28%">Technical Background</th>
+          <th style="width:30%">Case Involvement</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td><strong>Samira Haddad</strong></td>
+            <td>DevSecOps Lead</td>
+            <td>Runs CIS benchmark sweeps.</td>
+            <td>Quarantined host right after detecting world-writable setuid binary.</td>
+          </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 5: INCIDENT TIMELINE -->
+    <h2>5. Incident Timeline</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%">Timestamp</th>
+          <th style="width:52%">Observed Event</th>
+          <th style="width:26%">Telemetry / Witness Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td><code>2026-10-12 05:00 UTC</code></td>
+            <td>find / -perm -4000 surfaced /opt/meridian/bin/netdiag mode 4777.</td>
+            <td>cis-audit.txt</td>
+          </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 6: INITIAL EVIDENCE REGISTER -->
+    <h2>6. Initial Evidence Register</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:12%">Evidence ID</th>
+          <th style="width:24%">Artifact File</th>
+          <th style="width:34%">Description & Context</th>
+          <th style="width:16%">Source / Time</th>
+          <th style="width:14%">Integrity Digest</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+              <td><strong>EV-011-1</strong></td>
+              <td><code>perms-audit.txt</code><br/><small>text/plain · public_investigator</small></td>
+              <td>ls -l output on key &amp; binary files</td>
+              <td>stat -c &quot;%a %n&quot; ...<br/><small>2026-10-12 05:00 UTC</small></td>
+              <td><code>be8ece79cd44717c</code></td>
+            </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 7: DIGITAL FORENSICS MATERIAL & CONTRADICTIONS -->
+    <h2>7. Digital Forensics Material</h2>
+    
+        <h3>Artifact: <code>evidence/perms-audit.txt</code></h3>
+        <pre>644 secrets/hsm.key
+4777 bin/netdiag
+</pre>
+
+    <div class="warn-box">
+            <strong>Detected Testimonial / Telemetry Contradictions to Resolve:</strong>
+            <ul><li>Admin claimed umask was strict (`027`), yet `bin/netdiag` received explicit `chmod 4777` allowing any local user to overwrite it and invoke as owner.</li></ul>
+          </div>
+
+    <!-- SECTION 8: INVESTIGATION OBJECTIVES -->
+    <h2>8. Investigation Objectives</h2>
+    <ul>
+      <li>Lock `secrets/hsm.key` down to `0600` (or `0400`) and strip dangerous setuid/world-write bits on `bin/netdiag` to `0750`.</li>
+    </ul>
+
+    <!-- SECTION 9: INVESTIGATION TASKS -->
+    <h2>9. Investigation Tasks</h2>
+    <ol>
+      <li>Inspect file permissions with `ls -la secrets/ bin/`.</li><li>Run `chmod 600 secrets/hsm.key` and `chmod 0750 bin/netdiag`.</li>
+    </ol>
+
+    <!-- SECTION 10: LABORATORY ACCESS -->
+    <h2>10. Laboratory Access & Runtime Specification</h2>
+    <div class="card">
+      <div class="meta-grid">
+        <div class="meta-row"><strong>Challenge ID:</strong> <code>lab-tsi-011</code></div>
+        <div class="meta-row"><strong>Lab Model:</strong> preconfigured</div>
+        <div class="meta-row"><strong>Runtime Profile:</strong> <code>sandbox_linux</code></div>
+        <div class="meta-row"><strong>Resources:</strong> 1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace</div>
+      </div>
+      <p style="margin:8px 0 4px 0;"><strong>OS Basis:</strong> Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)</p>
+      <p style="margin:4px 0;"><strong>Compatibility Note:</strong> Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command &amp; configuration semantics verified.</p>
+      <p style="margin:4px 0;"><strong>Expected Linux Utilities:</strong> <code>chmod 600 secrets/hsm.key, chmod 0750 bin/netdiag, find . -perm -4000</code></p>
+      <p style="margin:4px 0 0 0;"><strong>Subtopics Covered:</strong> chmod symbolic/octal · chown · umask · setuid/setgid/sticky bit · setfacl/getfacl</p>
+    </div>
+
+    <!-- SECTION 11: INVESTIGATOR NOTES WORKSHEET -->
+    <h2 class="page-break">11. Investigator Notes & Working Log</h2>
+    <p>Record hypotheses, contradicting telemetry, command outputs, decisions, and open questions inside ARCHON Investigation Center or below:</p>
+    <h3>Working Hypotheses</h3>
+    <div class="write-box">Hypothesis H1 / Status / Supporting Artifact ID:</div>
+    <h3>Collected Evidence & Command Traces</h3>
+    <div class="write-box">Observed command outputs and file metadata verification notes:</div>
+    <h3>Contradictions & Follow-Up Questions</h3>
+    <div class="write-box">Discrepancies between witness statements and kernel/systemd/audit logs:</div>
+
+    <!-- SECTION 12: FINAL REPORT TEMPLATE -->
+    <h2>12. Final Report Template</h2>
+    <p>Submit the completed 9-section incident report through ARCHON to pass evidence-based verification (minimum 65% weighted evidence score plus passing lab verification checks).</p>
+    <table>
+      <thead>
+        <tr><th style="width:28%">Report Section</th><th>Investigator Findings & Evidence Citations</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1. Executive Summary</strong></td><td>Scope, impacted institution systems, and blast radius.</td></tr>
+        <tr><td><strong>2. Incident Timeline</strong></td><td>Correlated UTC event chain from evidence artifacts.</td></tr>
+        <tr><td><strong>3. Evidence Analysis</strong></td><td>Technical proof linking configuration/logs to failure.</td></tr>
+        <tr><td><strong>4. Identified Root Cause</strong></td><td>Exact technical defect or malicious/erroneous action.</td></tr>
+        <tr><td><strong>5. Contributing Factors</strong></td><td>Process gaps, missing guardrails, or weak defaults.</td></tr>
+        <tr><td><strong>6. Technical Resolution</strong></td><td>Exact commands/config changes executed in lab.</td></tr>
+        <tr><td><strong>7. Validation</strong></td><td>Verification commands proving service & security health.</td></tr>
+        <tr><td><strong>8. Security Implications</strong></td><td>Privilege boundary, exposure window, or credential impact.</td></tr>
+        <tr><td><strong>9. Preventive Recommendations</strong></td><td>Permanent architecture, CI, SELinux, or systemd controls.</td></tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 13: CASE CLOSURE -->
+    <h2>13. Case Closure Status</h2>
+    <div class="card">
+      <p><strong>Case Determination Status:</strong> OPEN — Pending Verified Lab Resolution &amp; Evidence-Backed Final Report.</p>
+      <p style="margin-bottom:0;color:#475569;"><em>Note: Sealed answer keys remain isolated in encrypted/server-side storage (<code>answer-key.sealed</code>) and are never released inside investigator dossiers.</em></p>
+    </div>
+
+    <div class="footer-seal">
+      <span>ARCHON // THE SILENT INFRASTRUCTURE</span>
+      <span>CASE-011 · RH124 Unit 11 · Public Investigator Copy</span>
+    </div>
+  </div>
+</body>
+</html>

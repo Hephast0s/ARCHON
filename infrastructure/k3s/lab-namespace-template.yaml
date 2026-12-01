@@ -1,0 +1,73 @@
+# Profile A: Namespace-Based Isolated Kubernetes Lab Template (K3s)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-session-__SESSION_ID__
+  labels:
+    archon.lab/session: "__SESSION_ID__"
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: lab-quota
+  namespace: lab-session-__SESSION_ID__
+spec:
+  hard:
+    requests.cpu: "1"
+    requests.memory: 512Mi
+    limits.cpu: "2"
+    limits.memory: 1Gi
+    pods: "8"
+    persistentvolumeclaims: "2"
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: lab-limits
+  namespace: lab-session-__SESSION_ID__
+spec:
+  limits:
+    - default:
+        cpu: 250m
+        memory: 256Mi
+      defaultRequest:
+        cpu: 50m
+        memory: 64Mi
+      type: Container
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-egress-and-control-plane
+  namespace: lab-session-__SESSION_ID__
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector: {}
+  egress:
+    - to:
+        - podSelector: {}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lab-runner
+  namespace: lab-session-__SESSION_ID__
+automountServiceAccountToken: false

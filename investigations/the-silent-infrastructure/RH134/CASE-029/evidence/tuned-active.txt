@@ -1,0 +1,2 @@
+Current active profile: powersave
+vm.swappiness = 100

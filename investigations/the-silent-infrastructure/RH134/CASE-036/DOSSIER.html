@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>CASE-036: Compromised Kickstart (ks.cfg) Golden Build Injecting Weak Root Secrets — THE SILENT INFRASTRUCTURE</title>
+  <style>
+    @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+      padding: 24px 32px;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+    .doc-shell { max-width: 900px; margin: 0 auto; }
+    .classified-banner {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 3px solid #0284c7;
+    }
+    .cover-box {
+      border: 1.5px solid #1e293b;
+      background: #f8fafc;
+      padding: 22px 24px;
+      margin: 18px 0 24px 0;
+      page-break-after: auto;
+    }
+    .cover-kicker {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: #0369a1;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+    h1 {
+      font-size: 22px;
+      line-height: 1.25;
+      margin: 8px 0 14px 0;
+      color: #020617;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 10px;
+    }
+    h2 {
+      font-size: 15px;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-left: 4px solid #0284c7;
+      padding-left: 10px;
+      margin: 22px 0 10px 0;
+      page-break-after: avoid;
+    }
+    h3 { font-size: 13.5px; color: #1e293b; margin: 14px 0 6px 0; page-break-after: avoid; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 18px;
+      font-size: 12px;
+    }
+    .meta-row strong { color: #334155; display: inline-block; min-width: 145px; }
+    .notice-box {
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 12px;
+      color: #0c4a6e;
+    }
+    .warn-box {
+      border: 1px solid #fed7aa;
+      background: #fff7ed;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 12px;
+      color: #9a3412;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px 0;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 4px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0 14px 0;
+      page-break-inside: avoid;
+    }
+    .card {
+      border: 1px solid #cbd5e1;
+      padding: 12px 14px;
+      margin: 10px 0;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+    .write-box {
+      border: 1px dashed #64748b;
+      min-height: 68px;
+      padding: 8px 10px;
+      margin: 6px 0 14px 0;
+      color: #64748b;
+      font-size: 11px;
+    }
+    ul, ol { margin: 6px 0 12px 20px; padding: 0; }
+    li { margin: 4px 0; }
+    .footer-seal {
+      margin-top: 28px;
+      padding-top: 10px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 11px;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+    }
+    @media print {
+      body { padding: 0; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-shell">
+    <div class="classified-banner">
+      <span>THE SILENT INFRASTRUCTURE // RH134 UNIT 16</span>
+      <span>SECRET // BREACH RESPONSE</span>
+    </div>
+
+    <!-- SECTION 1: CLASSIFIED COVER -->
+    <div class="cover-box">
+      <div class="cover-kicker">INVESTIGATION DOSSIER · ARCHON FORENSIC OPERATIONS DIVISION</div>
+      <h1>CASE-036: Compromised Kickstart (ks.cfg) Golden Build Injecting Weak Root Secrets</h1>
+      <div class="meta-grid">
+        <div class="meta-row"><strong>Series Name:</strong> THE SILENT INFRASTRUCTURE</div>
+        <div class="meta-row"><strong>Case Number:</strong> CASE-036 (tsi-case-036)</div>
+        <div class="meta-row"><strong>Official Basis:</strong> RH134 Unit 16: Installing Red Hat Enterprise Linux</div>
+        <div class="meta-row"><strong>Difficulty / Severity:</strong> Medium · CRITICAL</div>
+        <div class="meta-row"><strong>Institution:</strong> Vanguard Core Systems</div>
+        <div class="meta-row"><strong>Department:</strong> Bare-Metal &amp; Image Provisioning</div>
+        <div class="meta-row"><strong>Case Status:</strong> ACTIVE INVESTIGATION (OPEN)</div>
+        <div class="meta-row"><strong>Assigned Investigator:</strong> Owner Operator (Lead Responder)</div>
+        <div class="meta-row"><strong>Incident Date:</strong> 2026-11-06</div>
+        <div class="meta-row"><strong>Document Version:</strong> v1.0.0 · Verified RHEL 10 Basis</div>
+      </div>
+      <div class="notice-box" style="margin-bottom:0;margin-top:12px;">
+        <strong>Story Arc & Continuity:</strong> Act V — Storage, Boot, Containers &amp; Containment
+        <br/><strong>Cross-Case References:</strong> CASE-019, CASE-033
+      </div>
+    </div>
+
+    <!-- SECTION 2: INCIDENT BRIEFING -->
+    <h2>2. Incident Briefing</h2>
+    <p>New Vanguard hypervisors provisioned automatically via PXE Kickstart deployed with plaintext `rootpw --plaintext`, disabled firewall, and permissive SELinux — traced back to an altered `ks.cfg` template!</p>
+    <p><strong>Primary Investigation Domain:</strong> platform-engineering · <strong>Core Skills:</strong> terraform-iac, sys-firewall</p>
+
+    <!-- SECTION 3: ORGANIZATION PROFILE -->
+    <h2>3. Organization Profile</h2>
+    <div class="card">
+      <p><strong>Institution:</strong> Vanguard Core Systems (Cloud &amp; Platform Infrastructure)</p>
+      <p><strong>Sector Mandate:</strong> Multi-region control plane &amp; enterprise RHEL telemetry backbone.</p>
+      <p><strong>Operational Environment Context:</strong> Automated RHEL 10 builds use declarative Kickstart files validated before PXE serve.</p>
+    </div>
+
+    <!-- SECTION 4: PERSONS OF INTEREST -->
+    <h2>4. Persons of Interest</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:20%">Name</th>
+          <th style="width:22%">Role / Responsibility</th>
+          <th style="width:28%">Technical Background</th>
+          <th style="width:30%">Case Involvement</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td><strong>Nadia Vance</strong></td>
+            <td>VP of Infrastructure</td>
+            <td>Halted bare-metal rollout.</td>
+            <td>Flagged insecure defaults across 4 newly racked hosts.</td>
+          </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 5: INCIDENT TIMELINE -->
+    <h2>5. Incident Timeline</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%">Timestamp</th>
+          <th style="width:52%">Observed Event</th>
+          <th style="width:26%">Telemetry / Witness Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td><code>2026-11-06 00:45 UTC</code></td>
+            <td>Automated PXE install read modified vanguard-node.ks.</td>
+            <td>pxe-httpd.log</td>
+          </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 6: INITIAL EVIDENCE REGISTER -->
+    <h2>6. Initial Evidence Register</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:12%">Evidence ID</th>
+          <th style="width:24%">Artifact File</th>
+          <th style="width:34%">Description & Context</th>
+          <th style="width:16%">Source / Time</th>
+          <th style="width:14%">Integrity Digest</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+              <td><strong>EV-036-1</strong></td>
+              <td><code>vanguard-node.ks.diff</code><br/><small>text/plain · public_investigator</small></td>
+              <td>Tampered Kickstart header</td>
+              <td>/var/www/ks/vanguard-node.ks<br/><small>2026-11-06 00:45 UTC</small></td>
+              <td><code>7d7ac53e7cca4584</code></td>
+            </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 7: DIGITAL FORENSICS MATERIAL & CONTRADICTIONS -->
+    <h2>7. Digital Forensics Material</h2>
+    
+        <h3>Artifact: <code>evidence/vanguard-node.ks.diff</code></h3>
+        <pre>rootpw --plaintext Winter2026!
+selinux --disabled
+firewall --disabled
+</pre>
+
+    <div class="warn-box">
+            <strong>Detected Testimonial / Telemetry Contradictions to Resolve:</strong>
+            <ul><li>Provisioning pipeline thought post-install Ansible would harden hosts later, leaving newly booted machines exposed across the provisioning VLAN!</li></ul>
+          </div>
+
+    <!-- SECTION 8: INVESTIGATION OBJECTIVES -->
+    <h2>8. Investigation Objectives</h2>
+    <ul>
+      <li>Harden `ks/vanguard-node.ks` to enforce `rootpw --lock` (or `--iscrypted`), `selinux --enforcing`, and `firewall --enabled --service=ssh`.</li>
+    </ul>
+
+    <!-- SECTION 9: INVESTIGATION TASKS -->
+    <h2>9. Investigation Tasks</h2>
+    <ol>
+      <li>Inspect `ks/vanguard-node.ks`.</li><li>Replace `rootpw --plaintext`, `selinux --disabled`, and `firewall --disabled` with hardened enforcing directives and add `%packages` minimal core install.</li>
+    </ol>
+
+    <!-- SECTION 10: LABORATORY ACCESS -->
+    <h2>10. Laboratory Access & Runtime Specification</h2>
+    <div class="card">
+      <div class="meta-grid">
+        <div class="meta-row"><strong>Challenge ID:</strong> <code>lab-tsi-036</code></div>
+        <div class="meta-row"><strong>Lab Model:</strong> build_from_scratch</div>
+        <div class="meta-row"><strong>Runtime Profile:</strong> <code>sandbox_linux</code></div>
+        <div class="meta-row"><strong>Resources:</strong> 1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace</div>
+      </div>
+      <p style="margin:8px 0 4px 0;"><strong>OS Basis:</strong> Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)</p>
+      <p style="margin:4px 0;"><strong>Compatibility Note:</strong> Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command &amp; configuration semantics verified.</p>
+      <p style="margin:4px 0;"><strong>Expected Linux Utilities:</strong> <code>ksvalidator ks/vanguard-node.ks, anaconda</code></p>
+      <p style="margin:4px 0 0 0;"><strong>Subtopics Covered:</strong> Anaconda Kickstart ks.cfg · ksvalidator · firewall/selinux directives · encrypted rootpw</p>
+    </div>
+
+    <!-- SECTION 11: INVESTIGATOR NOTES WORKSHEET -->
+    <h2 class="page-break">11. Investigator Notes & Working Log</h2>
+    <p>Record hypotheses, contradicting telemetry, command outputs, decisions, and open questions inside ARCHON Investigation Center or below:</p>
+    <h3>Working Hypotheses</h3>
+    <div class="write-box">Hypothesis H1 / Status / Supporting Artifact ID:</div>
+    <h3>Collected Evidence & Command Traces</h3>
+    <div class="write-box">Observed command outputs and file metadata verification notes:</div>
+    <h3>Contradictions & Follow-Up Questions</h3>
+    <div class="write-box">Discrepancies between witness statements and kernel/systemd/audit logs:</div>
+
+    <!-- SECTION 12: FINAL REPORT TEMPLATE -->
+    <h2>12. Final Report Template</h2>
+    <p>Submit the completed 9-section incident report through ARCHON to pass evidence-based verification (minimum 65% weighted evidence score plus passing lab verification checks).</p>
+    <table>
+      <thead>
+        <tr><th style="width:28%">Report Section</th><th>Investigator Findings & Evidence Citations</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1. Executive Summary</strong></td><td>Scope, impacted institution systems, and blast radius.</td></tr>
+        <tr><td><strong>2. Incident Timeline</strong></td><td>Correlated UTC event chain from evidence artifacts.</td></tr>
+        <tr><td><strong>3. Evidence Analysis</strong></td><td>Technical proof linking configuration/logs to failure.</td></tr>
+        <tr><td><strong>4. Identified Root Cause</strong></td><td>Exact technical defect or malicious/erroneous action.</td></tr>
+        <tr><td><strong>5. Contributing Factors</strong></td><td>Process gaps, missing guardrails, or weak defaults.</td></tr>
+        <tr><td><strong>6. Technical Resolution</strong></td><td>Exact commands/config changes executed in lab.</td></tr>
+        <tr><td><strong>7. Validation</strong></td><td>Verification commands proving service & security health.</td></tr>
+        <tr><td><strong>8. Security Implications</strong></td><td>Privilege boundary, exposure window, or credential impact.</td></tr>
+        <tr><td><strong>9. Preventive Recommendations</strong></td><td>Permanent architecture, CI, SELinux, or systemd controls.</td></tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 13: CASE CLOSURE -->
+    <h2>13. Case Closure Status</h2>
+    <div class="card">
+      <p><strong>Case Determination Status:</strong> OPEN — Pending Verified Lab Resolution &amp; Evidence-Backed Final Report.</p>
+      <p style="margin-bottom:0;color:#475569;"><em>Note: Sealed answer keys remain isolated in encrypted/server-side storage (<code>answer-key.sealed</code>) and are never released inside investigator dossiers.</em></p>
+    </div>
+
+    <div class="footer-seal">
+      <span>ARCHON // THE SILENT INFRASTRUCTURE</span>
+      <span>CASE-036 · RH134 Unit 16 · Public Investigator Copy</span>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+{
+  "caseNumber": "CASE-012",
+  "id": "tsi-case-012",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 12,
+  "rhUnitTitle": "Installing and Updating Software with RPM",
+  "title": "CASE-012: Unsigned Third-Party RPM Repo Drop-In & Package ChecksumTampering",
+  "organizationId": "org-vanguard",
+  "department": "Build & Fleet Packaging",
+  "classification": "CONFIDENTIAL // INCIDENT",
+  "incidentDate": "2026-10-13",
+  "severity": "SEV-1",
+  "difficulty": "Medium",
+  "storyArc": "Act II — Config Tampering",
+  "previousCaseRefs": [
+    "CASE-004"
+  ],
+  "domainId": "devsecops",
+  "skills": [
+    "supply-chain-sec"
+  ],
+  "subtopics": [
+    "dnf / rpm",
+    "gpgcheck=1",
+    "/etc/yum.repos.d/",
+    "rpm -Va verification"
+  ],
+  "labType": "preconfigured",
+  "briefing": "After a scheduled patching cycle on Vanguard build runners, `rpm -V` flagged altered `/usr/sbin/sshd` hash mismatches traced to a newly added `.repo` drop-in file disabling GPG verification.",
+  "organizationContext": "Fleet hosts require `gpgcheck=1` and signed GPG keys on every DNF repository.",
+  "personsOfInterest": [
+    {
+      "name": "Nadia Vance",
+      "role": "VP of Infrastructure",
+      "background": "Signed off emergency repo freeze.",
+      "involvement": "Discovered `etc/yum.repos.d/quiet-tools.repo` overriding mirror verification."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-13 03:00 UTC",
+      "event": "quiet-tools.repo created with gpgcheck=0 and priority=1.",
+      "source": "dnf.log"
+    },
+    {
+      "time": "2026-10-13 03:08 UTC",
+      "event": "rpm -Va detected S.5...... /usr/local/bin/qp-agent checksum anomaly.",
+      "source": "rpm-verify.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-012-1",
+      "filename": "rpm-verify.txt",
+      "description": "rpm -Va verification failure",
+      "source": "rpm -Va",
+      "collectedAt": "2026-10-13 03:08 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-012:rpm-verify.txt"
+    }
+  ],
+  "contradictions": [
+    "Ops engineer assumed `dnf` verified TLS signatures automatically; ignoring `gpgcheck=0` skips RPM GPG signature verification entirely!"
+  ],
+  "objectives": [
+    "Disable the unauthorized repo, enforce `gpgcheck=1` in `etc/yum.repos.d/vanguard.repo`, and record RPM verification flags meaning (`S.5`) in `audit/rpm-findings.txt`."
+  ],
+  "tasks": [
+    "Inspect `etc/yum.repos.d/quiet-tools.repo` and `etc/yum.repos.d/vanguard.repo`.",
+    "Set `enabled=0` and `gpgcheck=1` on `quiet-tools.repo`, keep `gpgcheck=1` on `vanguard.repo`, and document `S` (size) & `5` (digest mismatch) inside `audit/rpm-findings.txt`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-012",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "rpm -Va",
+      "dnf repolist",
+      "rpm -qf /path"
+    ]
+  }
+}

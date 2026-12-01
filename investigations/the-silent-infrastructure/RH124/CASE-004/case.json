@@ -1,0 +1,86 @@
+{
+  "caseNumber": "CASE-004",
+  "id": "tsi-case-004",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 4,
+  "rhUnitTitle": "Registering Systems for Red Hat Support",
+  "title": "CASE-004: Rogue Entitlement Capsule Redirect on Civic Transit Controller",
+  "organizationId": "org-transit",
+  "department": "Depot Platform Engineering",
+  "classification": "RESTRICTED // INTERNAL OPS",
+  "incidentDate": "2026-10-05",
+  "severity": "SEV-2",
+  "difficulty": "Medium",
+  "storyArc": "Act I — Quiet Pulse Prelude",
+  "previousCaseRefs": [
+    "CASE-001",
+    "CASE-003"
+  ],
+  "domainId": "system-administrator",
+  "skills": [
+    "sys-firewall"
+  ],
+  "subtopics": [
+    "subscription-manager",
+    "Insights client",
+    "/etc/rhsm/rhsm.conf",
+    "repos & certs"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Transit depot server `trn-ctrl-04` stopped receiving security errata; `subscription-manager` status looked healthy locally, yet RPM package metadata pointed to an unauthorized external hostname.",
+  "organizationContext": "Civic Transit uses disconnected Red Hat Satellite/Capsule mirrors for rail controller hosts.",
+  "personsOfInterest": [
+    {
+      "name": "Lina Takahashi",
+      "role": "Platform Compliance Officer",
+      "background": "Audits RHEL subscription certificates.",
+      "involvement": "Spotted `hostname = shadow-mirror.external` inside `/etc/rhsm/rhsm.conf`."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-05 02:20 UTC",
+      "event": "rhsm.conf server hostname swapped away from internal satellite.transit.internal.",
+      "source": "rhsm-diff.txt"
+    },
+    {
+      "time": "2026-10-05 06:10 UTC",
+      "event": "dnf makecache pulled stale unverified package index from external mirror.",
+      "source": "dnf.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-004-1",
+      "filename": "rhsm.conf.snapshot",
+      "description": "Captured rhsm.conf header",
+      "source": "/etc/rhsm/rhsm.conf",
+      "collectedAt": "2026-10-05 06:10 UTC",
+      "format": "ini",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-004:rhsm.conf.snapshot"
+    }
+  ],
+  "contradictions": [
+    "Local cache showed active entitlement status while TLS verification (`insecure = 1`) was disabled!"
+  ],
+  "objectives": [
+    "Restore official `satellite.transit.internal` host and enforce TLS verification (`insecure = 0`) in `etc/rhsm/rhsm.conf`."
+  ],
+  "tasks": [
+    "Inspect `etc/rhsm/rhsm.conf`.",
+    "Set `hostname = satellite.transit.internal` and `insecure = 0`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-004",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "subscription-manager status",
+      "subscription-manager identity",
+      "insights-client --status"
+    ]
+  }
+}

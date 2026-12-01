@@ -1,0 +1,69 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-032",
+  "caseId": "tsi-case-032",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 12,
+  "rhUnitTitle": "Controlling and Troubleshooting the Boot Process",
+  "actualUnderlyingIncident": "Substation collector `sol-edge-04` dropped repeatedly into `emergency.target` / single-user prompt after reboot due to an intentionally corrupted default systemd target symlink and bogus `/etc/fstab` line.",
+  "chronologicalReconstruction": [
+    "2026-11-02 01:00 UTC — Post-patch reboot entered rescue/emergency shell locking telemetry offline. (serial-console.log)"
+  ],
+  "correctRootCause": "Dual sabotage combined kernel boot arg `systemd.unit=rescue.target` in GRUB with an invalid `/mnt/ghost` `/etc/fstab` mount, trapping reboot in emergency maintenance.",
+  "detailedTechnicalExplanation": "RHEL 10 boot diagnostics check kernel args (`grubby --info=ALL`), `systemctl get-default`, and `journalctl -xb` + `findmnt --verify` prior to reboot.",
+  "requiredCommands": [
+    "grubby --update-kernel=ALL --remove-args=\"systemd.unit=rescue.target\"",
+    "systemctl set-default multi-user.target",
+    "mount -a"
+  ],
+  "expectedOutputInterpretation": "Reboot proceeds straight into `multi-user.target` cleanly.",
+  "modelSolution": "Strip `systemd.unit=rescue.target` from `etc/default/grub`, remove `/mnt/ghost` from `etc/fstab`, and set `multi-user.target` in `systemd/default.target`.",
+  "alternativeValidSolutions": [
+    "Apply via `grub2-mkconfig -o /boot/grub2/grub.cfg` (or `grubby --update-kernel=ALL`) on live RHEL hosts."
+  ],
+  "commonIncorrectApproaches": [
+    "Editing `/etc/default/grub` without regenerating GRUB BLS entries (`grubby`/`grub2-mkconfig`)."
+  ],
+  "securityConsiderations": [
+    "Protect GRUB boot menus with a bootloader password (`grub2-setpassword`) to prevent unauthorized kernel arg tampering."
+  ],
+  "rubricKeywords": [
+    "grubby",
+    "rescue.target",
+    "multi-user.target",
+    "fstab",
+    "emergency"
+  ],
+  "hintsByLevel": [
+    "Check all three files: `etc/default/grub`, `etc/fstab`, and `systemd/default.target`.",
+    "Notice `systemd.unit=rescue.target` overrides default target at boot.",
+    "Remove `/mnt/ghost` from `etc/fstab` and `systemd.unit=rescue.target` from grub.",
+    "Set `systemd/default.target` to `multi-user.target`.",
+    "Fix all 3 files cleanly."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 12: Controlling and Troubleshooting the Boot Process)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Protect GRUB boot menus with a bootloader password (`grub2-setpassword`) to prevent unauthorized kernel arg tampering.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c32-grub",
+      "criterion": "correctness",
+      "label": "Removes forced rescue.target kernel boot arg"
+    },
+    {
+      "id": "c32-fstab",
+      "criterion": "troubleshooting",
+      "label": "Removes failing /mnt/ghost mount halting boot"
+    },
+    {
+      "id": "c32-target",
+      "criterion": "technicalQuality",
+      "label": "Sets multi-user.target default runtime target"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "caseNumber": "CASE-024",
+  "id": "tsi-case-024",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 4,
+  "rhUnitTitle": "Scheduling System Tasks",
+  "title": "CASE-024: Rogue Drop-In in /etc/cron.d & Tampered systemd-tmpfiles Aging Policy",
+  "organizationId": "org-solaris",
+  "department": "Grid Edge Scheduling",
+  "classification": "CONFIDENTIAL // INCIDENT",
+  "incidentDate": "2026-10-25",
+  "severity": "SEV-1",
+  "difficulty": "Medium",
+  "storyArc": "Act IV — Kernel, SELinux & Automation",
+  "previousCaseRefs": [
+    "CASE-023"
+  ],
+  "domainId": "system-administrator",
+  "skills": [
+    "linux-systemd"
+  ],
+  "subtopics": [
+    "/etc/cron.d",
+    "system timers",
+    "systemd-tmpfiles --clean",
+    "OnCalendar"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Substation historian snapshots purged unexpectedly every 3 hours; investigations uncovered a poisoned `/etc/tmpfiles.d/hist-wipe.conf` cleaning live `/var/lib/historian` buffers combined with a system timer.",
+  "organizationContext": "System tasks manage log/temp hygiene via `/etc/cron.d` and `systemd-tmpfiles`.",
+  "personsOfInterest": [
+    {
+      "name": "Viktor Koval",
+      "role": "Grid Systems Architect",
+      "background": "Owns historian data.",
+      "involvement": "Spotted custom tmpfiles.d rule pruning active files older than 3h."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-25 06:00 UTC",
+      "event": "systemd-tmpfiles-clean.timer wiped historian WAL buffers < 3h.",
+      "source": "tmpfiles-audit.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-024-1",
+      "filename": "tmpfiles-audit.txt",
+      "description": "systemd-tmpfiles drop-in dump",
+      "source": "/etc/tmpfiles.d/hist-wipe.conf",
+      "collectedAt": "2026-10-25 06:00 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-024:tmpfiles-audit.txt"
+    }
+  ],
+  "contradictions": [
+    "Historian process itself was healthy; systemd maintenance timer erased its state via `/etc/tmpfiles.d/`!"
+  ],
+  "objectives": [
+    "Remove dangerous age deletion (`3h`) from `etc/tmpfiles.d/hist-wipe.conf` (replace with safe `-` no-auto-purge or remove drop-in) and disable `etc/cron.d/qp-exfil`."
+  ],
+  "tasks": [
+    "Inspect `etc/tmpfiles.d/hist-wipe.conf` and `etc/cron.d/qp-exfil`.",
+    "Disable/remove `etc/cron.d/qp-exfil` and set `d /var/lib/historian 0750 historian historian -` inside `etc/tmpfiles.d/hist-wipe.conf`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-024",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "systemd-tmpfiles --clean --dry-run",
+      "ls -la /etc/cron.d /etc/tmpfiles.d",
+      "systemctl list-timers"
+    ]
+  }
+}

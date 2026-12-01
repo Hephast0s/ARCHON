@@ -1,0 +1,2 @@
+UUID=root-01 / xfs defaults 0 0
+/dev/nonexistent /mnt/ghost xfs defaults 0 0

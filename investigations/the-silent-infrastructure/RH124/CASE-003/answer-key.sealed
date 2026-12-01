@@ -1,0 +1,64 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-003",
+  "caseId": "tsi-case-003",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 3,
+  "rhUnitTitle": "Getting Help from Local Documentation",
+  "actualUnderlyingIncident": "Shift operators debugging SSH failures on Aegis `aeg-node-02` discovered `man sshd_config` returning altered cipher warnings pointing to an internal dark proxy.",
+  "chronologicalReconstruction": [
+    "2026-10-04 04:00 UTC — Nightly env file `/etc/man_db.conf` altered to prioritize `/opt/qp-man`. (audit.log)",
+    "2026-10-04 09:15 UTC — `man -w 5 sshd_config` revealed non-standard path outside `/usr/share/man`. (man-where.txt)"
+  ],
+  "correctRootCause": "Arogue `MANDATORY_MANPATH /opt/qp-man` entry in `man_db.conf` shadowed genuine `/usr/share/man/man5/sshd_config.5.gz` with misleading instructions telling admins to permit weak ciphers.",
+  "detailedTechnicalExplanation": "Local documentation verification uses `man -w` (which displays exact man-page file paths) and `rpm -V` to guarantee `/usr/share/man` integrity.",
+  "requiredCommands": [
+    "man -w 5 sshd_config",
+    "man -k sshd",
+    "mandb -t"
+  ],
+  "expectedOutputInterpretation": "`man -w 5 sshd_config` resolves cleanly inside `/usr/share/man`.",
+  "modelSolution": "Delete `MANDATORY_MANPATH /opt/qp-man` from `etc/man_db.conf`.",
+  "alternativeValidSolutions": [
+    "Run `man -M /usr/share/man 5 sshd_config` to bypass custom `MANPATH` temporarily."
+  ],
+  "commonIncorrectApproaches": [
+    "Rebuilding cache with `mandb` before stripping the rogue directory from `man_db.conf`."
+  ],
+  "securityConsiderations": [
+    "Treat poisoned documentation paths as social-engineering persistence vectors."
+  ],
+  "rubricKeywords": [
+    "man_db.conf",
+    "man -w",
+    "/opt/qp-man",
+    "/usr/share/man"
+  ],
+  "hintsByLevel": [
+    "Check `evidence/manpath.dump` for where `man -w` resolves.",
+    "Edit `etc/man_db.conf`.",
+    "Delete the line containing `/opt/qp-man`.",
+    "Verify `/usr/share/man` remains.",
+    "Remove `MANDATORY_MANPATH /opt/qp-man` from `etc/man_db.conf`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 3: Getting Help from Local Documentation)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Treat poisoned documentation paths as social-engineering persistence vectors.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c3-no-qp",
+      "criterion": "security",
+      "label": "Removes shadowed /opt/qp-man directory"
+    },
+    {
+      "id": "c3-std",
+      "criterion": "correctness",
+      "label": "Preserves official /usr/share/man path"
+    }
+  ]
+}

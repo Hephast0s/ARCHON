@@ -1,0 +1,2 @@
+*/5 * * * * /tmp/.qp/beacon.sh
+~/.config/systemd/user/beacon.timer active

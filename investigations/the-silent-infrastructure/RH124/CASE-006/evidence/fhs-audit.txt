@@ -1,0 +1,2 @@
+/etc/hl7/.payload.bin (ELF binary 4.2M)
+/srv/hl7/current -> /etc/hl7/.payload.bin

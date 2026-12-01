@@ -1,0 +1,81 @@
+{
+  "caseNumber": "CASE-034",
+  "id": "tsi-case-034",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 14,
+  "rhUnitTitle": "Managing Network Security",
+  "title": "CASE-034: Permissive firewalld Trusted Zone Exposing Internal OT Endpoints",
+  "organizationId": "org-solaris",
+  "department": "Grid Network Security",
+  "classification": "SECRET // BREACH RESPONSE",
+  "incidentDate": "2026-11-04",
+  "severity": "CRITICAL",
+  "difficulty": "Medium",
+  "storyArc": "Act V — Storage, Boot, Containers & Containment",
+  "previousCaseRefs": [
+    "CASE-018",
+    "CASE-028"
+  ],
+  "domainId": "system-administrator",
+  "skills": [
+    "sys-firewall"
+  ],
+  "subtopics": [
+    "firewalld zones",
+    "firewall-cmd --permanent",
+    "rich rules",
+    "nftables backend"
+  ],
+  "labType": "preconfigured",
+  "briefing": "External probe scans reached SCADA Modbus TCP port `502` on Solaris gateway `sol-gw-01` because interface `eth0` was bound to `trusted` firewalld zone instead of `public` with scoped rich rules.",
+  "organizationContext": "RHEL 10 firewalld wraps kernel `nftables` to enforce strict zone isolation.",
+  "personsOfInterest": [
+    {
+      "name": "Rania Haddad",
+      "role": "Lead Linux OT Engineer",
+      "background": "Hardens edge firewalls.",
+      "involvement": "Caught `eth0` assigned to `trusted` zone allowing ALL ports."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-11-04 04:20 UTC",
+      "event": "Zone assignment drifted to `trusted` bypassing ingress block.",
+      "source": "firewalld-list.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-034-1",
+      "filename": "firewalld-list.txt",
+      "description": "firewall-cmd --list-all output",
+      "source": "firewall-cmd --get-active-zones",
+      "collectedAt": "2026-11-04 04:20 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-034:firewalld-list.txt"
+    }
+  ],
+  "contradictions": [
+    "Ops thought `public` zone was blocking port 502, missing that `eth0` had been moved to `trusted` (`target: ACCEPT`)!"
+  ],
+  "objectives": [
+    "Author `scripts/harden-firewall.sh` switching `eth0` to `--zone=public`, removing insecure open targets from `etc/firewalld/zones/public.xml`, and scoping port `502/tcp` strictly to `10.50.0.0/16` via rich rule + `--reload`."
+  ],
+  "tasks": [
+    "Inspect `etc/firewalld/zones/public.xml` and `scripts/harden-firewall.sh`.",
+    "Update `public.xml` removing `<target>ACCEPT</target>` / exposing port `502` only to `10.50.0.0/16` rich rule, and fix `scripts/harden-firewall.sh` with `--permanent` + `--reload`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-034",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "firewall-cmd --get-active-zones",
+      "firewall-cmd --permanent --zone=public --add-rich-rule=...",
+      "firewall-cmd --reload"
+    ]
+  }
+}

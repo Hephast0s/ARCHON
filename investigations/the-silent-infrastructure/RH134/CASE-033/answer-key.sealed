@@ -1,0 +1,71 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-033",
+  "caseId": "tsi-case-033",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 13,
+  "rhUnitTitle": "Recovering Superuser Access",
+  "actualUnderlyingIncident": "After physical depot maintenance on `trn-kiosk-02`, the root password stopped working AND SELinux denied local TTY logins because someone ran `rd.break` recovery WITHOUT creating `/.autorelabel` AND left GRUB unprotected.",
+  "chronologicalReconstruction": [
+    "2026-11-03 03:40 UTC — Unauthenticated console user edited GRUB cmdline with rd.break and omitted /.autorelabel. (console-audit.log)"
+  ],
+  "correctRootCause": "Unprotected GRUB let an intruder use `rd.break`; skipping `touch /.autorelabel` during `passwd` in chroot stripped `shadow_t` from `/etc/shadow`, breaking enforcing-mode login.",
+  "detailedTechnicalExplanation": "Recovering root via `rd.break` requires: `mount -o remount,rw /sysroot` -> `chroot /sysroot` -> `passwd` -> `touch /.autorelabel` -> `exit` -> `exit`. Prevent unauthorized `rd.break` by protecting GRUB with `grub2-setpassword`.",
+  "requiredCommands": [
+    "rd.break",
+    "mount -o remount,rw /sysroot",
+    "chroot /sysroot",
+    "touch /.autorelabel",
+    "grub2-setpassword"
+  ],
+  "expectedOutputInterpretation": "Protected GRUB requires superuser auth and `/etc/shadow` carries `shadow_t`.",
+  "modelSolution": "Document complete `rd.break` + `/sysroot` + `/.autorelabel` sequence inside `runbooks/rd-break-recovery.md` and configure `set superusers=\"grubadmin\"` + `password_pbkdf2` inside `etc/grub.d/01_users`.",
+  "alternativeValidSolutions": [
+    "In RHEL 10/cloud, pair GRUB password protection with LUKS Tang/NBDE TPM unlocking."
+  ],
+  "commonIncorrectApproaches": [
+    "Rebooting directly after `passwd` inside `chroot /sysroot` without creating `/.autorelabel`."
+  ],
+  "securityConsiderations": [
+    "Physical security requires bootloader password (`grub2-setpassword`) to prevent trivial `rd.break` escalation."
+  ],
+  "rubricKeywords": [
+    "rd.break",
+    "sysroot",
+    ".autorelabel",
+    "shadow_t",
+    "grub2-setpassword"
+  ],
+  "hintsByLevel": [
+    "Check `evidence/shadow-z.txt` (`unlabeled_t` on `/etc/shadow`).",
+    "Remember why `passwd` inside `rd.break` requires `touch /.autorelabel`.",
+    "Include `mount -o remount,rw /sysroot`, `chroot /sysroot`, and `touch /.autorelabel` in `runbooks/rd-break-recovery.md`.",
+    "Add `set superusers=\"grubadmin\"` in `etc/grub.d/01_users`.",
+    "Update both files completely."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 13: Recovering Superuser Access)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Physical security requires bootloader password (`grub2-setpassword`) to prevent trivial `rd.break` escalation.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c33-sysroot",
+      "criterion": "correctness",
+      "label": "Documents mount -o remount,rw /sysroot and chroot /sysroot"
+    },
+    {
+      "id": "c33-autorelabel",
+      "criterion": "troubleshooting",
+      "label": "Includes mandatory touch /.autorelabel step for SELinux shadow_t"
+    },
+    {
+      "id": "c33-grubpass",
+      "criterion": "security",
+      "label": "Enforces GRUB superusers bootloader protection"
+    }
+  ]
+}

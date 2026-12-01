@@ -1,0 +1,2 @@
+# Build immutable Image Mode RHEL 10 customization
+FROM registry.transit.internal/rhel10-edge:10.0.4

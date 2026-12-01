@@ -1,0 +1,1 @@
+# Document correct FHS locations for config (/etc) vs runtime state (/var)

@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-039 (RH134 Unit 19)
+Institution: Vanguard Core Systems
+Incident Date: 2026-11-10
+Classification: SECRET // BREACH RESPONSE
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-039-1 | evidence/final-audit.txt | 2026-11-10 00:00 UTC | sha256:ff41a5e9a9eb53c28910e0797b1c5892ae471de4ae5055879475ae4f5fc72bc9

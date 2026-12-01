@@ -1,0 +1,95 @@
+{
+  "caseNumber": "CASE-008",
+  "id": "tsi-case-008",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 8,
+  "rhUnitTitle": "Editing Text Files",
+  "title": "CASE-008: Uncommitted Vim Swap Forensics & Poisoned /etc/hosts Entry",
+  "organizationId": "org-vanguard",
+  "department": "Platform Control Plane Operations",
+  "classification": "RESTRICTED // INTERNAL OPS",
+  "incidentDate": "2026-10-09",
+  "severity": "SEV-2",
+  "difficulty": "Easy",
+  "storyArc": "Act II — Config Tampering",
+  "previousCaseRefs": [
+    "CASE-005"
+  ],
+  "domainId": "linux",
+  "skills": [
+    "bash-scripting"
+  ],
+  "subtopics": [
+    "vim / nano",
+    "swp swap file recovery",
+    "/etc/hosts edits",
+    "diff"
+  ],
+  "labType": "preconfigured",
+  "briefing": "API traffic on `platform-gw-01` suddenly routed to `198.51.100.77` instead of `10.10.4.20` for internal vault lookups, while a hidden `.hosts.swp` file sat inside `etc/`.",
+  "organizationContext": "Vanguard hosts resolve internal vault DNS fallback entries via managed `/etc/hosts`.",
+  "personsOfInterest": [
+    {
+      "name": "Tariq Mansour",
+      "role": "Staff SRE Lead",
+      "background": "Responds to control-plane routing breaks.",
+      "involvement": "Spotted unsaved editor swap state contradicting committed `/etc/hosts`."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-09 18:40 UTC",
+      "event": "Interactive SSH session dropped mid-vim edit of /etc/hosts.",
+      "source": "messages.log"
+    },
+    {
+      "time": "2026-10-09 18:44 UTC",
+      "event": "Vault client started failing mTLS SAN check hitting 198.51.100.77.",
+      "source": "vault-client.err"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-008-1",
+      "filename": "hosts.current",
+      "description": "Current etc/hosts snapshot",
+      "source": "/etc/hosts",
+      "collectedAt": "2026-10-09 18:44 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-008:hosts.current"
+    },
+    {
+      "id": "EV-008-2",
+      "filename": "hosts.clean.ref",
+      "description": "Approved IP baseline",
+      "source": "cmdb-net-alloc",
+      "collectedAt": "2026-10-09 18:44 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-008:hosts.clean.ref"
+    }
+  ],
+  "contradictions": [
+    "Monitoring reported DNS outage, yet CoreDNS logs show zero queries—because NSS read `/etc/hosts` first!"
+  ],
+  "objectives": [
+    "Remove the spoofed `198.51.100.77` entry in `etc/hosts`, restore `10.10.4.20`, and clear stale editor swap artifact `etc/.hosts.swp`."
+  ],
+  "tasks": [
+    "Inspect `etc/hosts` and `evidence/hosts.clean.ref`.",
+    "Fix IP mapping in `etc/hosts` to `10.10.4.20` and remove `etc/.hosts.swp`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-008",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "vim",
+      "vim -r",
+      "rm -f etc/.hosts.swp"
+    ]
+  }
+}

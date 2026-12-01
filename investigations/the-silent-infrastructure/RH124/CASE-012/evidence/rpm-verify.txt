@@ -1,0 +1,2 @@
+S.5....T.  c /etc/ssh/sshd_config
+S.5......    /opt/vanguard/bin/metrics-push

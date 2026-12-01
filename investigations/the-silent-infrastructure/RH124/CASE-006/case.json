@@ -1,0 +1,85 @@
+{
+  "caseNumber": "CASE-006",
+  "id": "tsi-case-006",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 6,
+  "rhUnitTitle": "Navigating the File-system Hierarchy",
+  "title": "CASE-006: Misplaced Hidden Payload Inside Linux FHS Directories",
+  "organizationId": "org-aegis",
+  "department": "Aegis Endpoint Forensics",
+  "classification": "RESTRICTED // INTERNAL OPS",
+  "incidentDate": "2026-10-07",
+  "severity": "SEV-2",
+  "difficulty": "Easy",
+  "storyArc": "Act I — Quiet Pulse Prelude",
+  "previousCaseRefs": [
+    "CASE-003"
+  ],
+  "domainId": "linux",
+  "skills": [
+    "linux-systemd"
+  ],
+  "subtopics": [
+    "FHS paths (/etc, /var, /opt, /usr, /srv)",
+    "stat",
+    "realpath",
+    "symlinks vs hard links"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Disk monitoring on Aegis HL7 relay `aeg-hl7-01` flagged `/etc` containing an unexpectedly large binary symlinked out into `/var/cache` during maintenance.",
+  "organizationContext": "FHS compliance forbids variable runtime payloads inside `/etc` (host static config only).",
+  "personsOfInterest": [
+    {
+      "name": "Hannah Lindqvist",
+      "role": "Linux Operations Lead",
+      "background": "Maintains FHS compliance across clinical nodes.",
+      "involvement": "Found `/etc/hl7/.payload.bin` posing as config."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-07 01:05 UTC",
+      "event": "Executable binary placed under /etc/hl7/.payload.bin.",
+      "source": "aide-diff.txt"
+    },
+    {
+      "time": "2026-10-07 04:30 UTC",
+      "event": "Symlink /srv/hl7/current pointed to /etc/hl7/.payload.bin.",
+      "source": "ls-lR.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-006-1",
+      "filename": "fhs-audit.txt",
+      "description": "ls -lisa scan of /etc/hl7 and /srv/hl7",
+      "source": "find /etc /srv -maxdepth 3 -ls",
+      "collectedAt": "2026-10-07 04:30 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-006:fhs-audit.txt"
+    }
+  ],
+  "contradictions": [
+    "Junior tech assumed `/srv/hl7/current` was stored in `/srv` data volume, unaware it symlinked back into static `/etc`."
+  ],
+  "objectives": [
+    "Isolate the misplaced FHS violation, remove `/etc/hl7/.payload.bin` reference, and document FHS purpose mapping in `audit/fhs-report.txt`."
+  ],
+  "tasks": [
+    "Inspect `fs/etc/hl7/manifest` and `evidence/fhs-audit.txt`.",
+    "Remove `.payload.bin` path reference from `fs/srv/hl7/link.target` and record standard `/opt` + `/var` + `/etc` FHS placement in `audit/fhs-report.txt`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-006",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "ls -la /",
+      "realpath",
+      "find /etc -type f -executable"
+    ]
+  }
+}

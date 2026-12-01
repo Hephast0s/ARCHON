@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-020 (RH124 Unit 20)
+Institution: Vanguard Core Systems
+Incident Date: 2026-10-21
+Classification: SECRET // BREACH RESPONSE
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-020-1 | evidence/node07-triage.txt | 2026-10-21 00:12 UTC | sha256:f4382260adf149adccd744b8a7ff2afc40a652ee7c8885942663fbdb78ca892c

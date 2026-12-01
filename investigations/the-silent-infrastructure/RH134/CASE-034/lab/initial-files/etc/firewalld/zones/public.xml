@@ -1,0 +1,4 @@
+<zone target="ACCEPT">
+  <service name="ssh"/>
+  <port protocol="tcp" port="502"/>
+</zone>

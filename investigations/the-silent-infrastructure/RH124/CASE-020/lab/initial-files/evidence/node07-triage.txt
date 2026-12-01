@@ -1,0 +1,4 @@
+passwd: ops_pulse UID 0
+systemd: telemetry.service failed 203/EXEC
+sshd: 01-qp-allow.conf sets PermitRootLogin yes
+secrets: collector.key mode 0777

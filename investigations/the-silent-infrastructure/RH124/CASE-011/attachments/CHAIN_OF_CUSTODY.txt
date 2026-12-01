@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-011 (RH124 Unit 11)
+Institution: Meridian Clearing Bank
+Incident Date: 2026-10-12
+Classification: SECRET // BREACH RESPONSE
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-011-1 | evidence/perms-audit.txt | 2026-10-12 05:00 UTC | sha256:be8ece79cd44717cdb25c138fa24506bdfd70886958d1c1eec13cbc6972e4795

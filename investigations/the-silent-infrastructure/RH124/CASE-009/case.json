@@ -1,0 +1,81 @@
+{
+  "caseNumber": "CASE-009",
+  "id": "tsi-case-009",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 9,
+  "rhUnitTitle": "Redirecting Shell Input and Output",
+  "title": "CASE-009: Swallowed Errors via Misordered Stdout/Stderr Pipeline Redirection",
+  "organizationId": "org-solaris",
+  "department": "Grid Telemetry Ingestion",
+  "classification": "RESTRICTED // INTERNAL OPS",
+  "incidentDate": "2026-10-10",
+  "severity": "SEV-2",
+  "difficulty": "Medium",
+  "storyArc": "Act II — Config Tampering",
+  "previousCaseRefs": [
+    "CASE-001",
+    "CASE-007"
+  ],
+  "domainId": "linux",
+  "skills": [
+    "bash-scripting"
+  ],
+  "subtopics": [
+    "FD 0/1/2 redirection",
+    "2>&1 ordering",
+    "pipes & tee",
+    "/dev/null traps"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Solaris substation collector nightly verification consistently reported silent green status, yet unauthorized firmware checksum errors were swallowed to `/dev/null` by misordered shell descriptors.",
+  "organizationContext": "Substation telemetry health cron scripts redirect verification output into audit trails.",
+  "personsOfInterest": [
+    {
+      "name": "Viktor Koval",
+      "role": "Grid Systems Architect",
+      "background": "Designed telemetry pipelines.",
+      "involvement": "Notice `2>&1 >/dev/null` kept stderr pointed at lost tty instead of logging errors."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-10 00:00 UTC",
+      "event": "Nightly telemetry verify ran with `>/dev/null 2>&1` vs reversed FD semantics.",
+      "source": "cron-audit.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-009-1",
+      "filename": "script-snippet.sh",
+      "description": "Original broken pipeline",
+      "source": "scripts/collect.sh",
+      "collectedAt": "2026-10-10 00:00 UTC",
+      "format": "text/x-shellscript",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-009:script-snippet.sh"
+    }
+  ],
+  "contradictions": [
+    "Audit log stayed 0 bytes while check_sensors printed errors ONLY to discarded console stream."
+  ],
+  "objectives": [
+    "Fix pipeline redirection in `scripts/collect.sh` so BOTH stdout and stderr append/log into `logs/collector.log` without discarding errors."
+  ],
+  "tasks": [
+    "Inspect `scripts/collect.sh`.",
+    "Refactor redirection using `> logs/collector.log 2>&1` (or `&>`) so error lines persist to `logs/collector.log` when executed."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-009",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "> logs/collector.log 2>&1",
+      "tee",
+      "bash scripts/collect.sh"
+    ]
+  }
+}

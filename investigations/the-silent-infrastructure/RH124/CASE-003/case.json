@@ -1,0 +1,86 @@
+{
+  "caseNumber": "CASE-003",
+  "id": "tsi-case-003",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 3,
+  "rhUnitTitle": "Getting Help from Local Documentation",
+  "title": "CASE-003: Tampered MANPATH & Redacted Local Documentation on Aegis Node-02",
+  "organizationId": "org-aegis",
+  "department": "Clinical Linux Infrastructure",
+  "classification": "RESTRICTED // INTERNAL OPS",
+  "incidentDate": "2026-10-04",
+  "severity": "SEV-3",
+  "difficulty": "Easy",
+  "storyArc": "Act I — Quiet Pulse Prelude",
+  "previousCaseRefs": [
+    "CASE-002"
+  ],
+  "domainId": "linux",
+  "skills": [
+    "linux-systemd"
+  ],
+  "subtopics": [
+    "man pages",
+    "mandb",
+    "/usr/share/doc",
+    "apropos / man -k",
+    "MANPATH"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Shift operators debugging SSH failures on Aegis `aeg-node-02` discovered `man sshd_config` returning altered cipher warnings pointing to an internal dark proxy.",
+  "organizationContext": "Offline hospital nodes rely on local `man` and `/usr/share/doc` without external web access.",
+  "personsOfInterest": [
+    {
+      "name": "Hannah Lindqvist",
+      "role": "Linux Operations Lead",
+      "background": "Trains junior responders using local RHEL documentation.",
+      "involvement": "Noticed section `(5)` page formatting anomalies and custom `/opt/fake-man` override."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-04 04:00 UTC",
+      "event": "Nightly env file `/etc/man_db.conf` altered to prioritize `/opt/qp-man`.",
+      "source": "audit.log"
+    },
+    {
+      "time": "2026-10-04 09:15 UTC",
+      "event": "`man -w 5 sshd_config` revealed non-standard path outside `/usr/share/man`.",
+      "source": "man-where.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-003-1",
+      "filename": "manpath.dump",
+      "description": "Output of manpath and man -w",
+      "source": "manpath && man -w 5 sshd_config",
+      "collectedAt": "2026-10-04 09:15 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-003:manpath.dump"
+    }
+  ],
+  "contradictions": [
+    "Junior admin thought RPM man-pages package was corrupt, whereas `man -w` proves shadow man directory overrides `/usr/share/man`."
+  ],
+  "objectives": [
+    "Audit `etc/man_db.conf` to remove `/opt/qp-man` override and verify official `/usr/share/man` search path."
+  ],
+  "tasks": [
+    "Inspect `etc/man_db.conf` and `evidence/manpath.dump`.",
+    "Remove `/opt/qp-man` from `etc/man_db.conf` and verify `/usr/share/man` is primary."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-003",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "man -w 5 sshd_config",
+      "man -k sshd",
+      "mandb -t"
+    ]
+  }
+}

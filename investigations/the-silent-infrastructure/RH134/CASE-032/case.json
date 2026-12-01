@@ -1,0 +1,81 @@
+{
+  "caseNumber": "CASE-032",
+  "id": "tsi-case-032",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 12,
+  "rhUnitTitle": "Controlling and Troubleshooting the Boot Process",
+  "title": "CASE-032: Sabotaged GRUB Default Target (rescue.target) & Broken fstab Halting Reboot",
+  "organizationId": "org-solaris",
+  "department": "Substation Edge Operations",
+  "classification": "SECRET // BREACH RESPONSE",
+  "incidentDate": "2026-11-02",
+  "severity": "CRITICAL",
+  "difficulty": "Hard",
+  "storyArc": "Act V — Storage, Boot, Containers & Containment",
+  "previousCaseRefs": [
+    "CASE-016",
+    "CASE-030"
+  ],
+  "domainId": "linux",
+  "skills": [
+    "linux-systemd"
+  ],
+  "subtopics": [
+    "systemd boot targets",
+    "grubby / GRUB2",
+    "emergency vs multi-user.target",
+    "journalctl -xb"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Substation collector `sol-edge-04` dropped repeatedly into `emergency.target` / single-user prompt after reboot due to an intentionally corrupted default systemd target symlink and bogus `/etc/fstab` line.",
+  "organizationContext": "Unattended substations must boot cleanly to `multi-user.target` without manual serial console unlocks.",
+  "personsOfInterest": [
+    {
+      "name": "Viktor Koval",
+      "role": "Grid Systems Architect",
+      "background": "Maintains remote boot resilience.",
+      "involvement": "Captured GRUB command line showing `systemd.unit=rescue.target` override."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-11-02 01:00 UTC",
+      "event": "Post-patch reboot entered rescue/emergency shell locking telemetry offline.",
+      "source": "serial-console.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-032-1",
+      "filename": "serial-console.log",
+      "description": "Boot console & GRUB default capture",
+      "source": "grubby --info=DEFAULT",
+      "collectedAt": "2026-11-02 01:00 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-032:serial-console.log"
+    }
+  ],
+  "contradictions": [
+    "Systemd default target on disk said `multi-user.target`, yet GRUB kernel boot cmdline forced `systemd.unit=rescue.target`!"
+  ],
+  "objectives": [
+    "Clean the poisoned `systemd.unit=rescue.target` argument inside `etc/default/grub`, remove the nonexistent `/mnt/ghost` entry from `etc/fstab`, and confirm `multi-user.target` in `systemd/default.target`."
+  ],
+  "tasks": [
+    "Inspect `etc/default/grub`, `etc/fstab`, and `systemd/default.target`.",
+    "Remove `systemd.unit=rescue.target` from `etc/default/grub`, delete `/mnt/ghost` from `etc/fstab`, and set `multi-user.target` in `systemd/default.target`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-032",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "grubby --update-kernel=ALL --remove-args=\"systemd.unit=rescue.target\"",
+      "systemctl set-default multi-user.target",
+      "mount -a"
+    ]
+  }
+}

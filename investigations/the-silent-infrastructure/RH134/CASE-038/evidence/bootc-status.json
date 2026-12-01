@@ -1,0 +1,1 @@
+{"status":{"booted":{"image":"registry.transit.internal/rhel10-edge:10.0.4"},"staged":{"image":"shadow.registry/quietpulse:dev"}}}

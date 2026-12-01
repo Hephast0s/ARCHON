@@ -1,0 +1,87 @@
+{
+  "caseNumber": "CASE-019",
+  "id": "tsi-case-019",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 19,
+  "rhUnitTitle": "Configuring and Securing SSH",
+  "title": "CASE-019: Backdoored SSH Drop-In Fragment Allowing Root Password Auth",
+  "organizationId": "org-transit",
+  "department": "Civic Transit Bastion Security",
+  "classification": "SECRET // BREACH RESPONSE",
+  "incidentDate": "2026-10-20",
+  "severity": "CRITICAL",
+  "difficulty": "Medium",
+  "storyArc": "Act III — Persistence & Transport",
+  "previousCaseRefs": [
+    "CASE-003",
+    "CASE-004"
+  ],
+  "domainId": "system-administrator",
+  "skills": [
+    "sys-firewall"
+  ],
+  "subtopics": [
+    "sshd_config vs sshd_config.d",
+    "first-match precedence",
+    "sshd -T",
+    "PermitRootLogin",
+    "AllowUsers"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Compliance scanners at Civic Transit reported `/etc/ssh/sshd_config` correctly hardened (`PermitRootLogin no`), yet brute-force audit logs proved root password logins succeeded overnight!",
+  "organizationContext": "RHEL 10 OpenSSH parses `/etc/ssh/sshd_config.d/*.conf` alphabetically BEFORE main directives at the bottom — first-match wins.",
+  "personsOfInterest": [
+    {
+      "name": "David Okafor",
+      "role": "Depot Operations Lead",
+      "background": "Checked only `/etc/ssh/sshd_config`.",
+      "involvement": "Missed `etc/ssh/sshd_config.d/00-quietpulse.conf` overriding main file due to Include directive at top!"
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-20 01:05 UTC",
+      "event": "Drop-in file `00-quietpulse.conf` placed inside sshd_config.d.",
+      "source": "auditd.log"
+    },
+    {
+      "time": "2026-10-20 02:18 UTC",
+      "event": "sshd -T effective dump exposed active PermitRootLogin yes.",
+      "source": "sshd-T.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-019-1",
+      "filename": "sshd-T.txt",
+      "description": "Effective sshd runtime config",
+      "source": "sshd -T | grep -E \"permitroot|passwordauth\"",
+      "collectedAt": "2026-10-20 02:18 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-019:sshd-T.txt"
+    }
+  ],
+  "contradictions": [
+    "Main `sshd_config` clearly ends with `PermitRootLogin no`, yet `sshd -T` proves effective runtime configuration is `permitrootlogin yes`!"
+  ],
+  "objectives": [
+    "Uncover and remove the `00-quietpulse.conf` drop-in override, enforce `PermitRootLogin no` + `PasswordAuthentication no` in `etc/ssh/sshd_config.d/99-hardening.conf` / `etc/ssh/sshd_config`."
+  ],
+  "tasks": [
+    "Inspect `etc/ssh/sshd_config` AND `etc/ssh/sshd_config.d/00-quietpulse.conf`.",
+    "Delete `etc/ssh/sshd_config.d/00-quietpulse.conf` and verify `PermitRootLogin no` + `PasswordAuthentication no` in `etc/ssh/sshd_config`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-019",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "sshd -T",
+      "sshd -t",
+      "ls -la /etc/ssh/sshd_config.d/"
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "caseNumber": "CASE-028",
+  "id": "tsi-case-028",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 8,
+  "rhUnitTitle": "Transferring Files",
+  "title": "CASE-028: Plaintext FTP Exfiltration Channel & Unauthenticated rsync Daemon",
+  "organizationId": "org-solaris",
+  "department": "Grid Perimeter Security",
+  "classification": "SECRET // BREACH RESPONSE",
+  "incidentDate": "2026-10-29",
+  "severity": "CRITICAL",
+  "difficulty": "Medium",
+  "storyArc": "Act IV — Kernel, SELinux & Automation",
+  "previousCaseRefs": [
+    "CASE-018",
+    "CASE-027"
+  ],
+  "domainId": "devsecops",
+  "skills": [
+    "net-tls",
+    "iam-secrets"
+  ],
+  "subtopics": [
+    "scp / sftp",
+    "rsync -avz -e ssh",
+    "eliminating unencrypted FTP/rsyncd"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Packet captures on Solaris collector `sol-hist-01` revealed cleartext telemetry syncs using `ftp://` AND an anonymous `rsync://0.0.0.0:873/telemetry` daemon broadcasting operational archives.",
+  "organizationContext": "OT links prohibit unencrypted file transfers and unauthenticated rsync modules.",
+  "personsOfInterest": [
+    {
+      "name": "Rania Haddad",
+      "role": "Lead Linux OT Engineer",
+      "background": "Audits transfer scripts.",
+      "involvement": "Caught insecure `ftp` and unauthenticated rsync daemon."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-29 03:30 UTC",
+      "event": "Tcpdump caught cleartext creds on TCP/21 + anonymous pull on TCP/873.",
+      "source": "pcap-summary.txt"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-028-1",
+      "filename": "pcap-summary.txt",
+      "description": "Capture summary",
+      "source": "ss -tlnp && tcpdump",
+      "collectedAt": "2026-10-29 03:30 UTC",
+      "format": "text/plain",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-028:pcap-summary.txt"
+    }
+  ],
+  "contradictions": [
+    "Firewall blocked SSH inbound, yet TCP/873 anonymous `rsyncd` left the entire telemetry folder world-readable across the VLAN!"
+  ],
+  "objectives": [
+    "Replace cleartext `ftp` inside `scripts/sync-edge.sh` with SSH-tunneled `rsync -avz -e \"ssh -o BatchMode=yes\"` and lock down `etc/rsyncd.conf`."
+  ],
+  "tasks": [
+    "Update `scripts/sync-edge.sh` replacing `ftp` with encrypted `rsync -avz -e ssh` (or `sftp`).",
+    "Restrict `etc/rsyncd.conf` (`hosts allow = 127.0.0.1`, `read only = yes`, `auth users = syncbot`) or disable anonymous open access (`hosts deny = *`)."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-028",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "rsync -avz -e ssh",
+      "sftp -b",
+      "scp"
+    ]
+  }
+}

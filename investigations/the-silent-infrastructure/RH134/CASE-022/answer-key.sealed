@@ -1,0 +1,64 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-022",
+  "caseId": "tsi-case-022",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 2,
+  "rhUnitTitle": "Using Regular Expressions for Practical Applications",
+  "actualUnderlyingIncident": "Automated SSH intrusion detector reported zero anomalies during an active brute-force spray because its `grep` regex matched only `Failed password` on IPv4 while ignoring `Invalid user` IPv6 patterns.",
+  "chronologicalReconstruction": [
+    "2026-10-23 04:15 UTC — Spray from fe80::bad1 hit 300 failed auth attempts unnoticed. (auth.sample.log)"
+  ],
+  "correctRootCause": "Broken pattern ignored `Invalid user` entries (and initially even matched Accepted lines instead), blinding intrusion detection.",
+  "detailedTechnicalExplanation": "POSIX Extended Regex (`grep -E`) supports alternation `(|)`, grouping, and bounded quantifiers cleanly across logs.",
+  "requiredCommands": [
+    "grep -E \"(Failed password|Invalid user)\"",
+    "awk",
+    "sed"
+  ],
+  "expectedOutputInterpretation": "Both failed lines matched cleanly; zero accepted logins included.",
+  "modelSolution": "#!/usr/bin/env bash\ngrep -E \"(Failed password|Invalid user)\" logs/auth.sample.log > logs/failures.txt\n",
+  "alternativeValidSolutions": [
+    "Combine `awk '/Failed password|Invalid user/ {print $0}'`."
+  ],
+  "commonIncorrectApproaches": [
+    "Using BRE `grep` without escaping parentheses `\\(\\|\\)` instead of `grep -E`."
+  ],
+  "securityConsiderations": [
+    "Test ERE log parsers continuously against synthetic true-negative & true-positive lines."
+  ],
+  "rubricKeywords": [
+    "grep -E",
+    "regex",
+    "Invalid user",
+    "Failed password",
+    "alternation"
+  ],
+  "hintsByLevel": [
+    "Check `logs/auth.sample.log` and `scripts/extract-failures.sh`.",
+    "Use `grep -E` alternation `(A|B)`.",
+    "Filter strictly for `Failed password` and `Invalid user`.",
+    "Run `bash scripts/extract-failures.sh` to confirm `qp_probe` lands in `logs/failures.txt`.",
+    "Set `grep -E \"(Failed password|Invalid user)\" logs/auth.sample.log > logs/failures.txt`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 2: Using Regular Expressions for Practical Applications)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Test ERE log parsers continuously against synthetic true-negative & true-positive lines.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c22-grep",
+      "criterion": "correctness",
+      "label": "Uses ERE alternation to capture Failed password and Invalid user"
+    },
+    {
+      "id": "c22-run",
+      "criterion": "troubleshooting",
+      "label": "Captures all auth failures without false positives"
+    }
+  ]
+}

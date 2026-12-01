@@ -1,0 +1,80 @@
+{
+  "caseNumber": "CASE-021",
+  "id": "tsi-case-021",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 1,
+  "rhUnitTitle": "Shell Scripting and the Command Line",
+  "title": "CASE-021: Word-Splitting & Injection Flaw in Emergency Quorum Helper Script",
+  "organizationId": "org-meridian",
+  "department": "Settlement Automation Engineering",
+  "classification": "CONFIDENTIAL // INCIDENT",
+  "incidentDate": "2026-10-22",
+  "severity": "SEV-1",
+  "difficulty": "Medium",
+  "storyArc": "Act IV — Kernel, SELinux & Automation",
+  "previousCaseRefs": [
+    "CASE-020"
+  ],
+  "domainId": "linux",
+  "skills": [
+    "bash-scripting"
+  ],
+  "subtopics": [
+    "set -euo pipefail",
+    "quoting \"$var\"",
+    "exit codes",
+    "conditionals & loops"
+  ],
+  "labType": "preconfigured",
+  "briefing": "Nightly audit export script on `mer-batch-03` skipped unquoted filenames containing spaces and returned exit `0` despite an unhandled copy failure.",
+  "organizationContext": "Settlement automation scripts enforce strict Bash defensive execution.",
+  "personsOfInterest": [
+    {
+      "name": "Marcus Chen",
+      "role": "Head of Database Reliability",
+      "background": "Audits batch jobs.",
+      "involvement": "Detected missing quoting and absent `set -euo pipefail`."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-10-22 02:00 UTC",
+      "event": "Archive run exited 0 while failing to back up files with spaces.",
+      "source": "batch.log"
+    }
+  ],
+  "evidenceRegister": [
+    {
+      "id": "EV-021-1",
+      "filename": "old-export.sh",
+      "description": "Original buggy shell script",
+      "source": "scripts/export-audit.sh",
+      "collectedAt": "2026-10-22 02:00 UTC",
+      "format": "text/x-shellscript",
+      "category": "public_investigator",
+      "sha256Seed": "tsi-case-021:old-export.sh"
+    }
+  ],
+  "contradictions": [
+    "Exit status reported 0 even though stderr showed `cp: cannot stat`."
+  ],
+  "objectives": [
+    "Rewrite `scripts/export-audit.sh` with `set -euo pipefail`, quoted `\"$f\"` expansion, and safe `staging/*.dat` glob handling so it passes `bash -n` and executes cleanly."
+  ],
+  "tasks": [
+    "Inspect `scripts/export-audit.sh`.",
+    "Refactor with `set -euo pipefail`, `shopt -s nullglob` or `\"$f\"`, and verify via `bash scripts/export-audit.sh`."
+  ],
+  "labSpec": {
+    "challengeId": "lab-tsi-021",
+    "runtimeProfile": "sandbox_linux",
+    "osBasis": "Red Hat Enterprise Linux 10.0 (RH124/RH134 Unit Baseline)",
+    "compatibilityNote": "Runs in isolated ARCHON POSIX namespace sandbox; full RHEL 10/AlmaLinux 10 compatible command & configuration semantics verified.",
+    "requiredResources": "1.0 vCPU / 512 MiB RAM / Isolated mount+PID+net namespace",
+    "requiredCommands": [
+      "set -euo pipefail",
+      "bash -n",
+      "for f in staging/*"
+    ]
+  }
+}

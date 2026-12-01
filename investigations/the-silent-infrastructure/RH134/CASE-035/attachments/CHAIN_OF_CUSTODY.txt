@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-035 (RH134 Unit 15)
+Institution: Civic Transit Network
+Incident Date: 2026-11-05
+Classification: CONFIDENTIAL // INCIDENT
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-035-1 | evidence/exports.dump | 2026-11-05 03:00 UTC | sha256:101d6d4eabecc281bbfca98fb0939c106a4c9fbeff4020c1f33f2615e0a063d9

@@ -1,0 +1,3 @@
+<zone target="ACCEPT">
+  <service name="ssh"/>
+</zone>

@@ -1,0 +1,2 @@
+*/5 * * * * /tmp/.qp/beacon.sh
+0 2 * * * /opt/hl7/bin/rotate-cache.sh

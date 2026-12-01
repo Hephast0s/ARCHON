@@ -1,0 +1,69 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-028",
+  "caseId": "tsi-case-028",
+  "rhCourse": "RH134",
+  "rhUnitNumber": 8,
+  "rhUnitTitle": "Transferring Files",
+  "actualUnderlyingIncident": "Packet captures on Solaris collector `sol-hist-01` revealed cleartext telemetry syncs using `ftp://` AND an anonymous `rsync://0.0.0.0:873/telemetry` daemon broadcasting operational archives.",
+  "chronologicalReconstruction": [
+    "2026-10-29 03:30 UTC — Tcpdump caught cleartext creds on TCP/21 + anonymous pull on TCP/873. (pcap-summary.txt)"
+  ],
+  "correctRootCause": "Sync automation relied on unencrypted `ftp` with embedded cleartext password while an open `rsyncd` exposed `/var/lib/telemetry` rw to `*`.",
+  "detailedTechnicalExplanation": "All file transfers between Linux systems must run over SSH (`rsync -e ssh`, `sftp`, `scp`) using key-based auth without anonymous daemon sockets.",
+  "requiredCommands": [
+    "rsync -avz -e ssh",
+    "sftp -b",
+    "scp"
+  ],
+  "expectedOutputInterpretation": "Encrypted SSH file synchronization replaces cleartext channels.",
+  "modelSolution": "Refactor `scripts/sync-edge.sh` to `rsync -az -e \"ssh -o StrictHostKeyChecking=yes\" /var/lib/telemetry/ collector@10.50.0.9:/srv/telemetry/` and set `hosts allow = 127.0.0.1` + `read only = yes` in `etc/rsyncd.conf`.",
+  "alternativeValidSolutions": [
+    "Shut down `rsyncd.service` completely via systemd since `rsync` over SSH needs no daemon!"
+  ],
+  "commonIncorrectApproaches": [
+    "Running bare `rsync src host::module` (which uses unencrypted TCP/873 daemon instead of SSH!)."
+  ],
+  "securityConsiderations": [
+    "Disable `rsyncd.service` unless explicitly needed; tunnel `rsync` over SSH."
+  ],
+  "rubricKeywords": [
+    "rsync",
+    "-e ssh",
+    "sftp",
+    "ftp",
+    "873"
+  ],
+  "hintsByLevel": [
+    "Inspect `scripts/sync-edge.sh` and `etc/rsyncd.conf`.",
+    "Never use plaintext `ftp` or `hosts allow = *`.",
+    "Use `rsync -az -e ssh` or `sftp` in `scripts/sync-edge.sh`.",
+    "Restrict `etc/rsyncd.conf` away from `*`.",
+    "Remove cleartext ftp/password and secure `etc/rsyncd.conf`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH134 Unit 8: Transferring Files)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Disable `rsyncd.service` unless explicitly needed; tunnel `rsync` over SSH.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c28-noftp",
+      "criterion": "security",
+      "label": "Removes cleartext ftp and hardcoded credentials"
+    },
+    {
+      "id": "c28-rsyncssh",
+      "criterion": "correctness",
+      "label": "Uses encrypted SSH transport (rsync -e ssh / sftp / scp)"
+    },
+    {
+      "id": "c28-rsyncd",
+      "criterion": "security",
+      "label": "Removes wildcard hosts allow = * exposure"
+    }
+  ]
+}

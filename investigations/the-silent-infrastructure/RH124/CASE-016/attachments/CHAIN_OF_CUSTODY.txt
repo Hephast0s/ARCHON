@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-016 (RH124 Unit 16)
+Institution: Aegis Health Grid
+Incident Date: 2026-10-17
+Classification: RESTRICTED // INTERNAL OPS
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-016-1 | evidence/systemctl-status.txt | 2026-10-17 04:00 UTC | sha256:7a71c3b503dbe19ae322097541d5d7fd5ef67cee624b5e83928d6b4529a3ef85

@@ -1,0 +1,70 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-007",
+  "caseId": "tsi-case-007",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 7,
+  "rhUnitTitle": "Managing Files from the Command Line",
+  "actualUnderlyingIncident": "During emergency disk cleanup at Meridian Clearing Bank, a batch operator attempted to remove temporary `.tmp` lockfiles, inadvertently breaking symlinked audit pointers and leaving orphan hard-linked spools consuming space.",
+  "chronologicalReconstruction": [
+    "2026-10-08 02:11 UTC — Cleanup script ran with space glob typo. (bash_history.txt)",
+    "2026-10-08 02:14 UTC — Archive directory lost symbolic index while inode refcount stayed 2 on mirror dir. (stat-inode.txt)"
+  ],
+  "correctRootCause": "A misplaced space in `rm -rf spool/* .tmp` deleted live files from `spool/`, leaving recovery dependent on hard-linked inodes preserved in `backup/`.",
+  "detailedTechnicalExplanation": "Understanding POSIX inodes (`ls -li`), hard links vs symbolic links, and safe quoting/globbing prevents catastrophic wildcard deletions.",
+  "requiredCommands": [
+    "ls -li",
+    "ln",
+    "find -name \"*.tmp\" -delete"
+  ],
+  "expectedOutputInterpretation": "`ls -li spool/batch_01.dat` confirms restored ledger batch without syntax hazards.",
+  "modelSolution": "Copy or link `backup/batch_01.dat` to `spool/batch_01.dat` and replace `rm -rf spool/* .tmp` with `find spool -maxdepth 1 -type f -name \"*.tmp\" -delete`.",
+  "alternativeValidSolutions": [
+    "Recover inode data via `ln backup/batch_01.dat spool/batch_01.dat` preserving identical inode number."
+  ],
+  "commonIncorrectApproaches": [
+    "Re-running unquoted wildcard `rm` after partial failure."
+  ],
+  "securityConsiderations": [
+    "Prototype destructive cleanup globs with `echo` or `find ... -print` prior to deletion."
+  ],
+  "rubricKeywords": [
+    "inode",
+    "hard link",
+    "glob",
+    "find",
+    "batch_01.dat"
+  ],
+  "hintsByLevel": [
+    "Check `backup/batch_01.dat` and `scripts/safe-clean.sh`.",
+    "Look at the dangerous space inside `rm -rf spool/* .tmp`.",
+    "Restore `spool/batch_01.dat` from `backup/batch_01.dat`.",
+    "Replace `rm -rf` in `scripts/safe-clean.sh` with `find spool -maxdepth 1 -name \"*.tmp\" -delete`.",
+    "Complete both files cleanly and verify with `bash -n scripts/safe-clean.sh`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 7: Managing Files from the Command Line)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Prototype destructive cleanup globs with `echo` or `find ... -print` prior to deletion.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c7-restored",
+      "criterion": "correctness",
+      "label": "Restores batch_01.dat into spool/"
+    },
+    {
+      "id": "c7-nodanger",
+      "criterion": "security",
+      "label": "Eliminates destructive rm -rf space glob bug"
+    },
+    {
+      "id": "c7-exec",
+      "criterion": "technicalQuality",
+      "label": "safe-clean.sh passes bash syntax validation"
+    }
+  ]
+}

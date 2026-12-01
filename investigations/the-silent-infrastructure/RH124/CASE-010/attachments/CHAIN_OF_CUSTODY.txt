@@ -1,0 +1,8 @@
+CHAIN OF CUSTODY RECORD — CASE-010 (RH124 Unit 10)
+Institution: Aegis Health Grid
+Incident Date: 2026-10-11
+Classification: SECRET // BREACH RESPONSE
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-010-1 | evidence/passwd.snapshot | 2026-10-11 02:56 UTC | sha256:ba38ce807aa48c65e1fa45e2403171f0c1d9bf90ca52a24612ae5f0501b7dfa0
+- EV-010-2 | evidence/group.snapshot | 2026-10-11 02:56 UTC | sha256:45be27fc1bc0151ab0fc1e216b4a20d85dd3f3d2bdabda6a10427be7516a1b2a

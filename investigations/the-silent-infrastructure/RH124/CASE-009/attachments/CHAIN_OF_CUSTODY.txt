@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-009 (RH124 Unit 9)
+Institution: Solaris Grid Power
+Incident Date: 2026-10-10
+Classification: RESTRICTED // INTERNAL OPS
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-009-1 | evidence/script-snippet.sh | 2026-10-10 00:00 UTC | sha256:a4aa0f4dc8c1f8e81aea2cc68b6662c353a021e744b0678dd9684cf082fdf20a

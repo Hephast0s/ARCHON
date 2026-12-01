@@ -1,0 +1,70 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-010",
+  "caseId": "tsi-case-010",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 10,
+  "rhUnitTitle": "Managing Local Users and Groups",
+  "actualUnderlyingIncident": "Daily security sweep on `aeg-db-01` caught interactive root-equivalent database snapshots taken outside change windows without a corresponding `root` login in `last`.",
+  "chronologicalReconstruction": [
+    "2026-10-11 02:55 UTC — Account `db_sync` logged in cleanly via SSH. (secure.log)",
+    "2026-10-11 02:56 UTC — /etc/passwd reveals UID 0 assigned to `db_sync` and contractor added to wheel. (passwd.dump)"
+  ],
+  "correctRootCause": "A covert account `db_sync` was assigned UID/GID `0:0` directly inside `/etc/passwd`, granting root privileges without sudo logging, alongside unauthorized `contractor_tmp` membership in `wheel`.",
+  "detailedTechnicalExplanation": "Checking `$3 == 0` in `/etc/passwd` and auditing privileged groups (`wheel`, `adm`, `docker`) detects dual-UID-0 backdoors immediately.",
+  "requiredCommands": [
+    "awk -F: '$3==0 {print $1}' /etc/passwd",
+    "usermod -s /sbin/nologin",
+    "gpasswd -d contractor_tmp wheel"
+  ],
+  "expectedOutputInterpretation": "`awk -F: \"$3==0\"` returns strictly `root`.",
+  "modelSolution": "Update `db_sync` to UID `1042:1042` + `/sbin/nologin` in `etc/passwd` and keep only `hannah` in `wheel` inside `etc/group`.",
+  "alternativeValidSolutions": [
+    "Lock the account completely with `usermod -L -s /sbin/nologin` or purge via `userdel -r`."
+  ],
+  "commonIncorrectApproaches": [
+    "Only locking `db_sync` password while keeping SSH public keys or UID 0 intact."
+  ],
+  "securityConsiderations": [
+    "Only `root` should ever hold UID `0` on an enterprise Linux host."
+  ],
+  "rubricKeywords": [
+    "UID 0",
+    "/etc/passwd",
+    "nologin",
+    "wheel",
+    "db_sync"
+  ],
+  "hintsByLevel": [
+    "Check which accounts have `:x:0:` in `etc/passwd`.",
+    "Inspect `wheel` membership in `etc/group`.",
+    "Change `db_sync` UID from `0:0` to `1042:1042` and shell to `/sbin/nologin`.",
+    "Remove `contractor_tmp` from `etc/group`.",
+    "Sanitize `db_sync` UID/shell and `wheel` members."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 10: Managing Local Users and Groups)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Only `root` should ever hold UID `0` on an enterprise Linux host.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c10-nouid0",
+      "criterion": "security",
+      "label": "Removes backdoor UID 0 from db_sync"
+    },
+    {
+      "id": "c10-nologin",
+      "criterion": "security",
+      "label": "Assigns unprivileged UID and /sbin/nologin to db_sync"
+    },
+    {
+      "id": "c10-wheel",
+      "criterion": "correctness",
+      "label": "Evicts unauthorized contractor_tmp from wheel group"
+    }
+  ]
+}

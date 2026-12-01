@@ -1,0 +1,69 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-014",
+  "caseId": "tsi-case-014",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 14,
+  "rhUnitTitle": "Accessing Removable Media",
+  "actualUnderlyingIncident": "Maintenance logs at Substation-04 captured an external FAT32 thumb drive mounted read-write WITH execute bits allowed on an unattended gateway (`lsblk` UUID `DEAD-1014`), depositing an unindexed script.",
+  "chronologicalReconstruction": [
+    "2026-10-15 14:12 UTC — usb-storage kernel module loaded; /dev/sdb1 mounted on /mnt/usb without noexec. (dmesg-usb.log)"
+  ],
+  "correctRootCause": "Unrestricted `usb-storage` driver loading and `defaults` mount options allowed arbitrary read-write script execution from physical USB media.",
+  "detailedTechnicalExplanation": "Enterprise removable media requires disabling `usb-storage` (`install usb-storage /bin/false`) on locked servers, and strictly enforcing `ro,nodev,nosuid,noexec,noauto` on forensic staging mounts.",
+  "requiredCommands": [
+    "lsblk -f",
+    "mount -o ro,noexec,nosuid,nodev",
+    "modprobe --showconfig"
+  ],
+  "expectedOutputInterpretation": "`modprobe -n usb-storage` invokes `/bin/false`, preventing unvetted mass-storage attach.",
+  "modelSolution": "Write `install usb-storage /bin/false` in `etc/modprobe.d/usb-hardening.conf` and update `etc/fstab.removable` mount options to `ro,noauto,nodev,nosuid,noexec`.",
+  "alternativeValidSolutions": [
+    "Combine USBGuard allowlists per hardware vendor/serial ID for approved maintenance keys."
+  ],
+  "commonIncorrectApproaches": [
+    "Using only `blacklist usb-storage` without `install usb-storage /bin/false` (which udev aliases can still load on demand)."
+  ],
+  "securityConsiderations": [
+    "Always pass `noexec,nosuid,nodev,ro` before inspecting external block storage."
+  ],
+  "rubricKeywords": [
+    "usb-storage",
+    "noexec",
+    "nosuid",
+    "nodev",
+    "modprobe"
+  ],
+  "hintsByLevel": [
+    "Inspect `etc/fstab.removable`.",
+    "Remember `blacklist` alone can be bypassed if another module aliases `usb-storage`.",
+    "Add `install usb-storage /bin/false` to `etc/modprobe.d/usb-hardening.conf`.",
+    "Replace `defaults` with `ro,noauto,nodev,nosuid,noexec` in `etc/fstab.removable`.",
+    "Commit both hardened files cleanly."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 14: Accessing Removable Media)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Always pass `noexec,nosuid,nodev,ro` before inspecting external block storage.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c14-mod",
+      "criterion": "security",
+      "label": "Blocks usb-storage driver load in modprobe.d"
+    },
+    {
+      "id": "c14-mount",
+      "criterion": "security",
+      "label": "Enforces noexec,nosuid,nodev flags on removable mount"
+    },
+    {
+      "id": "c14-ro",
+      "criterion": "correctness",
+      "label": "Enforces read-only + noauto forensic mount"
+    }
+  ]
+}

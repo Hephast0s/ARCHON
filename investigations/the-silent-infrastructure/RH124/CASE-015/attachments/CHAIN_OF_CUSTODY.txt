@@ -1,0 +1,7 @@
+CHAIN OF CUSTODY RECORD — CASE-015 (RH124 Unit 15)
+Institution: Vanguard Core Systems
+Incident Date: 2026-10-16
+Classification: CONFIDENTIAL // INCIDENT
+
+Collected Public Investigator Artifacts (SHA-256):
+- EV-015-1 | evidence/ps-aux.txt | 2026-10-16 09:10 UTC | sha256:e24b74f78454d1577edab0a9a264f01a469b0d601f34742d7190990644119a76

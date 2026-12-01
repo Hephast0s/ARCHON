@@ -1,0 +1,70 @@
+{
+  "sealed": true,
+  "caseNumber": "CASE-005",
+  "caseId": "tsi-case-005",
+  "rhCourse": "RH124",
+  "rhUnitNumber": 5,
+  "rhUnitTitle": "Getting AI-assisted Help with RHEL Lightspeed",
+  "actualUnderlyingIncident": "Engineers experimenting with command-line AI assistance (`RHEL Lightspeed` / `c` CLI helper) accidentally piped `/etc/shadow` hashes and API tokens through a custom wrapper script that logged cleartext prompts to `/var/tmp`.",
+  "chronologicalReconstruction": [
+    "2026-10-06 10:04 UTC — Custom shell helper enabled full prompt transcript logging to /var/tmp. (wrapper-diff.txt)",
+    "2026-10-06 10:21 UTC — DLP alert triggered on Bearer token captured in debug log. (dlp-alert.json)"
+  ],
+  "correctRootCause": "Client wrapper enabled `log_prompts = true` and disabled redaction (`redact_secrets = false`), exposing bearer tokens on shared `/var/tmp`.",
+  "detailedTechnicalExplanation": "Using RHEL Lightspeed safely requires minimizing context scope, stripping credentials locally before submission, and reviewing generated commands prior to root execution.",
+  "requiredCommands": [
+    "c --help",
+    "sed -E",
+    "chmod +x"
+  ],
+  "expectedOutputInterpretation": "Piped strings containing `Bearer abc123` output `Bearer [REDACTED]`.",
+  "modelSolution": "Set `redact_secrets = true` and `log_prompts = false` in `etc/lightspeed-policy.conf`, and implement `sed -E \"s/(Bearer )[A-Za-z0-9._-]+/\\1[REDACTED]/g; s/(PASSWORD=)[^ ]+/\\1[REDACTED]/g\"` inside `bin/safe-prompt.sh`.",
+  "alternativeValidSolutions": [
+    "Use environment-variable indirect references rather than literal keys in any diagnostic paste."
+  ],
+  "commonIncorrectApproaches": [
+    "Relying on AI vendor retention policies instead of local secret redaction."
+  ],
+  "securityConsiderations": [
+    "Never feed `/etc/shadow`, private keys, or live tokens into AI prompts."
+  ],
+  "rubricKeywords": [
+    "redact_secrets",
+    "log_prompts",
+    "Bearer",
+    "RHEL Lightspeed",
+    "REDACTED"
+  ],
+  "hintsByLevel": [
+    "Check `etc/lightspeed-policy.conf`.",
+    "Enable `redact_secrets = true` and disable `log_prompts = false`.",
+    "Update `bin/safe-prompt.sh` with sed substitution outputting `[REDACTED]`.",
+    "Verify no cleartext logging remains.",
+    "Configure policy `redact_secrets = true`, `log_prompts = false`, and redact Bearer/PASSWORD strings in `bin/safe-prompt.sh`."
+  ],
+  "sourceReference": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/ (RH124 Unit 5: Getting AI-assisted Help with RHEL Lightspeed)",
+  "fivePartRubric": {
+    "correctness": "Evidence matches verified root cause & lab checks pass",
+    "technicalQuality": "Commands, syntax, and configuration follow RHEL 10 best practices",
+    "security": "Never feed `/etc/shadow`, private keys, or live tokens into AI prompts.",
+    "efficiency": "Targeted diagnostic steps without destructive guesswork",
+    "troubleshooting": "Correctly resolves contradictions and verifies post-fix state"
+  },
+  "verificationEvidence": [
+    {
+      "id": "c5-pol1",
+      "criterion": "security",
+      "label": "Enables redact_secrets = true"
+    },
+    {
+      "id": "c5-pol2",
+      "criterion": "security",
+      "label": "Disables cleartext log_prompts"
+    },
+    {
+      "id": "c5-script",
+      "criterion": "correctness",
+      "label": "Scrubs sensitive credentials to [REDACTED]"
+    }
+  ]
+}
